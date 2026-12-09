@@ -45,13 +45,14 @@ final class VoiceStore {
         }
     }
 
+    static final Generation VE2 = new Generation("ve2", "libve2.so", "ios16", R.string.era_ve2);
     static final Generation VE151 = new Generation("ve151", "libve151.so", "ios15", R.string.era_ve151);
     static final Generation VE131 = new Generation("ve131", "libve131.so", "ios7", R.string.era_ve131);
     /** The 32-bit iOS 3 to 6 engines, run inside an emulator by their bridge libraries. */
     static final Generation VAUTO = new Generation("vauto", "libvauto.so", "ios6", R.string.era_vauto);
     static final Generation VMOBILE = new Generation("vmobile", "libvmobile.so", "ios4", R.string.era_vmobile);
     /** Newest first, which is also the order voices are preferred in. */
-    static final List<Generation> GENERATIONS = Arrays.asList(VE151, VE131, VAUTO, VMOBILE);
+    static final List<Generation> GENERATIONS = Arrays.asList(VE2, VE151, VE131, VAUTO, VMOBILE);
 
     static Generation generation(String id) {
         for (Generation g : GENERATIONS)
@@ -63,23 +64,29 @@ final class VoiceStore {
         final Generation gen;
         final String language;
         final String name;
-        final boolean premium;
+        final String footprint;
         final File dir;
         /** The download that brings this voice, or null when it is built in. */
         final Pack pack;
 
-        Voice(Generation gen, String language, String name, boolean premium, File dir, Pack pack) {
+        Voice(Generation gen, String language, String name, String footprint, File dir, Pack pack) {
             this.gen = gen;
             this.language = language;
             this.name = name;
-            this.premium = premium;
+            this.footprint = footprint;
             this.dir = dir;
             this.pack = pack;
         }
 
+        int qualityRank() {
+            if ("premium".equals(footprint)) return 2;
+            if ("enhanced".equals(footprint)) return 1;
+            return 0;
+        }
+
         String id() {
             return language + "-" + name.toLowerCase(Locale.ROOT)
-                    + (premium ? "-premium-" : "-compact-") + gen.tag;
+                    + "-" + footprint + "-" + gen.tag;
         }
 
         Locale locale() {
@@ -106,8 +113,7 @@ final class VoiceStore {
         final Generation gen;
         final String language, name, url, sha1;
         final long bytes, unpacked;
-        final String[] folders, names;
-        final boolean[] premium;
+        final String[] folders, names, footprints;
 
         Pack(JSONObject o) throws JSONException {
             gen = generation(o.getString("engine"));
@@ -120,19 +126,19 @@ final class VoiceStore {
             JSONArray v = o.getJSONArray("voices");
             folders = new String[v.length()];
             names = new String[v.length()];
-            premium = new boolean[v.length()];
+            footprints = new String[v.length()];
             for (int i = 0; i < v.length(); i++) {
                 JSONObject x = v.getJSONObject(i);
                 folders[i] = x.getString("folder");
                 names[i] = x.getString("name");
-                premium[i] = x.getString("footprint").equals("premium");
+                footprints[i] = x.getString("footprint");
             }
         }
 
-        /** Siri voices come as separate compact and premium packs, so a lone voice's footprint is part of its key. */
+        /** Single-voice packs can share a name across footprints, so the footprint is part of the key. */
         String key() {
             String k = gen.id + "-" + language + "-" + name.toLowerCase(Locale.ROOT);
-            return folders.length == 1 ? k + (premium[0] ? "-premium" : "-compact") : k;
+            return folders.length == 1 ? k + "-" + footprints[0] : k;
         }
 
         int megabytes() {
@@ -196,7 +202,6 @@ final class VoiceStore {
             try {
                 listed = readAsset("voices/" + g.id + "/index.txt").split("\n");
             } catch (IOException e) {
-                android.util.Log.w("Appletizer", "no built-in voices for " + g.id, e);
                 continue;
             }
             // The TTS service builds this store, so one broken language must not
@@ -271,11 +276,11 @@ final class VoiceStore {
         for (Generation g : GENERATIONS) {
             String name = builtin.get(g.id).get(language);
             if (name != null)
-                out.add(new Voice(g, language, name, false, new File(root, g.id + "/builtin/" + language), null));
+                out.add(new Voice(g, language, name, "compact", new File(root, g.id + "/builtin/" + language), null));
             for (Pack p : packs) {
                 if (p.gen != g || !p.language.equals(language)) continue;
                 for (int i = 0; i < p.folders.length; i++)
-                    out.add(new Voice(g, language, p.names[i], p.premium[i],
+                    out.add(new Voice(g, language, p.names[i], p.footprints[i],
                             new File(packDir(p), p.folders[i]), p));
             }
         }
@@ -310,10 +315,9 @@ final class VoiceStore {
         Voice chosen = find(defaults.getString(language, null));
         if (chosen != null && chosen.language.equals(language)) return chosen;
         List<Voice> all = voices(language);
-        for (Voice v : all)
-            if (v.premium && v.installed()) return v;
-        for (Voice v : all)
-            if (v.installed()) return v;
+        for (int rank = 2; rank >= 0; rank--)
+            for (Voice v : all)
+                if (v.qualityRank() == rank && v.installed()) return v;
         return null;
     }
 
@@ -333,7 +337,7 @@ final class VoiceStore {
         for (String code : languages) {
             Locale loc = Locale.forLanguageTag(code);
             if (!iso3Language(loc.getLanguage()).equals(l)) continue;
-            if (!c.isEmpty() && loc.getISO3Country().equals(c))
+            if (!c.isEmpty() && iso3Country(loc.getCountry()).equals(c))
                 return new Object[] {code, TextToSpeech.LANG_COUNTRY_AVAILABLE};
             if (langOnly == null) langOnly = code;
         }
@@ -364,7 +368,10 @@ final class VoiceStore {
 
     /** Puts a voice's files where the engine reads them; built-in ones come out of the APK once per install. */
     synchronized void prepare(Voice v) throws IOException {
-        copyAssetDir("voices/" + v.gen.id + "/common", commonDir(v.gen));
+        String commonAsset = "voices/" + v.gen.id + "/common";
+        String[] commonFiles = app.getAssets().list(commonAsset);
+        if (commonFiles != null && commonFiles.length > 0)
+            copyAssetDir(commonAsset, commonDir(v.gen));
         if (v.pack == null) copyAssetDir("voices/" + v.gen.id + "/" + v.language, v.dir);
     }
 

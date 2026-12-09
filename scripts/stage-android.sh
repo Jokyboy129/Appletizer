@@ -10,7 +10,7 @@ assets=$root/android/app/src/main/assets/voices
 "$root/scripts/build-engine.sh" android-arm64
 
 rm -rf "$assets"
-for pair in vmobile:ios4 vauto:ios6 ve131:ios7 ve151:ios15; do
+for pair in vmobile:ios4 vauto:ios6 ve131:ios7 ve151:ios15 ve2:ios16; do
     gen=${pair%%:*} tts=$fw/${pair#*:}/TTSResources
     mkdir -p "$assets/$gen"
     for dir in "$tts"/*/; do
@@ -18,7 +18,7 @@ for pair in vmobile:ios4 vauto:ios6 ve131:ios7 ve151:ios15; do
         [ "$name" = Tones ] && continue
         cp -r "$dir" "$assets/$gen/$name"
     done
-    (cd "$assets/$gen" && ls -d */ | tr -d / | grep -vx common) > "$assets/$gen/index.txt"
+    (cd "$assets/$gen" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/$gen/index.txt"
     echo "stage-android: $gen: $(wc -l < "$assets/$gen/index.txt") built-in voices"
 done
 echo "stage-android: $(du -sh "$assets" | cut -f1) of voices"

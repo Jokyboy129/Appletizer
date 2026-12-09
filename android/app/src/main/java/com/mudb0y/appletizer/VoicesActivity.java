@@ -89,15 +89,22 @@ public class VoicesActivity extends Activity {
             int ready = 0;
             for (VoiceStore.Voice v : voices) if (v.installed()) ready++;
             VoiceStore.Voice def = store.best(lang);
-            rows.add(getString(R.string.row_language, languageName(lang), ready, voices.size(),
-                    def == null ? "" : title(def)));
+            rows.add(def == null
+                    ? getString(R.string.row_language_none, languageName(lang), ready, voices.size())
+                    : getString(R.string.row_language, languageName(lang), ready, voices.size(), title(def)));
         }
         adapter.notifyDataSetChanged();
     }
 
+    private int footprintLabel(String footprint) {
+        if ("premium".equals(footprint)) return R.string.footprint_premium;
+        if ("enhanced".equals(footprint)) return R.string.footprint_enhanced;
+        return R.string.footprint_compact;
+    }
+
     private String title(VoiceStore.Voice v) {
         return getString(R.string.voice_title, v.name, getString(v.gen.era),
-                getString(v.premium ? R.string.footprint_premium : R.string.footprint_compact));
+                getString(footprintLabel(v.footprint)));
     }
 
     private boolean busy(VoiceStore.Pack p) {
@@ -121,7 +128,7 @@ public class VoicesActivity extends Activity {
         } else {
             b.append(getString(R.string.state_available, v.pack.megabytes()));
             if (v.pack.folders.length > 1)
-                b.append(", ").append(getString(R.string.state_paired, getString(v.premium
+                b.append(", ").append(getString(R.string.state_paired, getString("premium".equals(v.footprint)
                         ? R.string.footprint_compact : R.string.footprint_premium)));
         }
         if (def != null && def.id().equals(v.id())) b.append(", ").append(getString(R.string.state_default));

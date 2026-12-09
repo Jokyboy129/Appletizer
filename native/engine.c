@@ -7,12 +7,14 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <semaphore.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 /* Samples per engine output buffer. Smaller means the first audio arrives
@@ -197,12 +199,212 @@ static ve_err mp_freeze(void *mp) { (void)mp; return VE_OK; }
 
 static const ve_mapping_if mapping_if = { mp_open, mp_close, mp_map, mp_unmap, mp_freeze };
 
+/* ---- VE 2 (iOS 16+ Maui) 64-bit platform interfaces ------------------------- */
+
+static void *ve2_heap_alloc(void *h, size_t size) { (void)h; return malloc(size); }
+static void *ve2_heap_calloc(void *h, size_t n, size_t size) { (void)h; return calloc(n, size); }
+static void *ve2_heap_realloc(void *h, void *p, size_t size) { (void)h; return realloc(p, size); }
+static const ve2_heap_if ve2_heap = { ve2_heap_alloc, ve2_heap_calloc, ve2_heap_realloc, heap_free };
+
+static ve_err ve2_cs_open(void *cls, void *heap, void **out) {
+    (void)cls; (void)heap;
+    if (!out) return VE2_E_ARG;
+    pthread_mutex_t *m = malloc(sizeof *m);
+    if (!m) return VE2_E_NOMEM;
+    pthread_mutexattr_t a;
+    pthread_mutexattr_init(&a);
+    pthread_mutexattr_settype(&a, PTHREAD_MUTEX_RECURSIVE);
+    int r = pthread_mutex_init(m, &a);
+    pthread_mutexattr_destroy(&a);
+    if (r) { free(m); return VE2_E_SYSTEM; }
+    *out = m;
+    return VE_OK;
+}
+static ve_err ve2_cs_close(void *cs) {
+    if (!cs) return VE_OK;
+    if (pthread_mutex_destroy(cs)) return VE2_E_SYSTEM;
+    free(cs);
+    return VE_OK;
+}
+static ve_err ve2_cs_enter(void *cs) { return cs && pthread_mutex_lock(cs) ? VE2_E_SYSTEM : VE_OK; }
+static ve_err ve2_cs_leave(void *cs) { return cs && pthread_mutex_unlock(cs) ? VE2_E_SYSTEM : VE_OK; }
+static const ve_critsec_if ve2_critsec = { ve2_cs_open, ve2_cs_close, ve2_cs_enter, ve2_cs_leave };
+
+static ve_err ve2_st_open(void *dcp, void *heap, const char *name, const char *mode, void **out) {
+    (void)heap;
+    char path[1024];
+    if (!name || !mode || !out) return VE2_E_ARG;
+    if (!resolve(dcp, name, path, sizeof path)) return VE2_E_NOTFOUND;
+    FILE *f = fopen(path, mode);
+    if (!f) return VE2_E_OPEN;
+    *out = f;
+    return VE_OK;
+}
+static ve_err ve2_st_close(void *s) {
+    if (!s) return VE2_E_ARG;
+    return fclose(s) ? VE2_E_CLOSE : VE_OK;
+}
+static size_t ve2_st_read(void *buf, size_t size, size_t count, void *s) {
+    return s ? fread(buf, size, count, s) : 0;
+}
+static ve_err ve2_st_seek(void *s, size_t offset, uint32_t origin, uint32_t backwards) {
+    if (!s) return VE2_E_ARG;
+    off_t off = backwards == (uint32_t)-1 ? -(off_t)offset : (off_t)offset;
+    int whence = origin == VE_SEEK_CUR ? SEEK_CUR : origin == VE_SEEK_END ? SEEK_END : SEEK_SET;
+    return fseeko(s, off, whence) ? VE2_E_SEEK : VE_OK;
+}
+static size_t ve2_st_size(void *s) {
+    struct stat st;
+    if (!s || fstat(fileno(s), &st)) return 0;
+    return (size_t)st.st_size;
+}
+static ve_err ve2_st_error(void *s) {
+    if (!s) return VE2_E_ARG;
+    return ferror(s) ? VE2_E_STREAM : VE_OK;
+}
+static size_t ve2_st_write(const void *buf, size_t size, size_t count, void *s) {
+    return s ? fwrite(buf, size, count, s) : 0;
+}
+static const ve2_stream_if ve2_stream = {
+    ve2_st_open, ve2_st_close, ve2_st_read, ve2_st_seek, ve2_st_size, ve2_st_error, ve2_st_write,
+};
+
+static ve_err ve2_mp_open(void *dcp, void *heap, const char *name, void **out) {
+    (void)heap;
+    char path[1024];
+    if (!name || !out) return VE2_E_ARG;
+    if (!resolve(dcp, name, path, sizeof path)) return VE2_E_NOTFOUND;
+    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return VE2_E_OPEN;
+    struct stat st;
+    if (fstat(fd, &st)) { close(fd); return VE2_E_OPEN; }
+    mapping *m = calloc(1, sizeof *m);
+    if (!m) { close(fd); return VE2_E_NOMEM; }
+    m->size = (size_t)st.st_size;
+    if (m->size) {
+        void *p = mmap(NULL, m->size, PROT_READ, MAP_PRIVATE, fd, 0);
+        if (p == MAP_FAILED) {
+            logf_("mmap %s: %s", path, strerror(errno));
+            close(fd);
+            free(m);
+            return VE2_E_SYSTEM;
+        }
+        m->base = p;
+    }
+    close(fd);
+    *out = m;
+    return VE_OK;
+}
+static ve_err ve2_mp_close(void *mp) {
+    mapping *m = mp;
+    if (!m) return VE2_E_ARG;
+    if (m->base) munmap((void *)m->base, m->size);
+    free(m);
+    return VE_OK;
+}
+static ve_err ve2_mp_map(void *mp, size_t offset, size_t *bytes, const void **data) {
+    mapping *m = mp;
+    if (!m || !data) return VE2_E_ARG;
+    if (offset > m->size) {
+        *data = NULL;
+        return VE_OK;
+    }
+    size_t avail = m->size - offset;
+    *data = m->base + offset;
+    if (bytes) *bytes = (*bytes == 0 || *bytes > avail) ? avail : *bytes;
+    return VE_OK;
+}
+static ve_err ve2_mp_unmap(void *mp, const void *data) { (void)data; return mp ? VE_OK : VE2_E_ARG; }
+static const ve2_mapping_if ve2_mapping = {
+    ve2_mp_open, ve2_mp_close, ve2_mp_map, ve2_mp_unmap, mp_freeze,
+};
+
+typedef struct {
+    pthread_t tid;
+    int started;
+    void (*fn)(void *);
+    void *arg;
+} ve2_thread;
+
+static void *ve2_th_entry(void *p) {
+    ve2_thread *t = p;
+    t->fn(t->arg);
+    return NULL;
+}
+static ve_err ve2_th_open(void *cls, void *heap, void **out) {
+    (void)cls; (void)heap;
+    if (!out) return VE2_E_ARG;
+    ve2_thread *t = calloc(1, sizeof *t);
+    if (!t) return VE2_E_NOMEM;
+    *out = t;
+    return VE_OK;
+}
+static ve_err ve2_th_close(void *th) {
+    free(th);
+    return VE_OK;
+}
+static ve_err ve2_th_start(void *th, void (*fn)(void *), void *arg) {
+    ve2_thread *t = th;
+    if (!t || !fn) return VE2_E_ARG;
+    t->fn = fn;
+    t->arg = arg;
+    if (pthread_create(&t->tid, NULL, ve2_th_entry, t)) return VE2_E_SYSTEM;
+    t->started = 1;
+    return VE_OK;
+}
+static ve_err ve2_th_join(void *th) {
+    ve2_thread *t = th;
+    if (!t) return VE2_E_ARG;
+    if (t->started) {
+        pthread_join(t->tid, NULL);
+        t->started = 0;
+    }
+    return VE_OK;
+}
+static ve_err ve2_th_sleep(uint32_t ms) {
+    struct timespec ts = { ms / 1000, (long)(ms % 1000) * 1000000L };
+    nanosleep(&ts, NULL);
+    return VE_OK;
+}
+static uint64_t ve2_th_id(void) { return (uint64_t)(uintptr_t)pthread_self(); }
+static const ve2_thread_if ve2_thread_ops = {
+    ve2_th_open, ve2_th_close, ve2_th_start, ve2_th_join, ve2_th_sleep, ve2_th_id,
+};
+
+static ve_err ve2_sm_open(void *cls, void *heap, uint32_t initial, void **out) {
+    (void)cls; (void)heap;
+    if (!out) return VE2_E_ARG;
+    sem_t *s = malloc(sizeof *s);
+    if (!s) return VE2_E_NOMEM;
+    if (sem_init(s, 0, initial)) { free(s); return VE2_E_SYSTEM; }
+    *out = s;
+    return VE_OK;
+}
+static ve_err ve2_sm_close(void *sm) {
+    if (!sm) return VE_OK;
+    sem_destroy(sm);
+    free(sm);
+    return VE_OK;
+}
+static ve_err ve2_sm_acq(void *sm) {
+    if (!sm) return VE2_E_ARG;
+    while (sem_wait(sm) == -1)
+        if (errno != EINTR) return VE2_E_SYSTEM;
+    return VE_OK;
+}
+static ve_err ve2_sm_rel(void *sm) {
+    if (!sm) return VE2_E_ARG;
+    return sem_post(sm) ? VE2_E_SYSTEM : VE_OK;
+}
+static const ve2_sem_if ve2_sem_ops = { ve2_sm_open, ve2_sm_close, ve2_sm_acq, ve2_sm_rel };
+
 /* ---- engine libraries --------------------------------------------------------- */
 
 /* Each converted engine is its own library with the same ve_* names, so they
  * are opened locally and called through a table rather than linked. */
 typedef struct {
     char *path;
+    int is_ve2;
     __typeof__(ve_ttsInitialize) *initialize;
     __typeof__(ve_ttsUnInitialize) *uninitialize;
     __typeof__(ve_ttsOpen) *open;
@@ -212,6 +414,11 @@ typedef struct {
     __typeof__(ve_ttsProcessText2Speech) *speak;
     __typeof__(ve_ttsStop) *stop;
     __typeof__(ve_ttsResourceLoad) *load_resource;
+    /* VE 2 variants with 64-bit size_t / 4-arg ve_ttsOpen. */
+    ve2_initialize_fn ve2_initialize;
+    ve2_open_fn ve2_open;
+    ve2_speak_fn ve2_speak;
+    ve2_load_resource_fn ve2_load_resource;
     /* Set instead of the above for an engine run inside an emulator. */
     __typeof__(atzb_open) *bridge_open;
     __typeof__(atzb_set_prosody) *bridge_prosody;
@@ -255,15 +462,23 @@ static const ve_api *load_api(const char *path, char *err, size_t errlen) {
         SYM(bridge_close, "atzb_close")
         goto loaded;
     }
-    SYM(initialize, "ve_ttsInitialize")
+    a.is_ve2 = dlsym(dl, "ve_ttsGetErrorString") != NULL;
+    if (a.is_ve2) {
+        SYM(ve2_initialize, "ve_ttsInitialize")
+        SYM(ve2_open, "ve_ttsOpen")
+        SYM(ve2_speak, "ve_ttsProcessText2Speech")
+        SYM(ve2_load_resource, "ve_ttsResourceLoad")
+    } else {
+        SYM(initialize, "ve_ttsInitialize")
+        SYM(open, "ve_ttsOpen")
+        SYM(speak, "ve_ttsProcessText2Speech")
+        SYM(load_resource, "ve_ttsResourceLoad")
+    }
     SYM(uninitialize, "ve_ttsUnInitialize")
-    SYM(open, "ve_ttsOpen")
     SYM(close, "ve_ttsClose")
     SYM(set_params, "ve_ttsSetParamList")
     SYM(set_out_device, "ve_ttsSetOutDevice")
-    SYM(speak, "ve_ttsProcessText2Speech")
     SYM(stop, "ve_ttsStop")
-    SYM(load_resource, "ve_ttsResourceLoad")
 #undef SYM
 loaded:
     libs[nlibs] = a;
@@ -290,6 +505,7 @@ struct atz_engine {
     /* per-utterance state, touched by the notify callback */
     int16_t pcm[PCM_SAMPLES];
     ve_mark marks[MAX_MARKS];
+    ve2_mark marks2[MAX_MARKS];
     atz_pcm_cb on_pcm;
     atz_word_cb on_word;
     void *user;
@@ -370,6 +586,37 @@ static ve_err notify(ve_handle inst, void *user, ve_callback_msg *msg) {
     }
 }
 
+static ve_err notify_ve2(ve_handle inst, void *user, ve_callback_msg *msg) {
+    (void)inst;
+    atz_engine *e = user;
+    ve2_outdata *out = msg->param;
+    switch (msg->message) {
+    case VE_MSG_OUTBUFREQ:
+        if (e->stopping) return VE2_E_NOBUFFER;
+        out->pcm = e->pcm;
+        out->pcm_bytes = sizeof e->pcm;
+        out->mark_list = e->marks2;
+        out->marks = sizeof e->marks2;
+        return VE_OK;
+    case VE_MSG_OUTBUFDONE:
+        if (e->on_word) {
+            for (size_t i = 0; i < out->marks && i < MAX_MARKS; i++) {
+                const ve2_mark *m = &out->mark_list[i];
+                if (m->type == VE_MRK_WORD)
+                    e->on_word(e->user, (uint32_t)(m->src_pos / 2),
+                               (uint32_t)((m->src_pos + m->src_len) / 2),
+                               (uint32_t)m->dest_pos);
+            }
+        }
+        if (out->pcm_bytes && e->on_pcm && !e->stopping &&
+            e->on_pcm(e->user, out->pcm, out->pcm_bytes / 2))
+            e->stopping = 1;
+        return VE_OK;
+    default:
+        return VE_OK;
+    }
+}
+
 static void load_resource(atz_engine *e, const char *file, const char *mime, void **keep, size_t *keep_len) {
     char path[1024];
     size_t len = 0;
@@ -377,7 +624,9 @@ static void load_resource(atz_engine *e, const char *file, const char *mime, voi
     char *data = read_file(path, &len);
     if (!data) return;
     ve_handle h;
-    ve_err r = e->ve->load_resource(e->instance, mime, (uint32_t)len, data, &h);
+    ve_err r = e->ve->is_ve2
+        ? e->ve->ve2_load_resource(e->instance, mime, len, data, &h)
+        : e->ve->load_resource(e->instance, mime, (uint32_t)len, data, &h);
     if (r) {
         logf_("loading %s failed: %#x", file, r);
         free(data);
@@ -431,26 +680,45 @@ atz_engine *atz_open(const char *engine, const char *voice_dir, const char *comm
     tag(e->broker, "voicemodel", e->info.model, sizeof e->info.model);
     tag(e->broker, "frequencyhz", hz, sizeof hz);
     e->info.sample_rate = atoi(hz);
+    if (!e->info.sample_rate && ve->is_ve2) e->info.sample_rate = 22050;
     if (!e->info.language[0] || !e->info.voice[0] || !e->info.sample_rate) {
         snprintf(err, errlen, "%s lacks language, voice or frequencyhz", path);
         goto fail;
     }
 
-    ve_install inst = {
-        .format_version = 0x0520,
-        .broker_info = e->broker,
-        .heap_if = &heap_if,
-        .critsec_if = &critsec_if,
-        .stream_if = &stream_if,
-        .mapping_if = &mapping_if,
-        .data_class = &e->dc,
-    };
-    ve_err r = e->ve->initialize(&inst, &e->speech);
+    ve_err r;
+    if (ve->is_ve2) {
+        ve2_install inst = {
+            .format_version = 0x0520,
+            .broker_info = e->broker,
+            .heap_if = &ve2_heap,
+            .critsec_if = &ve2_critsec,
+            .stream_if = &ve2_stream,
+            .mapping_if = &ve2_mapping,
+            .data_class = &e->dc,
+            .thread_if = &ve2_thread_ops,
+            .sem_if = &ve2_sem_ops,
+        };
+        r = e->ve->ve2_initialize(&inst, &e->speech);
+    } else {
+        ve_install inst = {
+            .format_version = 0x0520,
+            .broker_info = e->broker,
+            .heap_if = &heap_if,
+            .critsec_if = &critsec_if,
+            .stream_if = &stream_if,
+            .mapping_if = &mapping_if,
+            .data_class = &e->dc,
+        };
+        r = e->ve->initialize(&inst, &e->speech);
+    }
     if (r) {
         snprintf(err, errlen, "ve_ttsInitialize: %#x", r);
         goto fail;
     }
-    r = e->ve->open(e->speech, NULL, NULL, &e->instance, NULL);
+    r = ve->is_ve2
+        ? e->ve->ve2_open(e->speech, NULL, NULL, &e->instance)
+        : e->ve->open(e->speech, NULL, NULL, &e->instance, NULL);
     if (r) {
         snprintf(err, errlen, "ve_ttsOpen: %#x", r);
         e->ve->uninitialize(e->speech);
@@ -459,26 +727,36 @@ atz_engine *atz_open(const char *engine, const char *voice_dir, const char *comm
     }
 
     ve_param p[4];
-    set_string(&p[0], VE_PARAM_LANGUAGE, e->info.language);
-    set_string(&p[1], VE_PARAM_VOICE, e->info.voice);
-    set_value(&p[2], VE_PARAM_FREQUENCY, (uint16_t)(e->info.sample_rate / 1000));
-    set_value(&p[3], VE_PARAM_TYPE_OF_CHAR, 1);
-    r = e->ve->set_params(e->instance, p, 4);
-    if (r) {
-        snprintf(err, errlen, "setting language and voice: %#x", r);
-        goto fail_open;
-    }
-    if (e->info.model[0]) {
-        set_string(&p[0], VE_PARAM_VOICE_MODEL, e->info.model);
-        r = e->ve->set_params(e->instance, p, 1);
-        if (r) logf_("setting voice model %s: %#x", e->info.model, r);
+    if (ve->is_ve2) {
+        set_string(&p[0], VE2_PARAM_LANGUAGE, e->info.language);
+        set_value(&p[1], VE2_PARAM_TYPE_OF_CHAR, 1);
+        r = e->ve->set_params(e->instance, p, 2);
+        if (r) {
+            snprintf(err, errlen, "setting language: %#x", r);
+            goto fail_open;
+        }
+    } else {
+        set_string(&p[0], VE_PARAM_LANGUAGE, e->info.language);
+        set_string(&p[1], VE_PARAM_VOICE, e->info.voice);
+        set_value(&p[2], VE_PARAM_FREQUENCY, (uint16_t)(e->info.sample_rate / 1000));
+        set_value(&p[3], VE_PARAM_TYPE_OF_CHAR, 1);
+        r = e->ve->set_params(e->instance, p, 4);
+        if (r) {
+            snprintf(err, errlen, "setting language and voice: %#x", r);
+            goto fail_open;
+        }
+        if (e->info.model[0]) {
+            set_string(&p[0], VE_PARAM_VOICE_MODEL, e->info.model);
+            r = e->ve->set_params(e->instance, p, 1);
+            if (r) logf_("setting voice model %s: %#x", e->info.model, r);
+        }
     }
 
     load_resource(e, "user_rules.txt", "application/x-vocalizer-rettt+text", &e->rules, NULL);
     load_resource(e, "apdb.dat", "application/x-vocalizer-activeprompt-db;mode=automatic",
                   &e->prompts, &e->prompts_len);
 
-    ve_outdevice dev = { e, notify };
+    ve_outdevice dev = { e, ve->is_ve2 ? notify_ve2 : notify };
     r = e->ve->set_out_device(e->instance, &dev);
     if (r) {
         snprintf(err, errlen, "ve_ttsSetOutDevice: %#x", r);
@@ -509,6 +787,16 @@ static uint16_t clamp(int v, int lo, int hi) { return (uint16_t)(v < lo ? lo : v
 int atz_set_prosody(atz_engine *e, int rate, int pitch) {
     if (e->bridge) return e->ve->bridge_prosody(e->bridge, rate, pitch);
     ve_param p[2];
+    if (e->ve->is_ve2) {
+        set_value(&p[0], VE2_PARAM_SPEECHRATE, clamp(rate, 50, 400));
+        set_value(&p[1], VE2_PARAM_PITCH, clamp(pitch, 50, 200));
+        ve_err r = e->ve->set_params(e->instance, p, 2);
+        if (r == VE2_E_NOTIMPL) {
+            r = e->ve->set_params(e->instance, p, 1);
+            if (r == VE2_E_NOTIMPL) r = VE_OK;
+        }
+        return (int)r;
+    }
     set_value(&p[0], VE_PARAM_SPEECHRATE, clamp(rate, 50, 400));
     set_value(&p[1], VE_PARAM_PITCH, clamp(pitch, 50, 200));
     return (int)e->ve->set_params(e->instance, p, 2);
@@ -533,12 +821,18 @@ uint32_t atz_speak(atz_engine *e, const uint16_t *text, size_t len,
     e->on_word = on_word;
     e->user = user;
     e->stopping = 0;
-    ve_intext in = { 0, (uint32_t)(len * 2), clean };
-    ve_err r = e->ve->speak(e->instance, &in);
+    ve_err r;
+    if (e->ve->is_ve2) {
+        ve2_intext in = { 0, len * 2, clean };
+        r = e->ve->ve2_speak(e->instance, &in);
+    } else {
+        ve_intext in = { 0, (uint32_t)(len * 2), clean };
+        r = e->ve->speak(e->instance, &in);
+    }
     free(clean);
     e->on_pcm = NULL;
     e->on_word = NULL;
-    if (r == VE_E_STOPPED || (r && e->stopping)) return 0;
+    if (r == VE_E_STOPPED || r == VE2_E_STOPPED || (r && e->stopping)) return 0;
     return r;
 }
 

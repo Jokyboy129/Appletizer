@@ -3,6 +3,7 @@
 # also build vesay. Run inside `nix develop`, after fetch-firmware.sh.
 #   libve131.so  VE 1.3.1 from iOS 7.1.2's voiced: iOS 7 and 8 voices
 #   libve151.so  VE 1.5.1 from iOS 10.3.3's TTSSpeechBundle: iOS 9 to 15 voices
+#   libve2.so    VE 2 from iOS 16.7.16's TextToSpeechMauiSupport: iOS 16+ voices
 set -euo pipefail
 
 target=${1:?usage: build-engine.sh linux-arm64|android-arm64}
@@ -49,6 +50,9 @@ android-arm64)
     cxx+=(--extra-object "$out/applestring.o") ;;
 esac
 convert libve151.so "$fw/ios10/TTSSpeechBundle.arm64" "${cxx[@]}"
+# VE 2 (Maui) is pure C extracted from iOS 16.7.16's dyld_shared_cache.
+convert libve2.so "$fw/ios16/TextToSpeechMauiSupport" \
+    --dsc-meta "$fw/ios16/dsc-meta.json" --skip-initializers --no-cxx-runtime
 
 if [ "$target" = linux-arm64 ]; then
     $cc -O2 -Wall -Wextra -o "$out/vesay" "$root/native/vesay.c" "$root/native/engine.c" \

@@ -8,6 +8,7 @@
 #ifndef APPLETIZER_VE_H
 #define APPLETIZER_VE_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 typedef uint32_t ve_err;
@@ -24,6 +25,19 @@ typedef uint32_t ve_err;
 #define VE_E_NOBUFFER    0x80010200u
 /* What ve_ttsProcessText2Speech returns when ve_ttsStop cut it short. */
 #define VE_E_STOPPED     0x80010807u
+
+/* Vocalizer Expressive 2 (iOS 16+ TextToSpeechMauiSupport) error codes. */
+#define VE2_E_NOTIMPL    0x80000001u
+#define VE2_E_OPEN       0x80000003u
+#define VE2_E_STREAM     0x80000004u
+#define VE2_E_ARG        0x80000007u
+#define VE2_E_NOTFOUND   0x80000014u
+#define VE2_E_CLOSE      0x80000103u
+#define VE2_E_SEEK       0x80000104u
+#define VE2_E_NOMEM      0x80000108u
+#define VE2_E_SYSTEM     0x8000010eu
+#define VE2_E_NOBUFFER   0x80000200u
+#define VE2_E_STOPPED    0x80000807u
 
 /* Every engine handle is this pair, passed by value in two registers. */
 typedef struct {
@@ -169,5 +183,114 @@ ve_err ve_ttsProcessText2Speech(ve_handle instance, const ve_intext *text);
 ve_err ve_ttsStop(ve_handle instance);
 ve_err ve_ttsResourceLoad(ve_handle instance, const char *mime, uint32_t size,
                           const void *data, ve_handle *resource);
+
+/* ---- Vocalizer Expressive 2 (iOS 16+ Maui) 64-bit ABI ---------------------- */
+
+typedef struct {
+    void *(*alloc)(void *heap, size_t size);
+    void *(*calloc)(void *heap, size_t count, size_t size);
+    void *(*realloc)(void *heap, void *p, size_t size);
+    void (*free)(void *heap, void *p);
+} ve2_heap_if;
+
+typedef struct {
+    ve_err (*open)(void *data_class, void *heap, const char *name,
+                   const char *mode, void **out);
+    ve_err (*close)(void *stream);
+    size_t (*read)(void *buf, size_t size, size_t count, void *stream);
+    ve_err (*seek)(void *stream, size_t offset, uint32_t origin, uint32_t backwards);
+    size_t (*size)(void *stream);
+    ve_err (*error)(void *stream);
+    size_t (*write)(const void *buf, size_t size, size_t count, void *stream);
+} ve2_stream_if;
+
+typedef struct {
+    ve_err (*open)(void *data_class, void *heap, const char *name, void **out);
+    ve_err (*close)(void *mapping);
+    ve_err (*map)(void *mapping, size_t offset, size_t *bytes, const void **data);
+    ve_err (*unmap)(void *mapping, const void *data);
+    ve_err (*freeze)(void *mapping);
+} ve2_mapping_if;
+
+typedef struct {
+    ve_err (*open)(void *cls, void *heap, void **out);
+    ve_err (*close)(void *th);
+    ve_err (*start)(void *th, void (*fn)(void *), void *arg);
+    ve_err (*join)(void *th);
+    ve_err (*sleep)(uint32_t ms);
+    uint64_t (*id)(void);
+} ve2_thread_if;
+
+typedef struct {
+    ve_err (*open)(void *cls, void *heap, uint32_t initial, void **out);
+    ve_err (*close)(void *sem);
+    ve_err (*acquire)(void *sem);
+    ve_err (*release)(void *sem);
+} ve2_sem_if;
+
+typedef struct {
+    uint16_t format_version;           /* 0x0520 */
+    const char *broker_info;
+    const ve2_heap_if *heap_if;
+    void *heap;
+    const ve_critsec_if *critsec_if;
+    void *critsec_class;
+    const ve2_stream_if *stream_if;
+    const ve2_mapping_if *mapping_if;
+    void *data_class;
+    const void *log_if;
+    void *log;
+    const void *reserved1;
+    const void *reserved2;
+    const ve2_thread_if *thread_if;
+    const ve2_sem_if *sem_if;
+    void *thread_sem_class;
+} ve2_install;
+
+enum {
+    VE2_PARAM_LANGUAGE = 1,      /* string, broker <language> */
+    VE2_PARAM_FREQUENCY = 4,     /* kHz: 22 */
+    VE2_PARAM_VOLUME = 8,        /* 0..100 */
+    VE2_PARAM_SPEECHRATE = 9,    /* 50..400, 100 normal */
+    VE2_PARAM_PITCH = 10,        /* 50..200, 100 normal */
+    VE2_PARAM_TYPE_OF_CHAR = 19, /* 1: UTF-16 */
+};
+
+typedef struct {
+    uint32_t type;         /* VE_MRK_* */
+    size_t src_pos;        /* bytes into the input text */
+    size_t src_len;        /* bytes */
+    size_t dest_pos;       /* samples from the start of the utterance */
+    size_t dest_len;
+    uint16_t value;        /* the phoneme, for VE_MRK_PHONEME */
+    uint8_t pad[14];
+} ve2_mark;
+
+typedef struct {
+    uint32_t reserved;
+    size_t pcm_bytes;      /* request: capacity; done: bytes written */
+    void *pcm;
+    size_t marks;          /* request: capacity in bytes; done: count */
+    ve2_mark *mark_list;
+} ve2_outdata;
+
+typedef struct {
+    uint32_t format;       /* 0: plain text */
+    size_t bytes;
+    const void *text;
+} ve2_intext;
+
+typedef ve_err (*ve2_initialize_fn)(const ve2_install *install, ve_handle *speech);
+typedef ve_err (*ve2_open_fn)(ve_handle speech, void *heap, void *log, ve_handle *instance);
+typedef ve_err (*ve2_speak_fn)(ve_handle instance, const ve2_intext *text);
+typedef ve_err (*ve2_load_resource_fn)(ve_handle instance, const char *mime, size_t size,
+                                       const void *data, ve_handle *resource);
+
+#if defined(__LP64__)
+_Static_assert(sizeof(ve2_install) == 128, "ve2_install size");
+_Static_assert(sizeof(ve2_outdata) == 40, "ve2_outdata size");
+_Static_assert(sizeof(ve2_mark) == 56, "ve2_mark size");
+_Static_assert(sizeof(ve2_intext) == 24, "ve2_intext size");
+#endif
 
 #endif

@@ -224,7 +224,7 @@ public class DownloadService extends Service {
                 if (e.isDirectory() || parts.length < 2 || !parts[0].equals("AssetData")) continue;
                 String name = parts[parts.length - 1];
                 if (name.endsWith(".plist") || name.contains("..")) continue;
-                if (name.equals("broker.hdr.asset")) name = "broker.hdr";
+                if (name.equals("broker.hdr.asset") || name.endsWith(".hdr")) name = "broker.hdr";
                 File dir = tmp;
                 for (int i = parts.length > 2 ? 2 : 1; i < parts.length - 1; i++) {
                     if (parts[i].equals("..")) throw new IOException("the pack has a bad path");

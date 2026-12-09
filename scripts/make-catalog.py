@@ -1,6 +1,6 @@
 """Write the downloadable voices from Apple's MobileAsset catalogs as the JSON
 the app reads, each tagged with the engine its data runs on.
-Usage: make-catalog.py VOCALIZER.xml COMBINED.xml CUSTOMVOICE.xml OUT.json
+Usage: make-catalog.py VOCALIZER.xml COMBINED.xml CUSTOMVOICE.xml [TTSAX.xml] OUT.json
 
   vauto  VoiceServicesVocalizerVoice FormatVersion 4: iOS 6's premium voices
   ve131  FormatVersion 5: iOS 7.1's premium voices
@@ -8,6 +8,7 @@ Usage: make-catalog.py VOCALIZER.xml COMBINED.xml CUSTOMVOICE.xml OUT.json
   ve151  FormatVersion 7, compatibility 6: what iOS 9.3 to 15 download
          CombinedVocalizerVoices: the further voices iOS 10 to 15 offer
          CustomVoice compatibility 5: iOS 10's Siri voices
+  ve2    TTSAXResourceModelAssets Type=Maui: iOS 16+ compact, enhanced and premium voices
 
 Names come from each pack's own broker header, read with HTTP range requests:
 the catalogs name only the newer entries, and some voices were renamed or
@@ -92,23 +93,68 @@ def entry(engine, a, lang):
     }
 
 
-vocalizer = plistlib.load(open(sys.argv[1], "rb"))["Assets"]
-combined = plistlib.load(open(sys.argv[2], "rb"))["Assets"]
-custom = plistlib.load(open(sys.argv[3], "rb"))["Assets"]
-packs = []
-for a in vocalizer:
-    if a.get("FormatVersion") == "4":
-        packs.append(entry("vauto", a, a["Language"]))
-    elif a.get("FormatVersion") == "5":
-        packs.append(entry("ve131", a, a["Language"]))
-    elif a.get("FormatVersion") == "7" and str(a.get("_CompatibilityVersion")) == "6":
+def maui_packs(assets):
+    """Build ve2 pack entries from TTSAXResourceModelAssets.xml.
+    Prefers _CompatibilityVersion == 1 (matching iOS 16's Maui engine) when a
+    voice appears in both compatibility versions."""
+    best = {}
+    for a in assets:
+        if a.get("Type") != "Maui":
+            continue
+        langs = a.get("Languages") or []
+        name = a.get("Name")
+        fp = a.get("Footprint")
+        if not langs or not name or fp not in ("compact", "enhanced", "premium"):
+            continue
+        key = (langs[0], name, fp)
+        compat = a.get("_CompatibilityVersion", 0)
+        rank = (1 if compat == 1 else 0, compat, a.get("_ContentVersion", 0))
+        if key not in best or rank > best[key][0]:
+            best[key] = (rank, a)
+    out = []
+    for (lang, name, fp), (_, a) in sorted(best.items()):
+        out.append({
+            "engine": "ve2",
+            "language": lang,
+            "name": name,
+            "voices": [{
+                "folder": "",
+                "name": name,
+                "model": a.get("VOPVersion") or fp,
+                "footprint": fp,
+            }],
+            "url": a["__BaseURL"] + a["__RelativePath"],
+            "bytes": a["_DownloadSize"],
+            "unpacked": a["_UnarchivedSize"],
+            "sha1": a["_Measurement"].hex(),
+        })
+    return out
+
+
+FOOTPRINT_ORDER = {"premium": 0, "enhanced": 1, "compact": 2}
+
+if __name__ == "__main__":
+    vocalizer = plistlib.load(open(sys.argv[1], "rb"))["Assets"]
+    combined = plistlib.load(open(sys.argv[2], "rb"))["Assets"]
+    custom = plistlib.load(open(sys.argv[3], "rb"))["Assets"]
+    ttsax = plistlib.load(open(sys.argv[4], "rb"))["Assets"] if len(sys.argv) > 5 else []
+    out_path = sys.argv[5] if len(sys.argv) > 5 else sys.argv[4]
+    packs = []
+    for a in vocalizer:
+        if a.get("FormatVersion") == "4":
+            packs.append(entry("vauto", a, a["Language"]))
+        elif a.get("FormatVersion") == "5":
+            packs.append(entry("ve131", a, a["Language"]))
+        elif a.get("FormatVersion") == "7" and str(a.get("_CompatibilityVersion")) == "6":
+            packs.append(entry("ve151", a, a["Languages"][0]))
+    for a in combined:
         packs.append(entry("ve151", a, a["Languages"][0]))
-for a in combined:
-    packs.append(entry("ve151", a, a["Languages"][0]))
-for a in custom:
-    engine = {"3": "ve131", "5": "ve151"}.get(str(a.get("_CompatibilityVersion")))
-    if engine:
-        packs.append(entry(engine, a, a["Languages"][0]))
-packs.sort(key=lambda p: (p["language"], p["engine"], p["name"]))
-json.dump({"packs": packs}, open(sys.argv[4], "w"), indent=1, ensure_ascii=False)
-print(f"make-catalog: {len(packs)} packs")
+    for a in custom:
+        engine = {"3": "ve131", "5": "ve151"}.get(str(a.get("_CompatibilityVersion")))
+        if engine:
+            packs.append(entry(engine, a, a["Languages"][0]))
+    packs.extend(maui_packs(ttsax))
+    packs.sort(key=lambda p: (p["language"], p["engine"], p["name"],
+                              FOOTPRINT_ORDER.get(p["voices"][0]["footprint"], 9)))
+    json.dump({"packs": packs}, open(out_path, "w"), indent=1, ensure_ascii=False)
+    print(f"make-catalog: {len(packs)} packs")

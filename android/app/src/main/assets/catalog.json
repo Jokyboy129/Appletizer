@@ -1,6 +1,159 @@
 {
  "packs": [
   {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Laila",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Laila",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8f601cdc217ed61a6f76450896acf348c85c6182.zip",
+   "bytes": 34104437,
+   "unpacked": 39054336,
+   "sha1": "a8093739ec56f217322a5bd3d704f5e42a5d93ed"
+  },
+  {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Laila",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Laila",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/b3d5288bb06eff9c0375ab62e57a2f974c8b6287.zip",
+   "bytes": 6101069,
+   "unpacked": 8178688,
+   "sha1": "6d47df3302b3b878519e8a034ffcc0ed039d3d4f"
+  },
+  {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Maged",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Maged",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0724cb2bce5059285c2a6897eb7bddd5c81dc9d4.zip",
+   "bytes": 277105843,
+   "unpacked": 314330112,
+   "sha1": "c5665b080dd88ba39a5052002fd4d460e345863e"
+  },
+  {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Maged",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Maged",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/779be19b6d960feb1c1b0f19c62222ac9eed7f20.zip",
+   "bytes": 240232819,
+   "unpacked": 261024768,
+   "sha1": "1128a6be1d945a6e9823f804884d3143545a7b81"
+  },
+  {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Maged",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Maged",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/63a00ecdf16922e09a702d5d784279823ec360c2.zip",
+   "bytes": 6807680,
+   "unpacked": 9255936,
+   "sha1": "64670d6e5150b86d3a4b79705f2402650d0db118"
+  },
+  {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Mariam",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Mariam",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/87abfd5c0bbb403e76322e50c242f24bde750b0e.zip",
+   "bytes": 113187892,
+   "unpacked": 126614528,
+   "sha1": "02355631140b3e1f2fb93d692d0edc44f35e8aa5"
+  },
+  {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Mariam",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Mariam",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/69e8d7c8953099be90aa4570c7add17080837d05.zip",
+   "bytes": 6274199,
+   "unpacked": 8449024,
+   "sha1": "6515abc11c09c485e80c9d8452294c4144d07fae"
+  },
+  {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Tarik",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tarik",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/be13e1f8829c58dafe85f8b459cfebba2bf29b3f.zip",
+   "bytes": 33446035,
+   "unpacked": 38579200,
+   "sha1": "dbcd012ca05e5ea96b26abe33876cc22786713ff"
+  },
+  {
+   "engine": "ve2",
+   "language": "ar-001",
+   "name": "Tarik",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tarik",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/d791a431df609b69854b65253c9df3e5e37f0eb5.zip",
+   "bytes": 6144592,
+   "unpacked": 8244224,
+   "sha1": "93dcce372b3d52ca55ce7b0491887fb70bd1447b"
+  },
+  {
    "engine": "vauto",
    "language": "ar-SA",
    "name": "Maged",
@@ -98,6 +251,210 @@
    "sha1": "5766efa14ac5981d3b0db25f53756f968afb8e1c"
   },
   {
+   "engine": "ve2",
+   "language": "bg-BG",
+   "name": "Daria",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Daria",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c9bf8893c2671bbb7041759e6958d40b31b4da17.zip",
+   "bytes": 80322874,
+   "unpacked": 88796160,
+   "sha1": "092272abc226440bd7132941c532a76fe936be78"
+  },
+  {
+   "engine": "ve2",
+   "language": "bg-BG",
+   "name": "Daria",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Daria",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/b7980ccfb94cff810ad4a38a6de216fbf87dd55d.zip",
+   "bytes": 1222145,
+   "unpacked": 2010112,
+   "sha1": "7503104bfba4e4c05f44e15e86d0cfffe01e456a"
+  },
+  {
+   "engine": "ve2",
+   "language": "bho-IN",
+   "name": "Jaya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jaya",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/93f97abffa82ce696d43f732dd1d85bbd773a1e0.zip",
+   "bytes": 105169302,
+   "unpacked": 114699264,
+   "sha1": "ed9a57dc81f0705caf64a9340fa4f5a31299dbdb"
+  },
+  {
+   "engine": "ve2",
+   "language": "bho-IN",
+   "name": "Jaya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jaya",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f02dc9fb22850f3edd49528a01dc1241620e892d.zip",
+   "bytes": 2193536,
+   "unpacked": 3095552,
+   "sha1": "6899f4f5e13a6281778becc92c4feef9adb898f2"
+  },
+  {
+   "engine": "ve2",
+   "language": "bn-IN",
+   "name": "Paya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paya",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/412f8e6b6ed7c01c674b23d81dc3182120d938dc.zip",
+   "bytes": 169123709,
+   "unpacked": 182000640,
+   "sha1": "47b1711be36e956ef18b36d2a6846e3e75be9d96"
+  },
+  {
+   "engine": "ve2",
+   "language": "bn-IN",
+   "name": "Paya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paya",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/478844840987d2b9d791ad23bb5df15fab518975.zip",
+   "bytes": 1130977,
+   "unpacked": 1760256,
+   "sha1": "d8a6db0255ba93c4d77fffd2403b73cf495c71a7"
+  },
+  {
+   "engine": "ve2",
+   "language": "ca-ES",
+   "name": "Jordi",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jordi",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/df52eb562fd58d410747786609ff2acd5ae6b178.zip",
+   "bytes": 30710797,
+   "unpacked": 34188288,
+   "sha1": "f1de9778cbf7d16b73afae87b5298ea03840eec7"
+  },
+  {
+   "engine": "ve2",
+   "language": "ca-ES",
+   "name": "Jordi",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jordi",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c81184a06e50e2c2da749a03448044037e240dc7.zip",
+   "bytes": 1421825,
+   "unpacked": 2030592,
+   "sha1": "54b60481e007128c1b16af9af365d2cc8e218d8c"
+  },
+  {
+   "engine": "ve2",
+   "language": "ca-ES",
+   "name": "Montserrat",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Montserrat",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/713a64dc8a70203edbd7441feb15f336f129b16b.zip",
+   "bytes": 30527114,
+   "unpacked": 33958912,
+   "sha1": "be67c6287b3d19b56ac09bc08e72d22b73d89798"
+  },
+  {
+   "engine": "ve2",
+   "language": "ca-ES",
+   "name": "Montserrat",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Montserrat",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/92b45b9811e9c29cb6a4545113d9e481fd99f67e.zip",
+   "bytes": 1390766,
+   "unpacked": 1993728,
+   "sha1": "0e37d59b7edabf0eae46bdd536798edb87f5b5f3"
+  },
+  {
+   "engine": "ve2",
+   "language": "ca-ES-u-sd-esvc",
+   "name": "Empar",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Empar",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/1bc78d574ad64b04d30f0ffe44e291185f50e97e.zip",
+   "bytes": 38240310,
+   "unpacked": 42015744,
+   "sha1": "7211f7b60f2d02c0c119cd0497515a804df1d7f1"
+  },
+  {
+   "engine": "ve2",
+   "language": "ca-ES-u-sd-esvc",
+   "name": "Empar",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Empar",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/589f02667893efc2b85174cf3cf1116ce2722a8c.zip",
+   "bytes": 435398,
+   "unpacked": 830464,
+   "sha1": "0f26aabcbf0f75cc01ed98fb1fd68a4a738e9df6"
+  },
+  {
    "engine": "vauto",
    "language": "cs-CZ",
    "name": "Zuzana",
@@ -170,6 +527,74 @@
    "bytes": 148721034,
    "unpacked": 167419904,
    "sha1": "ee030bcde1a8f954fa81b54b0b5630f7ad021f7b"
+  },
+  {
+   "engine": "ve2",
+   "language": "cs-CZ",
+   "name": "Iveta",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Iveta",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/ed6ec15fd680f0fe6181d4eb2b9c9952b05a3962.zip",
+   "bytes": 40102782,
+   "unpacked": 44669952,
+   "sha1": "00c3a0b4320bf5517f22398b989b8fa35ff7616e"
+  },
+  {
+   "engine": "ve2",
+   "language": "cs-CZ",
+   "name": "Iveta",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Iveta",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/58b95c54b8a014e59915129cdac10268f21b67f2.zip",
+   "bytes": 798005,
+   "unpacked": 1367040,
+   "sha1": "c694da835661610c0ad0dca184b848a6e9adcfc2"
+  },
+  {
+   "engine": "ve2",
+   "language": "cs-CZ",
+   "name": "Zuzana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Zuzana",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0dac24ea47b46309b5a07b28f979858358a4c2e7.zip",
+   "bytes": 216158079,
+   "unpacked": 253451264,
+   "sha1": "680242b9d2722185d9ae63273cf61862d9cf610d"
+  },
+  {
+   "engine": "ve2",
+   "language": "cs-CZ",
+   "name": "Zuzana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Zuzana",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/098e01517bc60ac1c28cf7f1c2ef0c297a164839.zip",
+   "bytes": 184323170,
+   "unpacked": 207088640,
+   "sha1": "612b2261f5c8df7118fc4a96b084162aff1e7d60"
   },
   {
    "engine": "vauto",
@@ -246,6 +671,74 @@
    "sha1": "ddf15a6bca5eb1c547afb06889a1e03b5fffab4b"
   },
   {
+   "engine": "ve2",
+   "language": "da-DK",
+   "name": "Magnus",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Magnus",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/070af2c75e5db0a6ede8cae21ceb5872a748dac1.zip",
+   "bytes": 34077900,
+   "unpacked": 38480896,
+   "sha1": "a018bd0dcc9d5dd863cf1aca26b60ba419f0a0aa"
+  },
+  {
+   "engine": "ve2",
+   "language": "da-DK",
+   "name": "Magnus",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Magnus",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/97c7cac5dc75d23ea3b7cc5142609a41b7c67bf8.zip",
+   "bytes": 2201123,
+   "unpacked": 2948096,
+   "sha1": "b828fc004b78f61f3b3cb5758f88cfdb83fba922"
+  },
+  {
+   "engine": "ve2",
+   "language": "da-DK",
+   "name": "Sara",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sara",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/e9ae893a0be22277c9d2be21d0b02b6b086a70a6.zip",
+   "bytes": 38424585,
+   "unpacked": 42925056,
+   "sha1": "7f7a8b0569b4a9dfaed27085ebbf6b7bd4d362b6"
+  },
+  {
+   "engine": "ve2",
+   "language": "da-DK",
+   "name": "Sara",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sara",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3422d412eb8941fafe3a2d1a7bd247bed8c3bee7.zip",
+   "bytes": 2161502,
+   "unpacked": 2903040,
+   "sha1": "8b13b3299626acaf68fa0243cd8a78b3de06f860"
+  },
+  {
    "engine": "vauto",
    "language": "de-DE",
    "name": "Anna",
@@ -287,23 +780,6 @@
     {
      "folder": "",
      "name": "Helena",
-     "model": "bet3",
-     "footprint": "compact"
-    }
-   ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/3666fcfc744e415ae2dfc7cfe5cd96b1d1c02928.zip",
-   "bytes": 9779778,
-   "unpacked": 15757166,
-   "sha1": "fade79a1ae56cc1a60feb0c5ab3e437012de0cfe"
-  },
-  {
-   "engine": "ve131",
-   "language": "de-DE",
-   "name": "Helena",
-   "voices": [
-    {
-     "folder": "",
-     "name": "Helena",
      "model": "full_155mrf22",
      "footprint": "premium"
     }
@@ -316,19 +792,19 @@
   {
    "engine": "ve131",
    "language": "de-DE",
-   "name": "Martin",
+   "name": "Helena",
    "voices": [
     {
      "folder": "",
-     "name": "Martin",
+     "name": "Helena",
      "model": "bet3",
      "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/c056aefbadeb57cabb4c354b34a17f45af810d99.zip",
-   "bytes": 9892324,
-   "unpacked": 15895632,
-   "sha1": "4afbe81952da86eb95ee29707e15eb031117508d"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/3666fcfc744e415ae2dfc7cfe5cd96b1d1c02928.zip",
+   "bytes": 9779778,
+   "unpacked": 15757166,
+   "sha1": "fade79a1ae56cc1a60feb0c5ab3e437012de0cfe"
   },
   {
    "engine": "ve131",
@@ -346,6 +822,23 @@
    "bytes": 173065756,
    "unpacked": 204922923,
    "sha1": "f91549b773baabb6cc111f108830922171e573dd"
+  },
+  {
+   "engine": "ve131",
+   "language": "de-DE",
+   "name": "Martin",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Martin",
+     "model": "bet3",
+     "footprint": "compact"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/c056aefbadeb57cabb4c354b34a17f45af810d99.zip",
+   "bytes": 9892324,
+   "unpacked": 15895632,
+   "sha1": "4afbe81952da86eb95ee29707e15eb031117508d"
   },
   {
    "engine": "ve151",
@@ -372,14 +865,14 @@
     {
      "folder": "",
      "name": "Helena",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/3b6c3c52196146857ce1f85f60e76fc8c9770401.zip",
-   "bytes": 9792703,
-   "unpacked": 15908864,
-   "sha1": "8935e1c5459274eabdc748a256f0484c2c3def60"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/76759f0de87a4132fcbd883e8dd5f755936648ee.zip",
+   "bytes": 173500310,
+   "unpacked": 206602240,
+   "sha1": "a1992574912cad3ea7967fb6bb570691c6b18422"
   },
   {
    "engine": "ve151",
@@ -389,14 +882,14 @@
     {
      "folder": "",
      "name": "Helena",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/76759f0de87a4132fcbd883e8dd5f755936648ee.zip",
-   "bytes": 173500310,
-   "unpacked": 206602240,
-   "sha1": "a1992574912cad3ea7967fb6bb570691c6b18422"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/3b6c3c52196146857ce1f85f60e76fc8c9770401.zip",
+   "bytes": 9792703,
+   "unpacked": 15908864,
+   "sha1": "8935e1c5459274eabdc748a256f0484c2c3def60"
   },
   {
    "engine": "ve151",
@@ -429,14 +922,14 @@
     {
      "folder": "",
      "name": "Martin",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/fd5f802b906e1c0a16382d62f1502f2991d00277.zip",
-   "bytes": 9912655,
-   "unpacked": 16084992,
-   "sha1": "0c73252d04e03ff5eb544cda8a7150d2e3f352d7"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/d1ae726c5e894c320a7a735447ef65326668bd42.zip",
+   "bytes": 173037770,
+   "unpacked": 205086720,
+   "sha1": "ff929d42bdbbd227d95141bc1fdb6d78d5fe9e51"
   },
   {
    "engine": "ve151",
@@ -446,14 +939,14 @@
     {
      "folder": "",
      "name": "Martin",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/d1ae726c5e894c320a7a735447ef65326668bd42.zip",
-   "bytes": 173037770,
-   "unpacked": 205086720,
-   "sha1": "ff929d42bdbbd227d95141bc1fdb6d78d5fe9e51"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/fd5f802b906e1c0a16382d62f1502f2991d00277.zip",
+   "bytes": 9912655,
+   "unpacked": 16084992,
+   "sha1": "0c73252d04e03ff5eb544cda8a7150d2e3f352d7"
   },
   {
    "engine": "ve151",
@@ -477,6 +970,210 @@
    "bytes": 383947378,
    "unpacked": 436764672,
    "sha1": "9dd2ca0770ff73aa7fecb992623e229721b3f045"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Anna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Anna",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f3e9e150ef84826b3034f91db777f9371fb47d61.zip",
+   "bytes": 345737539,
+   "unpacked": 402291712,
+   "sha1": "b20fe22c8e30b28596dfc0e7edbd72b04cf27c7c"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Anna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Anna",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/d6883cb917533c37754c924c30629c9ef20dc407.zip",
+   "bytes": 286959134,
+   "unpacked": 320396288,
+   "sha1": "79a78588a6f4a65d4a80b6e96abea4ac937497ed"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Anna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Anna",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/da9d0ebf96ca4a8a5da1cd27a09d39e0b3fab45b.zip",
+   "bytes": 6440698,
+   "unpacked": 13691904,
+   "sha1": "083a4a3b1e09650ec0d68dc924d8af4a84e56cd2"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Markus",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Markus",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5ced129773eef0f906dbbaca5b9a9704bdd57d14.zip",
+   "bytes": 53788671,
+   "unpacked": 66292736,
+   "sha1": "824b5592ef5bf1a8819098e11562de15331744a5"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Markus",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Markus",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9dcfe8438e6751d3b7ae2c9b4b16ae3fcac349b9.zip",
+   "bytes": 6296308,
+   "unpacked": 10030080,
+   "sha1": "ccf839ce30b08e88466319cc4ca0b87c9a436f72"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Petra",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Petra",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c038486de3ce599b02c4ab2e95e51c1892458c51.zip",
+   "bytes": 350585723,
+   "unpacked": 404331520,
+   "sha1": "193fc269b24400c6adeea9726217612a64596f95"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Petra",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Petra",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a12d36a4f535057cfffa1ca50cdceff42851689a.zip",
+   "bytes": 289689512,
+   "unpacked": 323480576,
+   "sha1": "78db38f13b739d8350b3b5d0cddaf46e6a76ca10"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Petra",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Petra",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f8c49c53c3512d16e302182641ec232f7096d1aa.zip",
+   "bytes": 13912950,
+   "unpacked": 22522880,
+   "sha1": "26c86280ebd80dbe4339f4288fc41f163e8037f1"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Viktor",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Viktor",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5c7f6ffdfde41d41b157fc8ff8ce3710846a03ae.zip",
+   "bytes": 150049776,
+   "unpacked": 170748928,
+   "sha1": "0f777890bce733e2037526299e990bc421406b25"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Viktor",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Viktor",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5eda140a6514e659d9ce5d25e414a53607b3a581.zip",
+   "bytes": 6644130,
+   "unpacked": 10681344,
+   "sha1": "e5e86b75b7d63a02689ea5eb280eaf040eb0bb4c"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Yannick",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yannick",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/ffe1ff2faa01e469d894df3a9cb9e8d772ed39b1.zip",
+   "bytes": 219152967,
+   "unpacked": 247864320,
+   "sha1": "08ff1e2955257739b8e1179f3b6f49436a52523a"
+  },
+  {
+   "engine": "ve2",
+   "language": "de-DE",
+   "name": "Yannick",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yannick",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/fec4b79ebd1e5838ae0cf12e534f4b4a0572375b.zip",
+   "bytes": 6420117,
+   "unpacked": 10238976,
+   "sha1": "85137c4d3f041232db72b06a8d4ab31c9b57566d"
   },
   {
    "engine": "vauto",
@@ -553,6 +1250,74 @@
    "sha1": "70de33e6d994453bd5f81252f589e87267f4771e"
   },
   {
+   "engine": "ve2",
+   "language": "el-GR",
+   "name": "Melina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Melina",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/bc609f0151f6f43132da8fa30eff0d58521b5812.zip",
+   "bytes": 177254511,
+   "unpacked": 198683648,
+   "sha1": "5097d99969ccca8472f07674fa1804c70e0fc849"
+  },
+  {
+   "engine": "ve2",
+   "language": "el-GR",
+   "name": "Melina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Melina",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7a4d12c5f05dfdb9afe87442adf05172bacd3ab5.zip",
+   "bytes": 977026,
+   "unpacked": 1719296,
+   "sha1": "36df2ca0bd1e40b2c429f945876f73d2b713f317"
+  },
+  {
+   "engine": "ve2",
+   "language": "el-GR",
+   "name": "Nikos",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nikos",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/734be28b39fb8b585268e834529a8ca8cd1294c3.zip",
+   "bytes": 25173345,
+   "unpacked": 28126208,
+   "sha1": "13031ffb672b598e34810b21a5eb72babd5512e1"
+  },
+  {
+   "engine": "ve2",
+   "language": "el-GR",
+   "name": "Nikos",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nikos",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/bcd8a55ad0a252cd4f3137ed2c676caf8d47fec2.zip",
+   "bytes": 653737,
+   "unpacked": 1178624,
+   "sha1": "0338fa87eb04efa5d1a2ad1271b5fe7edacae2ed"
+  },
+  {
    "engine": "vauto",
    "language": "en-AU",
    "name": "Karen",
@@ -577,23 +1342,6 @@
     {
      "folder": "",
      "name": "Catherine",
-     "model": "bet3",
-     "footprint": "compact"
-    }
-   ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/d15ce367902e6d70e40e8a6a106d0463a54e5df2.zip",
-   "bytes": 2546071,
-   "unpacked": 3385149,
-   "sha1": "4d92df9752b95fe06738c281e9eed3ea94c723fc"
-  },
-  {
-   "engine": "ve131",
-   "language": "en-AU",
-   "name": "Catherine",
-   "voices": [
-    {
-     "folder": "",
-     "name": "Catherine",
      "model": "full_155mrf22",
      "footprint": "premium"
     }
@@ -606,19 +1354,19 @@
   {
    "engine": "ve131",
    "language": "en-AU",
-   "name": "Gordon",
+   "name": "Catherine",
    "voices": [
     {
      "folder": "",
-     "name": "Gordon",
+     "name": "Catherine",
      "model": "bet3",
      "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/cf26f767db92f6d6d6a2f6244eb67da0b162e58d.zip",
-   "bytes": 2604594,
-   "unpacked": 3440086,
-   "sha1": "f6b7d679d8014974fe5dc51e7f3437f55f3414f1"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/d15ce367902e6d70e40e8a6a106d0463a54e5df2.zip",
+   "bytes": 2546071,
+   "unpacked": 3385149,
+   "sha1": "4d92df9752b95fe06738c281e9eed3ea94c723fc"
   },
   {
    "engine": "ve131",
@@ -636,6 +1384,23 @@
    "bytes": 156207326,
    "unpacked": 183134053,
    "sha1": "e9247bb91ec0460e53ce33ff86550fa50b5f6a7c"
+  },
+  {
+   "engine": "ve131",
+   "language": "en-AU",
+   "name": "Gordon",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Gordon",
+     "model": "bet3",
+     "footprint": "compact"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/cf26f767db92f6d6d6a2f6244eb67da0b162e58d.zip",
+   "bytes": 2604594,
+   "unpacked": 3440086,
+   "sha1": "f6b7d679d8014974fe5dc51e7f3437f55f3414f1"
   },
   {
    "engine": "ve131",
@@ -662,23 +1427,6 @@
     {
      "folder": "",
      "name": "Catherine",
-     "model": "bet3",
-     "footprint": "compact"
-    }
-   ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/279f0a5a7aed8cf261ad33633162dcdaf1d0b3d1.zip",
-   "bytes": 2548136,
-   "unpacked": 3432448,
-   "sha1": "c6761092c576500d27879822577584cb3ea24c31"
-  },
-  {
-   "engine": "ve151",
-   "language": "en-AU",
-   "name": "Catherine",
-   "voices": [
-    {
-     "folder": "",
-     "name": "Catherine",
      "model": "full_155mrf22",
      "footprint": "premium"
     }
@@ -691,19 +1439,19 @@
   {
    "engine": "ve151",
    "language": "en-AU",
-   "name": "Gordon",
+   "name": "Catherine",
    "voices": [
     {
      "folder": "",
-     "name": "Gordon",
+     "name": "Catherine",
      "model": "bet3",
      "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/39e51e5a3151175453014f2d6fb9a519e5fc0bae.zip",
-   "bytes": 2606431,
-   "unpacked": 3489792,
-   "sha1": "257d66ec47c243319f127d890787050f729463f8"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/279f0a5a7aed8cf261ad33633162dcdaf1d0b3d1.zip",
+   "bytes": 2548136,
+   "unpacked": 3432448,
+   "sha1": "c6761092c576500d27879822577584cb3ea24c31"
   },
   {
    "engine": "ve151",
@@ -721,6 +1469,23 @@
    "bytes": 156157692,
    "unpacked": 183189504,
    "sha1": "1aca763166493ca55a91658c7a903efc2a099aac"
+  },
+  {
+   "engine": "ve151",
+   "language": "en-AU",
+   "name": "Gordon",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Gordon",
+     "model": "bet3",
+     "footprint": "compact"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/39e51e5a3151175453014f2d6fb9a519e5fc0bae.zip",
+   "bytes": 2606431,
+   "unpacked": 3489792,
+   "sha1": "257d66ec47c243319f127d890787050f729463f8"
   },
   {
    "engine": "ve151",
@@ -763,6 +1528,142 @@
    "sha1": "31d055dc363d450d3f6d6c19962d426ad409088e"
   },
   {
+   "engine": "ve2",
+   "language": "en-AU",
+   "name": "Karen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Karen",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/82f050b2084c6e2d98f908a711c4adac3365394e.zip",
+   "bytes": 182739178,
+   "unpacked": 211934208,
+   "sha1": "381bc518c5d9109428927a377ec44ce78d33345c"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-AU",
+   "name": "Karen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Karen",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/79ee5400797ec5b80727c34f44a82f3f8264539d.zip",
+   "bytes": 134524731,
+   "unpacked": 147094528,
+   "sha1": "c1190aa6555a00ffdc06f8671b73dbac600395e0"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-AU",
+   "name": "Lee",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lee",
+     "model": "2.0.0",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7fd0bd73d03e8db6285ac65f1b15e311d3934f62.zip",
+   "bytes": 165357673,
+   "unpacked": 193117184,
+   "sha1": "999973840f115925468fa7da220d90b0f846bef8"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-AU",
+   "name": "Lee",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lee",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/96a7a49c2e980403834c579b03edc9f24f7df0f5.zip",
+   "bytes": 132002949,
+   "unpacked": 144526336,
+   "sha1": "fa81c9eb47bce1d1f04da13059628ddc7c661d48"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-AU",
+   "name": "Lee",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lee",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/95c93541a70cf3781c7471a13101629e0fec716b.zip",
+   "bytes": 2761156,
+   "unpacked": 3664896,
+   "sha1": "42b978fcd4eb4bf929555a4e95d3cd8638adff8f"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-AU",
+   "name": "Matilda",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Matilda",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/29781969dfa9cab22cdbf0107febb9032d59d73f.zip",
+   "bytes": 112611231,
+   "unpacked": 131271680,
+   "sha1": "0052e8eb68f021f745cf15fff72b4f764725175a"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-AU",
+   "name": "Matilda",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Matilda",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/acc692e200a2920bde1ba8823619478797e43fe7.zip",
+   "bytes": 93485106,
+   "unpacked": 103279616,
+   "sha1": "7ea274bac9407adff69aebd0422e15b9253bc689"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-AU",
+   "name": "Matilda",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Matilda",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/03beee1232d78b0d84477be8a72d6c4663563b8f.zip",
+   "bytes": 2600519,
+   "unpacked": 3468288,
+   "sha1": "30252607a25dd819dcf6e09873346e5b7942faa6"
+  },
+  {
    "engine": "vauto",
    "language": "en-GB",
    "name": "Daniel",
@@ -787,14 +1688,14 @@
     {
      "folder": "",
      "name": "Arthur",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/c2825cf82eb455cea7d08a063080a7338db3d9e2.zip",
-   "bytes": 5281686,
-   "unpacked": 6387354,
-   "sha1": "789bb86c80b402957d595cb49662203756f9505d"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/6a5ee2d881d46d1271225df6d5cce125d25fb92f.zip",
+   "bytes": 138967289,
+   "unpacked": 162111217,
+   "sha1": "ecbc9cf1293d3c0eee7e99dd02f00f3a9e87bfde"
   },
   {
    "engine": "ve131",
@@ -804,14 +1705,14 @@
     {
      "folder": "",
      "name": "Arthur",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/6a5ee2d881d46d1271225df6d5cce125d25fb92f.zip",
-   "bytes": 138967289,
-   "unpacked": 162111217,
-   "sha1": "ecbc9cf1293d3c0eee7e99dd02f00f3a9e87bfde"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/c2825cf82eb455cea7d08a063080a7338db3d9e2.zip",
+   "bytes": 5281686,
+   "unpacked": 6387354,
+   "sha1": "789bb86c80b402957d595cb49662203756f9505d"
   },
   {
    "engine": "ve131",
@@ -838,23 +1739,6 @@
     {
      "folder": "",
      "name": "Martha",
-     "model": "bet3",
-     "footprint": "compact"
-    }
-   ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/867e26f32b0e62b2b2f9e17f3529e38db713cfd8.zip",
-   "bytes": 5260768,
-   "unpacked": 6383947,
-   "sha1": "038785eb0fb29ec1379d74fb5780ad7edd202111"
-  },
-  {
-   "engine": "ve131",
-   "language": "en-GB",
-   "name": "Martha",
-   "voices": [
-    {
-     "folder": "",
-     "name": "Martha",
      "model": "full_155mrf22",
      "footprint": "premium"
     }
@@ -865,21 +1749,21 @@
    "sha1": "00f7c40264699702d327d5b92b867461007f04cb"
   },
   {
-   "engine": "ve151",
+   "engine": "ve131",
    "language": "en-GB",
-   "name": "Arthur",
+   "name": "Martha",
    "voices": [
     {
      "folder": "",
-     "name": "Arthur",
+     "name": "Martha",
      "model": "bet3",
      "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/6089a9019be81cd0c50a1dc76c55c8b4b1df9eb2.zip",
-   "bytes": 5295478,
-   "unpacked": 6459392,
-   "sha1": "b81b478f0131a7a37f3bcb0c5f77e02596142177"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/867e26f32b0e62b2b2f9e17f3529e38db713cfd8.zip",
+   "bytes": 5260768,
+   "unpacked": 6383947,
+   "sha1": "038785eb0fb29ec1379d74fb5780ad7edd202111"
   },
   {
    "engine": "ve151",
@@ -897,6 +1781,23 @@
    "bytes": 138941755,
    "unpacked": 162189312,
    "sha1": "9f53f93085b0c7ec056962ae99aa036f824204be"
+  },
+  {
+   "engine": "ve151",
+   "language": "en-GB",
+   "name": "Arthur",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Arthur",
+     "model": "bet3",
+     "footprint": "compact"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/6089a9019be81cd0c50a1dc76c55c8b4b1df9eb2.zip",
+   "bytes": 5295478,
+   "unpacked": 6459392,
+   "sha1": "b81b478f0131a7a37f3bcb0c5f77e02596142177"
   },
   {
    "engine": "ve151",
@@ -946,14 +1847,14 @@
     {
      "folder": "",
      "name": "Martha",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/2475d30a9e522bacd02376be69fc8c0a8b7f8888.zip",
-   "bytes": 5274151,
-   "unpacked": 6455296,
-   "sha1": "a2a1648590f994fc05e635c93b91274844a29299"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/94991d546302057a3cf6b8353f46f6b563a9bd28.zip",
+   "bytes": 167357651,
+   "unpacked": 191422464,
+   "sha1": "0e57a65032c9eb27cf75824e4e0afbf659a70612"
   },
   {
    "engine": "ve151",
@@ -963,14 +1864,14 @@
     {
      "folder": "",
      "name": "Martha",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/94991d546302057a3cf6b8353f46f6b563a9bd28.zip",
-   "bytes": 167357651,
-   "unpacked": 191422464,
-   "sha1": "0e57a65032c9eb27cf75824e4e0afbf659a70612"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/2475d30a9e522bacd02376be69fc8c0a8b7f8888.zip",
+   "bytes": 5274151,
+   "unpacked": 6455296,
+   "sha1": "a2a1648590f994fc05e635c93b91274844a29299"
   },
   {
    "engine": "ve151",
@@ -1017,6 +1918,278 @@
    "bytes": 209519069,
    "unpacked": 242409472,
    "sha1": "c88c0c082129f7d432653cf0fdcf55a57b2c4665"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Daniel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Daniel",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/029a2a987c71e72624d1843f44bb70b06a493a3c.zip",
+   "bytes": 155376003,
+   "unpacked": 170404864,
+   "sha1": "1552d9444e08f1d58caafa44669cba8b076442c9"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Daniel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Daniel",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8e952570980a23b23dd371dc236a94226de193fe.zip",
+   "bytes": 11317904,
+   "unpacked": 14797824,
+   "sha1": "9ed00cac6444598c4025d748c5484952f7d4ead9"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Kate",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kate",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3f205a376d7941740efaf17d8b08e7deae901c72.zip",
+   "bytes": 49937144,
+   "unpacked": 56396800,
+   "sha1": "f6dc6a4770db2f7e245ca45ed19d9c2e357d1d1c"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Kate",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kate",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f8d30664cbfdcde1f4f2eb37529f0a7156107af6.zip",
+   "bytes": 10718758,
+   "unpacked": 14072832,
+   "sha1": "424ba0bde468ee126425cad830ec780cdbadb9af"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Malcolm",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Malcolm",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9c98aabc1e71ddb6415c8238303c1a07cdf7cb38.zip",
+   "bytes": 137412253,
+   "unpacked": 163740672,
+   "sha1": "c271015dabb8ca85afe27a29809e9cbe66ab8639"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Malcolm",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Malcolm",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f2cc55ee3af66235efceae7ce41a6c50fa08c8ed.zip",
+   "bytes": 115519953,
+   "unpacked": 131083264,
+   "sha1": "336c156e6a45d8a67723cd8eaaff676131047ed3"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Malcolm",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Malcolm",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9f2d377241b4b9d7bc2a0738b955fad99ca8d43e.zip",
+   "bytes": 6868728,
+   "unpacked": 9939968,
+   "sha1": "ab9538222bc63bb8c961c88e397a3b9e87c8b1a5"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Oliver",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Oliver",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9305c8dd550a44689da4aca18f8e4e4a45a73f18.zip",
+   "bytes": 48314134,
+   "unpacked": 55061504,
+   "sha1": "366ee053cc5bf2eea1929016b3735c70e90a390d"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Oliver",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Oliver",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c0eb2b8dd5f9953e046afdf2d3b8f8ee92e5d818.zip",
+   "bytes": 10728827,
+   "unpacked": 14076928,
+   "sha1": "81f98fbc259ceabd0a3029580f87ef812236ebab"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Serena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Serena",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/4b12fb7c5ff1818fbe8d00845941622d5fc8bb49.zip",
+   "bytes": 179463179,
+   "unpacked": 210791424,
+   "sha1": "d22b7f642674592bf9ca11fd4edafe5e3f1b36be"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Serena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Serena",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/00da44b5d899548f3ff2788e3e08fa9f8693e6b2.zip",
+   "bytes": 131095987,
+   "unpacked": 147180544,
+   "sha1": "f59adf97de2c6a355f554004c3fbac108218a579"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Serena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Serena",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0ed0094f1ed62866c92a91cfa0f2ae15ca84c06a.zip",
+   "bytes": 10794818,
+   "unpacked": 14175232,
+   "sha1": "7e5ab0fbcec12d728d0620a759ab50655df2a2c3"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Stephanie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Stephanie",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/51e4b6aba9f4f8292e1bd7832f224a4cba2cc596.zip",
+   "bytes": 195138588,
+   "unpacked": 212397056,
+   "sha1": "56f0b80fc9b0bd5a2641dbbaa53886e0ad7fc7fc"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB",
+   "name": "Stephanie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Stephanie",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3c69d36b39b344d2d74f362b7179900f6523dc41.zip",
+   "bytes": 12313320,
+   "unpacked": 16092160,
+   "sha1": "2ea44097f183110019385adbce02285816de3452"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB-u-sd-gbsct",
+   "name": "Fiona",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fiona",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/86ca6c46b099b084a1d15dac526337825c37a584.zip",
+   "bytes": 74927995,
+   "unpacked": 83221504,
+   "sha1": "46849ce8837a6d49b7df120bd961421629d0b412"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-GB-u-sd-gbsct",
+   "name": "Fiona",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fiona",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/e1702bc6fdf2bb843538874e247cad6bdb1c1ad9.zip",
+   "bytes": 6742755,
+   "unpacked": 8039424,
+   "sha1": "d0b469b6c35ad1c7b8751f4383f040f39afe6fe6"
   },
   {
    "engine": "vauto",
@@ -1070,6 +2243,193 @@
    "sha1": "7e966249b78ee0f533f6081645682ef087a1e352"
   },
   {
+   "engine": "ve2",
+   "language": "en-IE",
+   "name": "Moira",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Moira",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2c541a1005a90023f2558cce84c0eb65f559eb74.zip",
+   "bytes": 121214050,
+   "unpacked": 132701184,
+   "sha1": "310cf995937f19e5ddbb88d69c9b0abce104d5b2"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IE",
+   "name": "Moira",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Moira",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2c63dc558d49b766594651735168e6e2d6552107.zip",
+   "bytes": 6884395,
+   "unpacked": 8223744,
+   "sha1": "ca8ff2a3118ce4659f2bab96696f77d957ad7d32"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Isha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Isha",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/d52beb3b10581a98e9c116ff5e40b7451266e2b2.zip",
+   "bytes": 336668145,
+   "unpacked": 380419072,
+   "sha1": "6e9363af8ed3dfc68a3fb4fdea21f59c898a1283"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Isha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Isha",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f1233ba505b3a43c2f0b9384a711730f652af9dd.zip",
+   "bytes": 294030542,
+   "unpacked": 320740352,
+   "sha1": "5c36fe39c13aeb6a0213aa1a971c87d2f6bcdddb"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Isha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Isha",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/70b2c3dd4dd2af02ea290111608db276e524d31f.zip",
+   "bytes": 5248573,
+   "unpacked": 6601728,
+   "sha1": "ccf481eb8435ffeeeec6c19145b1069348bfacae"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Rishi",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Rishi",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/013563e35f5b3cfcdf0f1578de632bd79cdac30c.zip",
+   "bytes": 250076556,
+   "unpacked": 277838848,
+   "sha1": "9598a7967907d45495eb2bcc2d867a8a9738f52d"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Rishi",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Rishi",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/bfbeaa6e26a5fa8506ada9d71704019438f57b38.zip",
+   "bytes": 5540839,
+   "unpacked": 7076864,
+   "sha1": "238749a9167311cffca0ae719d0cbcc45c7a9526"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Sangeeta",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sangeeta",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/4f67eee02adccaa8d661ae9394936f610cffeea5.zip",
+   "bytes": 170836656,
+   "unpacked": 191376384,
+   "sha1": "d053568fef699828ea55f562ae65938387273f88"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Sangeeta",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sangeeta",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a8ac4066d634cdfc4d2c9ec9e7251d11c861263d.zip",
+   "bytes": 5215884,
+   "unpacked": 6544384,
+   "sha1": "53d9123d818a63c6d06afe9c12d4d44a235dd423"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Veena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Veena",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/db3beab1444f01c113700f548ce60bc0958aebf0.zip",
+   "bytes": 51938949,
+   "unpacked": 60652544,
+   "sha1": "e7e8ab97024c9603dfb412ce6f6a58baba720927"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-IN",
+   "name": "Veena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Veena",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/b0824130a6a12ff27f34376f71fd93555f3c1ee4.zip",
+   "bytes": 4946424,
+   "unpacked": 6155264,
+   "sha1": "f4d71031eaa750874c95c6eea97a2669187c2a6a"
+  },
+  {
    "engine": "vauto",
    "language": "en-US",
    "name": "Samantha",
@@ -1094,14 +2454,14 @@
     {
      "folder": "",
      "name": "Aaron",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/e430eab7b5ff9d9f556cc51f2900431ee439e437.zip",
-   "bytes": 6561621,
-   "unpacked": 11860095,
-   "sha1": "960291e3e0b6e3b1e345b0e0fac1f42ef2583eef"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/bcca9470a5a7c72ac8c1bfebba97e58fa0a484fa.zip",
+   "bytes": 128207091,
+   "unpacked": 153056806,
+   "sha1": "c2c9cf48b90dc5d9d23b69d685697ad8acc849f3"
   },
   {
    "engine": "ve131",
@@ -1111,14 +2471,14 @@
     {
      "folder": "",
      "name": "Aaron",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/bcca9470a5a7c72ac8c1bfebba97e58fa0a484fa.zip",
-   "bytes": 128207091,
-   "unpacked": 153056806,
-   "sha1": "c2c9cf48b90dc5d9d23b69d685697ad8acc849f3"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/e430eab7b5ff9d9f556cc51f2900431ee439e437.zip",
+   "bytes": 6561621,
+   "unpacked": 11860095,
+   "sha1": "960291e3e0b6e3b1e345b0e0fac1f42ef2583eef"
   },
   {
    "engine": "ve131",
@@ -1179,14 +2539,14 @@
     {
      "folder": "",
      "name": "Aaron",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/cf076413d6df72e3bcfa6358662c62bb0fbad94d.zip",
-   "bytes": 7502392,
-   "unpacked": 14213120,
-   "sha1": "662877d9b582bd0b3b61fa78c349ef5aa27d9081"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/ee07b53250b65008e5b75dbd193496837369483f.zip",
+   "bytes": 129100074,
+   "unpacked": 155414528,
+   "sha1": "fdeaa4d45134dd8f66139f5d8ca215f5aa9c21ca"
   },
   {
    "engine": "ve151",
@@ -1196,14 +2556,14 @@
     {
      "folder": "",
      "name": "Aaron",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/ee07b53250b65008e5b75dbd193496837369483f.zip",
-   "bytes": 129100074,
-   "unpacked": 155414528,
-   "sha1": "fdeaa4d45134dd8f66139f5d8ca215f5aa9c21ca"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/cf076413d6df72e3bcfa6358662c62bb0fbad94d.zip",
+   "bytes": 7502392,
+   "unpacked": 14213120,
+   "sha1": "662877d9b582bd0b3b61fa78c349ef5aa27d9081"
   },
   {
    "engine": "ve151",
@@ -1349,6 +2709,346 @@
    "sha1": "092b6d7ae7373532e0bc873a42f6dd37807362be"
   },
   {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Allison",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Allison",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2c07db272f862bdd9aa57b8d80de77af1209de6a.zip",
+   "bytes": 37617643,
+   "unpacked": 42691584,
+   "sha1": "85e93c846277b9428d2c959bf58207a62688c1af"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Allison",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Allison",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9709b4df365d0727a975b385ef98f2fbefa9518a.zip",
+   "bytes": 9860449,
+   "unpacked": 12991488,
+   "sha1": "c0fc0cb0c9ecb8de27e4c47675b4f4ac55eeb31c"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Ava",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ava",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/85b298c9764218838a5a713fef967fb695f6565f.zip",
+   "bytes": 280221515,
+   "unpacked": 322972672,
+   "sha1": "a3775b43744002c3236011570db6c1c23c41ffcf"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Ava",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ava",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a8e665d39743e5dee26726a76c58b682243ba481.zip",
+   "bytes": 240724528,
+   "unpacked": 263777280,
+   "sha1": "98f4e79407cae5c5e37b10b7e6c391bdd33764b3"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Ava",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ava",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8bf71de8feae82fe38e4cadfb2b6b229e663efcb.zip",
+   "bytes": 10356995,
+   "unpacked": 16047104,
+   "sha1": "3c0917765f106265a665895b49f223860cf96c28"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Evan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Evan",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/481f5a446298244accc9c879de9ca6cefb513a9c.zip",
+   "bytes": 257574820,
+   "unpacked": 290860032,
+   "sha1": "986c2cfd976462f3d4dd7737493fd60a924733f6"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Evan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Evan",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f9e4b9bb050ed5830b53b9614ebc1a5ed41ec8f7.zip",
+   "bytes": 6237146,
+   "unpacked": 9063424,
+   "sha1": "00a9e10144d5c434a6d2ca90e333b7abbda8cf69"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Joelle",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Joelle",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7e339ac743b3cce0a5c83e31bc628d79aa079ab6.zip",
+   "bytes": 128162943,
+   "unpacked": 143170560,
+   "sha1": "8e98cc80c97db7452b877d35c3172123b0ee8077"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Nathan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nathan",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/61922b69d97f00c49d2b43879f99a98be62ce263.zip",
+   "bytes": 122183091,
+   "unpacked": 137149440,
+   "sha1": "9339c1f347aed0adb0a41de9ff7b9ad227e302e0"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Nathan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nathan",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9f0402f256fd3b9c1bbf8caf9de6bfa75575f85c.zip",
+   "bytes": 4220022,
+   "unpacked": 5852160,
+   "sha1": "e66e4fcfd7ed6d0ba0750277061f6874a9f1c8da"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Noelle",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Noelle",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2174f9b83eb8aab3c00f28e95e9d62bdcdc4e91b.zip",
+   "bytes": 131007245,
+   "unpacked": 146021376,
+   "sha1": "ee43a58d965cc101ed52a821e7734d5753393771"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Samantha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Samantha",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6564ec67056b364d97595f3833379350c0ab6d30.zip",
+   "bytes": 152160544,
+   "unpacked": 167287808,
+   "sha1": "6bc6320b8daf0c7d3bfe6ad44c1fad0335b0669c"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Samantha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Samantha",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6e4bd8a19f4a6f7fce50d699bd751d3caee0fffd.zip",
+   "bytes": 8219951,
+   "unpacked": 10984448,
+   "sha1": "ec6348a357075bad35618934476da9a0cb76d49e"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Susan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Susan",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f4d438f0ed9abc37faef20296f0c6459bb6aebea.zip",
+   "bytes": 48811489,
+   "unpacked": 54864896,
+   "sha1": "b5806fced59896b358ba11a11bbcc1f3b670f5f9"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Susan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Susan",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/77c85d206b1767110e2874a468b7dc6f891da9e9.zip",
+   "bytes": 8071624,
+   "unpacked": 10779648,
+   "sha1": "416321b7d372e4265cce4dd91df7dced7dea1d96"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Tom",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tom",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5e3e41b0eec59473e3e23ff143217783f1c147d4.zip",
+   "bytes": 218506258,
+   "unpacked": 239025152,
+   "sha1": "dbfe57b0ac7e4f8aefcfe7d9d4b603789ce64c82"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Tom",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tom",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/857c4364fc144e62c411951ea5cb1d236b68fe8f.zip",
+   "bytes": 9958495,
+   "unpacked": 14457856,
+   "sha1": "e82e6d070fa14635babc25bba593317ea771f63c"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Zoe",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Zoe",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/bfd30aa4e273c87eed82139b4fa46150ee8fe718.zip",
+   "bytes": 431612973,
+   "unpacked": 513321984,
+   "sha1": "1335066199e093b01a1399b5e044b019ad12c0ed"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Zoe",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Zoe",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/004125e773ba2cb9c06d699aaf93b913d57451fa.zip",
+   "bytes": 282640454,
+   "unpacked": 312474624,
+   "sha1": "8e027497a10d37f5c2a8ca055add1fb2a95400a7"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-US",
+   "name": "Zoe",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Zoe",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/222de2c9880f5ff0c1a7a8d49e3bcbbeb1d03760.zip",
+   "bytes": 10082972,
+   "unpacked": 14715904,
+   "sha1": "8ae9fd3cecd04760c753d0be513edbaef3e78824"
+  },
+  {
    "engine": "vauto",
    "language": "en-ZA",
    "name": "Tessa",
@@ -1398,6 +3098,244 @@
    "bytes": 116303945,
    "unpacked": 129392640,
    "sha1": "4f69b71fe340146b627a839f50700b52051e7b76"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-ZA",
+   "name": "Tessa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tessa",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3df9185bcc69d5d3be5af21d2954afa10428c6c3.zip",
+   "bytes": 118076408,
+   "unpacked": 127785984,
+   "sha1": "588b5cbcd86d648a94c7516a35814baec23cb412"
+  },
+  {
+   "engine": "ve2",
+   "language": "en-ZA",
+   "name": "Tessa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tessa",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8227362bab97d703ade98bce5034feb788ee16c1.zip",
+   "bytes": 5294427,
+   "unpacked": 6495232,
+   "sha1": "f4876a8bbb34d34d217df1df027fa712015a2c1f"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-AR",
+   "name": "Diego",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Diego",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/071713c73940ba6a6850eb7511106b27fe39b4ad.zip",
+   "bytes": 26530588,
+   "unpacked": 29748224,
+   "sha1": "94441345155a4591bf24a0db0a2ddca5cc0a7861"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-AR",
+   "name": "Diego",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Diego",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/94a63179f3479a0b33669bc167940fbcb601c02c.zip",
+   "bytes": 832719,
+   "unpacked": 1358848,
+   "sha1": "8ee11582ebea6b4512b9b32dcb8f718f61dedfea"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-AR",
+   "name": "Isabela",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Isabela",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/51dc32f5ebd6787e163e9b1e4e939a4cb690e83f.zip",
+   "bytes": 104311056,
+   "unpacked": 116288512,
+   "sha1": "c1b533ccf8a425b96f51fb70ac2f0a98791d01a3"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-AR",
+   "name": "Isabela",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Isabela",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/ad9bb23a280af4c3a98cde4024a11672e400af77.zip",
+   "bytes": 910605,
+   "unpacked": 1502208,
+   "sha1": "79f76c9a649d8b0db8df11a101577ad55929213a"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-CL",
+   "name": "Francisca",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Francisca",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5d45d6cb0b5b9503ca367bf074c48d905870bb64.zip",
+   "bytes": 30414645,
+   "unpacked": 34601984,
+   "sha1": "112f107e399d6f6b293a38b304be9c099bf062c9"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-CL",
+   "name": "Francisca",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Francisca",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/58b79536378bf6d5a45d7edaf4ad14e2dd991375.zip",
+   "bytes": 3581575,
+   "unpacked": 4971520,
+   "sha1": "1f9b0f1fb9b1c47a7a821ac40ec0f48d89662966"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-CO",
+   "name": "Carlos",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Carlos",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/201d3a9a8c135973ab2d183318832e6014498f22.zip",
+   "bytes": 34997512,
+   "unpacked": 38820864,
+   "sha1": "ca09b0ca99f80ca242e90f6e36d15956fa5eeef5"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-CO",
+   "name": "Carlos",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Carlos",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/1b1a23ceb70b28357e8b3f9914a20f66136fa738.zip",
+   "bytes": 889396,
+   "unpacked": 1465344,
+   "sha1": "1b1e3e1db34c83ec83cbdb2a2e615ad2daf3b660"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-CO",
+   "name": "Soledad",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Soledad",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0b6c05ab830be0b1e682a440ec0d2380c2d5f8a1.zip",
+   "bytes": 30787105,
+   "unpacked": 34450432,
+   "sha1": "cc65a88bbd7f4262abc71ebb333489fbce462529"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-CO",
+   "name": "Soledad",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Soledad",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c45799ce86a55b51d012eab6848cebf2d0329233.zip",
+   "bytes": 807034,
+   "unpacked": 1338368,
+   "sha1": "4b4993191dd3664bba162348f4f8c83e6c947e98"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-CO",
+   "name": "Ximena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ximena",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/132eea32ce8c81dd0bc131d5355926dd51f48588.zip",
+   "bytes": 31104910,
+   "unpacked": 34831360,
+   "sha1": "33147011a71f04aa13ba9383f2559f125ec40dff"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-CO",
+   "name": "Ximena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ximena",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/243fd9205b0a0b3d8aa62f209319549945203938.zip",
+   "bytes": 817238,
+   "unpacked": 1362944,
+   "sha1": "a275b9c92ff31d39cc05a186aa1b689e8e426428"
   },
   {
    "engine": "vauto",
@@ -1497,6 +3435,125 @@
    "sha1": "484ee89add0a5bee09e07c4ae4d238e89e1b06a6"
   },
   {
+   "engine": "ve2",
+   "language": "es-ES",
+   "name": "Jorge",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jorge",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/b6f8d743f4fc304165d2b9dd1ead82b4b8745d71.zip",
+   "bytes": 31259187,
+   "unpacked": 36785152,
+   "sha1": "6255b5572dbe4da48f96cfd5ea6d66593e913e12"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-ES",
+   "name": "Jorge",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jorge",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7798a03caabbaf5c47b8a3a7a329ab46bd5b34c6.zip",
+   "bytes": 10674043,
+   "unpacked": 14015488,
+   "sha1": "cbf307f2f95b91507f4e509e5094568442ab53c2"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-ES",
+   "name": "Marisol",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Marisol",
+     "model": "3.0.4",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a87f58a49f88084321409a2fb88d1bf3e4644ea3.zip",
+   "bytes": 159405920,
+   "unpacked": 186911744,
+   "sha1": "737bb4baf4f9978428d5ff0002f097e59e56d49d"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-ES",
+   "name": "Marisol",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Marisol",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/4e1c73e4629e98f3b25a858f495cf0a4d25790f6.zip",
+   "bytes": 129809955,
+   "unpacked": 145075200,
+   "sha1": "71b53971750960f7e104e25e4cf03f2f5762f876"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-ES",
+   "name": "Marisol",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Marisol",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/13eb32d1fec84c45fc4837db6f95408b2a6e44de.zip",
+   "bytes": 10657368,
+   "unpacked": 13982720,
+   "sha1": "9de0e4a3c9c21d0a3e3e0f5fb75ad6a78c2febd3"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-ES",
+   "name": "Monica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Monica",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/08b8ecb48d0612b511e36b16834b9fc9106e7c80.zip",
+   "bytes": 159409100,
+   "unpacked": 183069696,
+   "sha1": "e47b9dcea9670e8ad4772202fc85ca4fc2681dfe"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-ES",
+   "name": "Monica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Monica",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/765183d8f4f58eafe7b0e034e6c14e2f5d7a73f7.zip",
+   "bytes": 10805452,
+   "unpacked": 14208000,
+   "sha1": "457a67724187de6c9eb9a8eb843f0e0d6e3c754b"
+  },
+  {
    "engine": "vauto",
    "language": "es-MX",
    "name": "Paulina",
@@ -1594,6 +3651,176 @@
    "sha1": "c116e3716df33bcca1c3060876535fe1b7955b4c"
   },
   {
+   "engine": "ve2",
+   "language": "es-MX",
+   "name": "Angelica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Angelica",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/85436759c19ba730893a096d720617fc5bd44161.zip",
+   "bytes": 45587704,
+   "unpacked": 51194880,
+   "sha1": "fc4bf1f00558374a188b280ce9e945328b036a7a"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-MX",
+   "name": "Angelica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Angelica",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/b3931df36bdae504b2a7148b9a6be9381456fcae.zip",
+   "bytes": 3627634,
+   "unpacked": 5086208,
+   "sha1": "e42a12a90a5458e237509bf84214e55c4ed42ffc"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-MX",
+   "name": "Juan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Juan",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5e29baa1d327d7c54aa073faeab241b0767388e5.zip",
+   "bytes": 53194034,
+   "unpacked": 59489280,
+   "sha1": "7f0a10a9f6d8004b081a2b8a8a506393324d3e41"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-MX",
+   "name": "Juan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Juan",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/68368cf9ed189da5f4fe2004d4a0409123eb3379.zip",
+   "bytes": 3699543,
+   "unpacked": 5176320,
+   "sha1": "6964efad58362dc38d561e0e4806d0cfde5909c5"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-MX",
+   "name": "Paulina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paulina",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/456242f17923a04ce5b437387b81a018bcc89e98.zip",
+   "bytes": 127647239,
+   "unpacked": 141216768,
+   "sha1": "eaabe704f5c7a6bafd29b91e88f4740cabf12436"
+  },
+  {
+   "engine": "ve2",
+   "language": "es-MX",
+   "name": "Paulina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paulina",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a4b6add91db2fb076a6c64b3ff06be452a5e7a2b.zip",
+   "bytes": 8251510,
+   "unpacked": 11099136,
+   "sha1": "25093738926497b9eaed2ab9660d04d6cd77ec74"
+  },
+  {
+   "engine": "ve2",
+   "language": "eu-ES",
+   "name": "Miren",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Miren",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0e70f0d44534d6de849e17653f0b21d2407662fd.zip",
+   "bytes": 35862429,
+   "unpacked": 39750656,
+   "sha1": "bb3290f79690634ed4f687fed123076d583a24b3"
+  },
+  {
+   "engine": "ve2",
+   "language": "eu-ES",
+   "name": "Miren",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Miren",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/283b121cd6608dffc2e03821fb14fa89ce9bf233.zip",
+   "bytes": 603124,
+   "unpacked": 1149952,
+   "sha1": "d2cd2ee088129cbefcf793d002e07dedd43ca8c6"
+  },
+  {
+   "engine": "ve2",
+   "language": "fa-IR",
+   "name": "Dariush",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Dariush",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f22b2843ec871c4ddd9f6187e8c93755b5fb0a8e.zip",
+   "bytes": 157288122,
+   "unpacked": 173030400,
+   "sha1": "d12dec70047a8c720158f31ef4e6988baf5f9429"
+  },
+  {
+   "engine": "ve2",
+   "language": "fa-IR",
+   "name": "Dariush",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Dariush",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c7104fe4177d734cca9ec8e6b41a04d88a1d17fd.zip",
+   "bytes": 3994286,
+   "unpacked": 5331968,
+   "sha1": "469a66af50a6b995a3d0ef31d51b196b38ebc6cd"
+  },
+  {
    "engine": "vauto",
    "language": "fi-FI",
    "name": "Mikko",
@@ -1666,6 +3893,108 @@
    "bytes": 41992388,
    "unpacked": 47927296,
    "sha1": "4449fc55a49ff8b4bfff2f61e02f75811ad3b2b1"
+  },
+  {
+   "engine": "ve2",
+   "language": "fi-FI",
+   "name": "Onni",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Onni",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5c6daaf5f752150d1047952ac5387a69c8cbb8d4.zip",
+   "bytes": 27745909,
+   "unpacked": 31124480,
+   "sha1": "ed86b6d08795bd10740229160c86744d3b503663"
+  },
+  {
+   "engine": "ve2",
+   "language": "fi-FI",
+   "name": "Onni",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Onni",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/196622b531124623f64d7f732384f4e12403cba5.zip",
+   "bytes": 931044,
+   "unpacked": 1649664,
+   "sha1": "c7eb7d4dac4413388717c022e2d8bd6df4c465b6"
+  },
+  {
+   "engine": "ve2",
+   "language": "fi-FI",
+   "name": "Satu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Satu",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/882caa3bcd18376457c9f369778d3da0f4f43825.zip",
+   "bytes": 44902503,
+   "unpacked": 49953792,
+   "sha1": "669317221be173c3b43add4ded49608218d70c8f"
+  },
+  {
+   "engine": "ve2",
+   "language": "fi-FI",
+   "name": "Satu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Satu",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/73e5587da0422696fee45257d42e6955086e6770.zip",
+   "bytes": 1020476,
+   "unpacked": 1936384,
+   "sha1": "d4e2c3afd8cf7817aaf81896dbf7237c3b28478c"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-BE",
+   "name": "Aude",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aude",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/eabd63e0a5fc1a9cd571cc859624a1c5042c3b91.zip",
+   "bytes": 184397334,
+   "unpacked": 204151808,
+   "sha1": "2e3e09d22405854c093b426a5246e7e0ada71c0e"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-BE",
+   "name": "Aude",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aude",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/680401b19b1c053651c5057fea3a3ef1397a6d62.zip",
+   "bytes": 3973479,
+   "unpacked": 5843968,
+   "sha1": "82768532dfcc83582d8861c2f35e1b98d8d0313c"
   },
   {
    "engine": "vauto",
@@ -1765,6 +4094,125 @@
    "sha1": "79f2127aeae4f8c1299863bf9743c36222e1706b"
   },
   {
+   "engine": "ve2",
+   "language": "fr-CA",
+   "name": "Amelie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Amelie",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/23a0df6190cb80b3ff5f5a6ed941ec64a5095619.zip",
+   "bytes": 165919230,
+   "unpacked": 193481728,
+   "sha1": "3bbd58565b96a5c458c8558a5d263ea76d0a7a8e"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-CA",
+   "name": "Amelie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Amelie",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/ec0c98eb9d62b4ef6945962ef791ddd787702db0.zip",
+   "bytes": 140380302,
+   "unpacked": 156044288,
+   "sha1": "f500828122b459444a5ce504a23f6d1ae914c139"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-CA",
+   "name": "Amelie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Amelie",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7656f52aab5dc49029d27b8cae8870158b7c11a5.zip",
+   "bytes": 1063984,
+   "unpacked": 1711104,
+   "sha1": "6ca6a63be2579b71d73d40cb8f5c1e4e17cb657d"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-CA",
+   "name": "Chantal",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Chantal",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/d4493c20551c02b0faabb5afac9ee0fbfff01ead.zip",
+   "bytes": 46934027,
+   "unpacked": 53345280,
+   "sha1": "d96730cb02569c21e9fa2381b5f3d3ca44d7ae05"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-CA",
+   "name": "Chantal",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Chantal",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8c8bdedccf7395c142461d7e8fbf6c7f9406a57c.zip",
+   "bytes": 8026519,
+   "unpacked": 10750976,
+   "sha1": "0fcbf0f9057bb305f8cd40623d1ead2c45956608"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-CA",
+   "name": "Nicolas",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nicolas",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/44ba37b0ba3a16bb35bdec6054036c5d9f6cfa10.zip",
+   "bytes": 40628227,
+   "unpacked": 46177280,
+   "sha1": "41bf1152f1045e2bbc158381a30ac2cfc2a631ef"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-CA",
+   "name": "Nicolas",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nicolas",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2b7dacebcedbb3ea781a57ad8e87783c416fbce5.zip",
+   "bytes": 8052039,
+   "unpacked": 10787840,
+   "sha1": "160298988bc93a1369f327f79349898feb79d271"
+  },
+  {
    "engine": "vauto",
    "language": "fr-FR",
    "name": "Thomas",
@@ -1789,23 +4237,6 @@
     {
      "folder": "",
      "name": "Daniel",
-     "model": "bet3",
-     "footprint": "compact"
-    }
-   ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/4a1085595d894eab7e609301fe140bed4320a559.zip",
-   "bytes": 7887504,
-   "unpacked": 9952004,
-   "sha1": "b6a83d77bf2bcf10b5f990e4afa8bc004e2997a6"
-  },
-  {
-   "engine": "ve131",
-   "language": "fr-FR",
-   "name": "Daniel",
-   "voices": [
-    {
-     "folder": "",
-     "name": "Daniel",
      "model": "full_155mrf22",
      "footprint": "premium"
     }
@@ -1818,19 +4249,19 @@
   {
    "engine": "ve131",
    "language": "fr-FR",
-   "name": "Marie",
+   "name": "Daniel",
    "voices": [
     {
      "folder": "",
-     "name": "Marie",
+     "name": "Daniel",
      "model": "bet3",
      "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/d1e0b09f9dd23a4d74c318d7cf3bdf5bd78a80ce.zip",
-   "bytes": 7838647,
-   "unpacked": 9925007,
-   "sha1": "b39ce4840053a6cf972a56800f28b543ff32d4f9"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/4a1085595d894eab7e609301fe140bed4320a559.zip",
+   "bytes": 7887504,
+   "unpacked": 9952004,
+   "sha1": "b6a83d77bf2bcf10b5f990e4afa8bc004e2997a6"
   },
   {
    "engine": "ve131",
@@ -1848,6 +4279,23 @@
    "bytes": 152716548,
    "unpacked": 177997880,
    "sha1": "216821a89788b84166880d1947c72f11d7e62b12"
+  },
+  {
+   "engine": "ve131",
+   "language": "fr-FR",
+   "name": "Marie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Marie",
+     "model": "bet3",
+     "footprint": "compact"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/d1e0b09f9dd23a4d74c318d7cf3bdf5bd78a80ce.zip",
+   "bytes": 7838647,
+   "unpacked": 9925007,
+   "sha1": "b39ce4840053a6cf972a56800f28b543ff32d4f9"
   },
   {
    "engine": "ve131",
@@ -1920,23 +4368,6 @@
     {
      "folder": "",
      "name": "Daniel",
-     "model": "bet3",
-     "footprint": "compact"
-    }
-   ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/c89a8b1bfe2dde5f8382277bac2438751b0c23e1.zip",
-   "bytes": 7906638,
-   "unpacked": 10063872,
-   "sha1": "897699f7d06d69ff4c5f68d3338a994c8f3271d8"
-  },
-  {
-   "engine": "ve151",
-   "language": "fr-FR",
-   "name": "Daniel",
-   "voices": [
-    {
-     "folder": "",
-     "name": "Daniel",
      "model": "full_155mrf22",
      "footprint": "premium"
     }
@@ -1949,19 +4380,19 @@
   {
    "engine": "ve151",
    "language": "fr-FR",
-   "name": "Marie",
+   "name": "Daniel",
    "voices": [
     {
      "folder": "",
-     "name": "Marie",
+     "name": "Daniel",
      "model": "bet3",
      "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/543f30c859ee530ddb486e7cb633b36a18f71e8f.zip",
-   "bytes": 7847628,
-   "unpacked": 9990144,
-   "sha1": "d311f91f09ef42062f2d251a210409703e36f9b3"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/c89a8b1bfe2dde5f8382277bac2438751b0c23e1.zip",
+   "bytes": 7906638,
+   "unpacked": 10063872,
+   "sha1": "897699f7d06d69ff4c5f68d3338a994c8f3271d8"
   },
   {
    "engine": "ve151",
@@ -1983,6 +4414,23 @@
   {
    "engine": "ve151",
    "language": "fr-FR",
+   "name": "Marie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Marie",
+     "model": "bet3",
+     "footprint": "compact"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/543f30c859ee530ddb486e7cb633b36a18f71e8f.zip",
+   "bytes": 7847628,
+   "unpacked": 9990144,
+   "sha1": "d311f91f09ef42062f2d251a210409703e36f9b3"
+  },
+  {
+   "engine": "ve151",
+   "language": "fr-FR",
    "name": "Thomas",
    "voices": [
     {
@@ -1996,6 +4444,159 @@
    "bytes": 123926702,
    "unpacked": 140173312,
    "sha1": "876b0dcedec772c83f8c512ca5c434fdcdd95673"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-FR",
+   "name": "Audrey",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Audrey",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/00484d39d3755ce7c8fb176a203ab069d9153b60.zip",
+   "bytes": 351116510,
+   "unpacked": 400006144,
+   "sha1": "f96c87c33e53769aaadb4ebd80069405aac750ef"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-FR",
+   "name": "Audrey",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Audrey",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/16b331c40cab350c8e465ea2203aed6927ad7920.zip",
+   "bytes": 250174162,
+   "unpacked": 273615872,
+   "sha1": "ca677d46641120531163966a3412a938da2e97cf"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-FR",
+   "name": "Audrey",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Audrey",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/14c58bfce096d4a4753353bb35f01adb8706224a.zip",
+   "bytes": 10777219,
+   "unpacked": 14212096,
+   "sha1": "8c37bb5953b1a3d2fad4b35f4aedc8f2474d2ecb"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-FR",
+   "name": "Aurelie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aurelie",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/170c6f697178f15cf70eb07ee8a274130cf8f060.zip",
+   "bytes": 52473103,
+   "unpacked": 62151680,
+   "sha1": "bdd7a92f9a31480858e4f2049481e0c8052e1ba6"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-FR",
+   "name": "Aurelie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aurelie",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/649c208ac242e182a42d820ef5b1eaf25b13c33f.zip",
+   "bytes": 3027643,
+   "unpacked": 4238336,
+   "sha1": "9af5039e6a5d9974df0e6ad36e6517bef79efd1b"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-FR",
+   "name": "Thomas",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Thomas",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c97765ebc6cb1d38d3fb48a829e88cab7703a0af.zip",
+   "bytes": 131143185,
+   "unpacked": 146152448,
+   "sha1": "6cc04dc76d15d30a6fb950d5feb65f0aca55bcfb"
+  },
+  {
+   "engine": "ve2",
+   "language": "fr-FR",
+   "name": "Thomas",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Thomas",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/250a85c0f2e75ac8bafa915c4a2646c077b8a291.zip",
+   "bytes": 3248535,
+   "unpacked": 4561920,
+   "sha1": "db8ddfef18b60ed3d88bf6a45b141d45632f3d17"
+  },
+  {
+   "engine": "ve2",
+   "language": "gl-ES",
+   "name": "Carmela",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Carmela",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/102ba728db38c75010def529e317d2302c92f191.zip",
+   "bytes": 27911071,
+   "unpacked": 31112192,
+   "sha1": "9c05da2cbf65cd31ac1138e3bbad2ca01fdd00b3"
+  },
+  {
+   "engine": "ve2",
+   "language": "gl-ES",
+   "name": "Carmela",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Carmela",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/80229657a0c3ebfcd3ef4acd7d32eb73480239f0.zip",
+   "bytes": 483928,
+   "unpacked": 855040,
+   "sha1": "bd19ceaecf172536b7dedffa83823328e8c28a70"
   },
   {
    "engine": "ve151",
@@ -2013,6 +4614,40 @@
    "bytes": 78215392,
    "unpacked": 90034176,
    "sha1": "4a37e981c14781d1a91792172f88723873162138"
+  },
+  {
+   "engine": "ve2",
+   "language": "he-IL",
+   "name": "Carmit",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Carmit",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8a07905839c5400bca8fc01b3d965b8318f78d54.zip",
+   "bytes": 82651780,
+   "unpacked": 91724800,
+   "sha1": "d000e6531f800e3456d0c34b5d30391b6e6ee376"
+  },
+  {
+   "engine": "ve2",
+   "language": "he-IL",
+   "name": "Carmit",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Carmit",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2c8d987388b4c2831fdf5d6fda7d512306dea53c.zip",
+   "bytes": 5047603,
+   "unpacked": 6495232,
+   "sha1": "73b5ec06a9966d0bd8add78b6aec8ab516ea1cce"
   },
   {
    "engine": "vauto",
@@ -2089,6 +4724,159 @@
    "sha1": "52d9a7344e54c2ec088ce7277c2eda2c2346cef1"
   },
   {
+   "engine": "ve2",
+   "language": "hi-IN",
+   "name": "Kiyara",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kiyara",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/d75f2295f6feeb27ced0ec1995d4076836fbc59d.zip",
+   "bytes": 320758025,
+   "unpacked": 360279040,
+   "sha1": "be5da7373dbe43b5f1944342f9892bb8f16e5616"
+  },
+  {
+   "engine": "ve2",
+   "language": "hi-IN",
+   "name": "Kiyara",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kiyara",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/b7658ff33559157884240acafa9e9f4ec46f4332.zip",
+   "bytes": 278854232,
+   "unpacked": 302570496,
+   "sha1": "c49f69afc345859232ae16c8063d22cc800acf23"
+  },
+  {
+   "engine": "ve2",
+   "language": "hi-IN",
+   "name": "Kiyara",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kiyara",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0cb5ca55b4a85cb09291cabd7698445058414e07.zip",
+   "bytes": 2231756,
+   "unpacked": 3140608,
+   "sha1": "7e7f935e497b611a57ddb7d6b76aa98694b49e14"
+  },
+  {
+   "engine": "ve2",
+   "language": "hi-IN",
+   "name": "Lekha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lekha",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/23d9cfea59a0e6d4d8bbdec5c6e1109f022af0eb.zip",
+   "bytes": 103348410,
+   "unpacked": 115698688,
+   "sha1": "a996a3bd604274d86d238b27dc3b0dfe71126467"
+  },
+  {
+   "engine": "ve2",
+   "language": "hi-IN",
+   "name": "Lekha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lekha",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/1130c9ec2420e8b21377552d2eead5a2d325e34c.zip",
+   "bytes": 2140206,
+   "unpacked": 3009536,
+   "sha1": "cab4610a48c51675e0bfb81b3140a684118ca2d9"
+  },
+  {
+   "engine": "ve2",
+   "language": "hi-IN",
+   "name": "Neel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Neel",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2c39167b9251a8ea390ac96e8271bb758fc4b829.zip",
+   "bytes": 271054606,
+   "unpacked": 296303616,
+   "sha1": "4a2232a2891b295b4f224c361f4d678f24a246a9"
+  },
+  {
+   "engine": "ve2",
+   "language": "hi-IN",
+   "name": "Neel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Neel",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7857811489e6433d854c2eb3c328697d5d8d4201.zip",
+   "bytes": 2588325,
+   "unpacked": 3755008,
+   "sha1": "af33171d8f2bfc67e272bc24df3040b68551b346"
+  },
+  {
+   "engine": "ve2",
+   "language": "hr-HR",
+   "name": "Lana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lana",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/e29847d02f8916b7a2333dc756aae8f7d693a18e.zip",
+   "bytes": 121852249,
+   "unpacked": 135248896,
+   "sha1": "780bc1d74c5be7b3b07765bcbbf462dafdd9ea63"
+  },
+  {
+   "engine": "ve2",
+   "language": "hr-HR",
+   "name": "Lana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lana",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/913490bcbaf6fb7b8130b087acaf5c8c533643f3.zip",
+   "bytes": 2009139,
+   "unpacked": 2948096,
+   "sha1": "46ea5f961ade5d4946a9e80118f84cd7afe9e2ff"
+  },
+  {
    "engine": "vauto",
    "language": "hu-HU",
    "name": "Eszter",
@@ -2140,6 +4928,57 @@
    "sha1": "3fd343571dfba66ffb3280495ed8a97cf8f6b543"
   },
   {
+   "engine": "ve2",
+   "language": "hu-HU",
+   "name": "Mariska",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Mariska",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7b5b0cf033b2e36326ca2756acc0f4b77625bb7c.zip",
+   "bytes": 54753349,
+   "unpacked": 63962112,
+   "sha1": "89943d5c2ac35f43467196891dcba7e1027fbf7a"
+  },
+  {
+   "engine": "ve2",
+   "language": "hu-HU",
+   "name": "Mariska",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Mariska",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/520bff95f631c766dd717402e4b9b372b84fe8cc.zip",
+   "bytes": 42968290,
+   "unpacked": 47361024,
+   "sha1": "4ca7827a2eea53aa50943adf006e46c84b869aad"
+  },
+  {
+   "engine": "ve2",
+   "language": "hu-HU",
+   "name": "Mariska",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Mariska",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/d684c83d4c1a342074b577cb54d6c05ca58b26d9.zip",
+   "bytes": 508121,
+   "unpacked": 1022976,
+   "sha1": "96b5be8222a308de2cf26f0e2e409fe9d24e84e4"
+  },
+  {
    "engine": "vauto",
    "language": "id-ID",
    "name": "Damayanti",
@@ -2189,6 +5028,40 @@
    "bytes": 116844305,
    "unpacked": 130547712,
    "sha1": "766076168954f5afb518121b85261d51026e8801"
+  },
+  {
+   "engine": "ve2",
+   "language": "id-ID",
+   "name": "Damayanti",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Damayanti",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c16bda6f1d7424dbfa207617967c5b2c4b3dcd90.zip",
+   "bytes": 121551353,
+   "unpacked": 131771392,
+   "sha1": "68b4315c12a5eef35b4f70cc27d45f16a6ba0265"
+  },
+  {
+   "engine": "ve2",
+   "language": "id-ID",
+   "name": "Damayanti",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Damayanti",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3cef2932eb601a14ff0177ac1292e69b8b4caa06.zip",
+   "bytes": 777106,
+   "unpacked": 1309696,
+   "sha1": "525e425b6a224129228771ee17469b2169ec75a3"
   },
   {
    "engine": "vauto",
@@ -2288,6 +5161,210 @@
    "sha1": "0031514917d4f142b2b14b19f904cd60f3438d4a"
   },
   {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Alice",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alice",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/fc0361f85d9eed0adb1795ede4d3909847584bbe.zip",
+   "bytes": 144671618,
+   "unpacked": 162315264,
+   "sha1": "5f698143d4d01ab3684acaf24fa485fc6689246a"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Alice",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alice",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/601bc62947fa1c2ad391e147348cd5a12f53638a.zip",
+   "bytes": 868454,
+   "unpacked": 1465344,
+   "sha1": "2c9bd27bdc02a61ca3402171f655cd3323975b0f"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Emma",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Emma",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a4ab9a90369e208ae45dbddde2989f63838877f3.zip",
+   "bytes": 269048269,
+   "unpacked": 316271616,
+   "sha1": "c269b145928963812227f66f9a11d4de759c1aba"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Emma",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Emma",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/042f974e0789bc23522484c7eea3b1094adec191.zip",
+   "bytes": 192512226,
+   "unpacked": 215374848,
+   "sha1": "d6b794bd868396caf6e77aed464ee3555403b3bd"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Emma",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Emma",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/4ddfc7e1ba167791ed81e6a7ef08ed8a75232404.zip",
+   "bytes": 3048589,
+   "unpacked": 4676608,
+   "sha1": "eb7d20359269dcb5f07b209d1574452f4b9d5460"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Federica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Federica",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/fa6767ecc76aaaab31238cc77ccdfd05357a0b41.zip",
+   "bytes": 168828010,
+   "unpacked": 197557248,
+   "sha1": "eb1164951f87113a7e78b79a9ffa29ba0eb5b190"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Federica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Federica",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/bcf02710b710a8c292e53a996ec6710b2f1d4113.zip",
+   "bytes": 140633342,
+   "unpacked": 155769856,
+   "sha1": "cea270f340ea79d316d2728882f254e671b9e6e2"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Federica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Federica",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f4ee03bb2c64e8a3e49c6f5830efb1eb42cea216.zip",
+   "bytes": 10753270,
+   "unpacked": 14183424,
+   "sha1": "763b0ae0077b743df3e9dd0b19aa6f8930e6ac23"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Luca",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Luca",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5a3a6b68a89d5b78198551f4b336d743e7b33dda.zip",
+   "bytes": 45699859,
+   "unpacked": 55024640,
+   "sha1": "25d85b7b8b43fbb97c7d6dc2286c65ccf1607ade"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Luca",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Luca",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f867e6cb3e94007f6adb9802886b388403433b97.zip",
+   "bytes": 10716864,
+   "unpacked": 14113792,
+   "sha1": "5034b134b7e6ef0ee57f99cebf48ba44d40e66a5"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Paola",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paola",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/480e270bc93545e7cbbe680f4c3f59f84351d9cd.zip",
+   "bytes": 48589717,
+   "unpacked": 58043392,
+   "sha1": "f7372695f06c5373ebd9a476e61049e91dd5269e"
+  },
+  {
+   "engine": "ve2",
+   "language": "it-IT",
+   "name": "Paola",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paola",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/079d35202840536007437b724f6d0acb23211c69.zip",
+   "bytes": 10668820,
+   "unpacked": 14048256,
+   "sha1": "3e3a2b30d26297db0d3cb18e808353d1c82d604b"
+  },
+  {
    "engine": "vauto",
    "language": "ja-JP",
    "name": "Kyoko",
@@ -2312,14 +5389,14 @@
     {
      "folder": "",
      "name": "Hattori",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/01067aaddd0e585a26776ae0efb42cf95fca4ec4.zip",
-   "bytes": 3170686,
-   "unpacked": 4515476,
-   "sha1": "bc39e37e7979de3146266ebe4bebadd185343e60"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/c4ca990b85063172979e53bafea4212cd211b143.zip",
+   "bytes": 164515085,
+   "unpacked": 191461090,
+   "sha1": "7c95233bf8a6bb5ebb516e241bbefef6f4dfdc04"
   },
   {
    "engine": "ve131",
@@ -2329,14 +5406,14 @@
     {
      "folder": "",
      "name": "Hattori",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/c4ca990b85063172979e53bafea4212cd211b143.zip",
-   "bytes": 164515085,
-   "unpacked": 191461090,
-   "sha1": "7c95233bf8a6bb5ebb516e241bbefef6f4dfdc04"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/01067aaddd0e585a26776ae0efb42cf95fca4ec4.zip",
+   "bytes": 3170686,
+   "unpacked": 4515476,
+   "sha1": "bc39e37e7979de3146266ebe4bebadd185343e60"
   },
   {
    "engine": "ve131",
@@ -2397,14 +5474,14 @@
     {
      "folder": "",
      "name": "Hattori",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/32dbbfd05a11cd4e9319bcfaa3cc08e62ac2694a.zip",
-   "bytes": 3246419,
-   "unpacked": 4788224,
-   "sha1": "68ad9ff042c3ea009fee1cf65c42934a07ee1637"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/f7175c760219a46622f085a0b2dc0533a71996cd.zip",
+   "bytes": 164562691,
+   "unpacked": 191746048,
+   "sha1": "262525e99a2358c6f4ac6d1fc37ccbe8c0b1eafc"
   },
   {
    "engine": "ve151",
@@ -2414,14 +5491,14 @@
     {
      "folder": "",
      "name": "Hattori",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/f7175c760219a46622f085a0b2dc0533a71996cd.zip",
-   "bytes": 164562691,
-   "unpacked": 191746048,
-   "sha1": "262525e99a2358c6f4ac6d1fc37ccbe8c0b1eafc"
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/32dbbfd05a11cd4e9319bcfaa3cc08e62ac2694a.zip",
+   "bytes": 3246419,
+   "unpacked": 4788224,
+   "sha1": "68ad9ff042c3ea009fee1cf65c42934a07ee1637"
   },
   {
    "engine": "ve151",
@@ -2498,6 +5575,108 @@
    "sha1": "510ca784ad82cd7c744881a6b54b7463c730d964"
   },
   {
+   "engine": "ve2",
+   "language": "ja-JP",
+   "name": "Kyoko",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kyoko",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/54c58e048c371152ff1cf1fcc0024045b20a0365.zip",
+   "bytes": 119283862,
+   "unpacked": 130567168,
+   "sha1": "c45171ed20864e2f93ef9bb37a190bf1419419a3"
+  },
+  {
+   "engine": "ve2",
+   "language": "ja-JP",
+   "name": "Kyoko",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kyoko",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6a54bb9dc20250ff22191d975e8a9cb2c3a4e8d7.zip",
+   "bytes": 2843420,
+   "unpacked": 3861504,
+   "sha1": "b6507bd4e3daed2d5fee2f31f4bc9cd23f6c8c36"
+  },
+  {
+   "engine": "ve2",
+   "language": "ja-JP",
+   "name": "Otoya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Otoya",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/4e3cef34a3202e51660dfc13112b39efdb08439c.zip",
+   "bytes": 92466047,
+   "unpacked": 101510144,
+   "sha1": "76a978dda5c69cc33be7f6c20d2b5570aa54df48"
+  },
+  {
+   "engine": "ve2",
+   "language": "ja-JP",
+   "name": "Otoya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Otoya",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9d5386896dc687b3c71fb1631aa7fb91b18372dc.zip",
+   "bytes": 2851732,
+   "unpacked": 3869696,
+   "sha1": "1dd38f05037fe6644a348dfd978de54f7221ac58"
+  },
+  {
+   "engine": "ve2",
+   "language": "kn-IN",
+   "name": "Alpana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alpana",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c5c4c7577befa00925f628f55e4af0190353ff38.zip",
+   "bytes": 155647915,
+   "unpacked": 170597376,
+   "sha1": "d245e2e3eb7b4c64b4fa970e32e617fda346532b"
+  },
+  {
+   "engine": "ve2",
+   "language": "kn-IN",
+   "name": "Alpana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alpana",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/614700282f80ff2f68fc0ad81ead18c21fee0711.zip",
+   "bytes": 1087809,
+   "unpacked": 1850368,
+   "sha1": "e61c47090cb0cf6b5549fbb9a9468ae4dc3614c1"
+  },
+  {
    "engine": "vauto",
    "language": "ko-KR",
    "name": "Yuna",
@@ -2572,6 +5751,329 @@
    "sha1": "00743811609303656849cf1039012cd82ff6f8c0"
   },
   {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Jina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jina",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2192189fff89ef665ab97696b09ab7eff3ea064d.zip",
+   "bytes": 237509422,
+   "unpacked": 279116800,
+   "sha1": "05a6dedfb4f8c4982653cc65c0f358db5dc57bde"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Jina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jina",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0383e8502c5c9fd23cf3279360e7e5c56d9609bb.zip",
+   "bytes": 203149345,
+   "unpacked": 226143232,
+   "sha1": "175b1062ebb6d28eed53ef71173eb067ca446990"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Jina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jina",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/1c472c68272b7e291e9d33693b94c64f62677fe6.zip",
+   "bytes": 3728235,
+   "unpacked": 5991424,
+   "sha1": "474551b6bde672d933b2dd46b3caf9aa94c3dc1f"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Minsu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Minsu",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/1ddea17acc56e28106e5792395110e0925c4322b.zip",
+   "bytes": 103380454,
+   "unpacked": 118217728,
+   "sha1": "9386c69da8828141d31e1ba9198282d15dc6e4cf"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Minsu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Minsu",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3e038280b95f461bf8ceacee922d6176c48a399b.zip",
+   "bytes": 5597738,
+   "unpacked": 9812992,
+   "sha1": "fbd50e317e79f03337eb9c742156fb32816f9918"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Nuri",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nuri",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8fbabc90d72c861c04e4373ea3108ba9503fa05f.zip",
+   "bytes": 174095875,
+   "unpacked": 195714048,
+   "sha1": "7dfba38a243b4d81508d691bb3c68c1f83853fa6"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Nuri",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nuri",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c2e30b1ad85378bada59923bf9893ffaae9a4d65.zip",
+   "bytes": 3598451,
+   "unpacked": 5803008,
+   "sha1": "48f034cf2f51b781166aaf69dbf2dc5997d566d1"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Sora",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sora",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/73fa4bf17182af87c026430d0c72a88ccae3e016.zip",
+   "bytes": 38306231,
+   "unpacked": 45583360,
+   "sha1": "0c86ba08399e4b111c3883d6bc06c0af14055300"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Sora",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sora",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/bdf0ae905f160395ea7e0e46b559742d386c1d3c.zip",
+   "bytes": 3507077,
+   "unpacked": 5647360,
+   "sha1": "2280354aa555ddf9a8afe3752f9db3831162dcbc"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Yuna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yuna",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/de5166a41567d2cf0a3c0e0b18b07003c58364eb.zip",
+   "bytes": 264090466,
+   "unpacked": 309783552,
+   "sha1": "2c69aab1a5d61e3c2329161edb22c402d49d71f3"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Yuna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yuna",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6e83e240fbf522437c16b78ee3042f8fd207aad3.zip",
+   "bytes": 226155767,
+   "unpacked": 250219520,
+   "sha1": "27067fca12de1c7dcba972cb8988c557e38ece3f"
+  },
+  {
+   "engine": "ve2",
+   "language": "ko-KR",
+   "name": "Yuna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yuna",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/fddc95d9d5f2f29586241e08083a298fc04f708b.zip",
+   "bytes": 3955526,
+   "unpacked": 6351872,
+   "sha1": "443147cb858f0f5449ee1d5195c92efa61daac4b"
+  },
+  {
+   "engine": "ve2",
+   "language": "mr-IN",
+   "name": "Ananya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ananya",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3a1e683f0b83768176cb22595eb8386071d74bfb.zip",
+   "bytes": 174334149,
+   "unpacked": 190884864,
+   "sha1": "32933725bf2bb031a3ce604d60c1ab63dbfb6b5c"
+  },
+  {
+   "engine": "ve2",
+   "language": "mr-IN",
+   "name": "Ananya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ananya",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0cad5db9987473541ca35ff0386edc26b0b4ca5d.zip",
+   "bytes": 1127689,
+   "unpacked": 1907712,
+   "sha1": "9989e23c85c3be3bbab9833dae4763932c364621"
+  },
+  {
+   "engine": "ve2",
+   "language": "ms-MY",
+   "name": "Amira",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Amira",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/300c5845986554146dd5271d1123eafbb355f3bb.zip",
+   "bytes": 91499044,
+   "unpacked": 101395456,
+   "sha1": "335334ffe9775038c763c772ede5edff478ed8d7"
+  },
+  {
+   "engine": "ve2",
+   "language": "nb-NO",
+   "name": "Henrik",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Henrik",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8bc14d72ba0fdd59d9420309b85c8e941f4a825a.zip",
+   "bytes": 43970819,
+   "unpacked": 48720896,
+   "sha1": "0acdfd4ddce63fca3d4e1f36db212e5269ed7767"
+  },
+  {
+   "engine": "ve2",
+   "language": "nb-NO",
+   "name": "Henrik",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Henrik",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/fd531cf646dd7277cc442fbb656638f0cd98a6b6.zip",
+   "bytes": 2792304,
+   "unpacked": 3615744,
+   "sha1": "d05a2b159c9f2c0434cd077052c7f44eaa6250f1"
+  },
+  {
+   "engine": "ve2",
+   "language": "nb-NO",
+   "name": "Nora",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nora",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/0dab6d2a35d4780dce975fda9d8f344d14e3df2d.zip",
+   "bytes": 42380253,
+   "unpacked": 46672896,
+   "sha1": "97dbc57b9347258bb6cdf6201593671c794a3e8c"
+  },
+  {
+   "engine": "ve2",
+   "language": "nb-NO",
+   "name": "Nora",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nora",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/edddfe50631c4d8ebe9a509ffb2b9017f4d53045.zip",
+   "bytes": 2743375,
+   "unpacked": 3542016,
+   "sha1": "8d9f65bced55a02786b0470682f8abeede0bf4aa"
+  },
+  {
    "engine": "vauto",
    "language": "nl-BE",
    "name": "Ellen",
@@ -2621,6 +6123,40 @@
    "bytes": 48016271,
    "unpacked": 54255616,
    "sha1": "d8f02896921230093e55f45b88c6351b09e45d41"
+  },
+  {
+   "engine": "ve2",
+   "language": "nl-BE",
+   "name": "Ellen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ellen",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/fbfea6547f44f329d5bab8caa72bd9fbef761aca.zip",
+   "bytes": 49270645,
+   "unpacked": 54897664,
+   "sha1": "80f3947d8254100e8844aaa7599cd8fe548927e7"
+  },
+  {
+   "engine": "ve2",
+   "language": "nl-BE",
+   "name": "Ellen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ellen",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/ffc49518b972454843b37bee0209c05c6afd11e5.zip",
+   "bytes": 4490616,
+   "unpacked": 5696512,
+   "sha1": "d05f4e83404ed28ab4c98b9d45e5961be3596b9a"
   },
   {
    "engine": "vauto",
@@ -2695,6 +6231,74 @@
    "bytes": 157504601,
    "unpacked": 177405952,
    "sha1": "cab95c986929cd0ea279043a02b7155cdeb65884"
+  },
+  {
+   "engine": "ve2",
+   "language": "nl-NL",
+   "name": "Claire",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Claire",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a64dd357bcd5a32a23ce641504fe99492ef6b450.zip",
+   "bytes": 199947934,
+   "unpacked": 224795648,
+   "sha1": "9323c27ba5755279f6c74ad0faad3424fe24513d"
+  },
+  {
+   "engine": "ve2",
+   "language": "nl-NL",
+   "name": "Claire",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Claire",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5392c7015c77f218bbe4f0c48b0ddc8e00239619.zip",
+   "bytes": 4551800,
+   "unpacked": 5856256,
+   "sha1": "fe3998779ac10dc605acd038f960234fb4ea2089"
+  },
+  {
+   "engine": "ve2",
+   "language": "nl-NL",
+   "name": "Xander",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Xander",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3732c8a2389e85e08416a72e8ae129783deb78cd.zip",
+   "bytes": 147335372,
+   "unpacked": 163347456,
+   "sha1": "79b3fa54b518bf18759cb298b56d28ff68cd282f"
+  },
+  {
+   "engine": "ve2",
+   "language": "nl-NL",
+   "name": "Xander",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Xander",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/77e5c6d5ad4974d5b403396653f81ab301c89ed1.zip",
+   "bytes": 14909909,
+   "unpacked": 19295232,
+   "sha1": "f89ca7e6a68526a1db7788b7edd6d14f19d28e76"
   },
   {
    "engine": "vauto",
@@ -2868,6 +6472,108 @@
    "sha1": "726410dd6ed74c382e8a862e4dc8f49b77d5a386"
   },
   {
+   "engine": "ve2",
+   "language": "pl-PL",
+   "name": "Ewa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ewa",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/13a3cb305030b057250f18638e00edf658e7ae5d.zip",
+   "bytes": 56154973,
+   "unpacked": 67165184,
+   "sha1": "af5498317be27b8bb4c4dd638a8b3bf4960ba1cc"
+  },
+  {
+   "engine": "ve2",
+   "language": "pl-PL",
+   "name": "Ewa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ewa",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c4e523c79cce3ed083ff0ff7b2e7e90ffa0f91cf.zip",
+   "bytes": 42817544,
+   "unpacked": 47614976,
+   "sha1": "b9edc9f9052ca3ade193ea08ac593f78d1e82991"
+  },
+  {
+   "engine": "ve2",
+   "language": "pl-PL",
+   "name": "Ewa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ewa",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/ad07abf66a8374d84463dcb171c33d95e13d8087.zip",
+   "bytes": 598131,
+   "unpacked": 1096704,
+   "sha1": "56f1a22a44f369f3c0dd5e44b7f4955b7226ba04"
+  },
+  {
+   "engine": "ve2",
+   "language": "pl-PL",
+   "name": "Krzysztof",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Krzysztof",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/355196c940646d48001eefa97e4f86c0736e3673.zip",
+   "bytes": 33534561,
+   "unpacked": 37215232,
+   "sha1": "50d6228722a450cce4060d91db6cd887692807be"
+  },
+  {
+   "engine": "ve2",
+   "language": "pl-PL",
+   "name": "Krzysztof",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Krzysztof",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f82d5411d87016884ccb31ba2396d39d5d3d85d7.zip",
+   "bytes": 579707,
+   "unpacked": 1068032,
+   "sha1": "ca9ef1c2a783b27780556c90745fa291cf0b43e2"
+  },
+  {
+   "engine": "ve2",
+   "language": "pl-PL",
+   "name": "Zosia",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Zosia",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/327a36e47135d5545e6ea0490d0b625432b2eeb1.zip",
+   "bytes": 35922248,
+   "unpacked": 39676928,
+   "sha1": "a41cc14c211ea14275007f557dc7befb73b96aea"
+  },
+  {
    "engine": "vauto",
    "language": "pt-BR",
    "name": "Raquel",
@@ -2940,6 +6646,108 @@
    "bytes": 35023859,
    "unpacked": 39710720,
    "sha1": "cffd4c8300c30ead5f15cd9c74dae1ca9e5775b0"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-BR",
+   "name": "Felipe",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Felipe",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/04ffd75d8a3180728a57523a58c1440dc9ff7bce.zip",
+   "bytes": 42570188,
+   "unpacked": 46840832,
+   "sha1": "f8c6bfd4e6af9953946c1ca1739705fd28426a2a"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-BR",
+   "name": "Felipe",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Felipe",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/86bb3625cdf58ffce3e8f9ffc798aec6af0ba8ed.zip",
+   "bytes": 651556,
+   "unpacked": 1211392,
+   "sha1": "0082361e97bdf22d8a686df1cec761e9b2d3aa59"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-BR",
+   "name": "Fernanda",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fernanda",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f9f95c192b714b1aa1d1452bcc157573a5d70087.zip",
+   "bytes": 41970917,
+   "unpacked": 46054400,
+   "sha1": "9badad1b5a2bfe96415d9526d5f8a1ee80bd46ea"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-BR",
+   "name": "Fernanda",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fernanda",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6ee00cb87ff78d9fcb99c9053a9e051608585a9e.zip",
+   "bytes": 642865,
+   "unpacked": 1211392,
+   "sha1": "6d6e5543edcb3bd5dd7fc6f0e6e97869e4bb6d03"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-BR",
+   "name": "Luciana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Luciana",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/94d75acb128f245741fd980162e35119bd07eb31.zip",
+   "bytes": 38349287,
+   "unpacked": 42658816,
+   "sha1": "3801fd92a51f6781f87dfc713a9c0f5a4391cb6b"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-BR",
+   "name": "Luciana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Luciana",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9df7c48212742eda88c0a36b415645f2cb753e60.zip",
+   "bytes": 601744,
+   "unpacked": 1129472,
+   "sha1": "8680508a90477eecb41e26b63c947362abd71da2"
   },
   {
    "engine": "vauto",
@@ -3039,6 +6847,108 @@
    "sha1": "601f51d1697ad27862301e019c86514f043d6811"
   },
   {
+   "engine": "ve2",
+   "language": "pt-PT",
+   "name": "Catarina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Catarina",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f95bb366cc243c6b22b08f477b59801ccf4ab6ed.zip",
+   "bytes": 51795794,
+   "unpacked": 56826880,
+   "sha1": "36a99b4982a7aedbb2623e8bd92354b6a1598132"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-PT",
+   "name": "Catarina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Catarina",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/22e46615e46668b7ef638e942004dbe43aabffc5.zip",
+   "bytes": 849759,
+   "unpacked": 1391616,
+   "sha1": "62fa17a42a9f96ecae54200e83467cec1db65f43"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-PT",
+   "name": "Joana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Joana",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/87d61489921c2f4448f514bbd05dfc1d02a8a093.zip",
+   "bytes": 128610577,
+   "unpacked": 140229632,
+   "sha1": "1bc0cf2bea8461c442743b513d0d02e499ded0d3"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-PT",
+   "name": "Joana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Joana",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/e5a574822aa1dd0b6fc00cab1fb1fcf3caad0399.zip",
+   "bytes": 1005955,
+   "unpacked": 1608704,
+   "sha1": "1d0836d24d4e21fba68cac5ef3afddf1f9f40d35"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-PT",
+   "name": "Joaquim",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Joaquim",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3afc843ad5cf33b169ef301c29c9e713f88d4644.zip",
+   "bytes": 46796421,
+   "unpacked": 51760128,
+   "sha1": "dc074c41992d47700e2c028a05415245e19ded65"
+  },
+  {
+   "engine": "ve2",
+   "language": "pt-PT",
+   "name": "Joaquim",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Joaquim",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/be19abcf852359bc393b904e2b992d705e0df29d.zip",
+   "bytes": 930321,
+   "unpacked": 1485824,
+   "sha1": "334e082235984ae8b326f86fe1b3050ce2cc649c"
+  },
+  {
    "engine": "vauto",
    "language": "ro-RO",
    "name": "Simona",
@@ -3088,6 +6998,40 @@
    "bytes": 33545345,
    "unpacked": 38256640,
    "sha1": "37d4a0d498c8441a41d67f4aefecab4313de14b3"
+  },
+  {
+   "engine": "ve2",
+   "language": "ro-RO",
+   "name": "Ioana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ioana",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/ad1eedb25124dd94a93c504916e6b3d1eaf3929d.zip",
+   "bytes": 36613439,
+   "unpacked": 40590336,
+   "sha1": "9bdb4290eceefcb57810ea082713b2e27a750b11"
+  },
+  {
+   "engine": "ve2",
+   "language": "ro-RO",
+   "name": "Ioana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ioana",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/131577ef5c586acdf00c1df54a4bbe557ca7ed32.zip",
+   "bytes": 620485,
+   "unpacked": 1088512,
+   "sha1": "3b417998cac14464f17d66d69c8d6255ea0baeae"
   },
   {
    "engine": "vauto",
@@ -3187,6 +7131,108 @@
    "sha1": "8d4fe1351ae1a3b925707951b7c298d5a809dad5"
   },
   {
+   "engine": "ve2",
+   "language": "ru-RU",
+   "name": "Katya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Katya",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6dbd15270093acec5eadb673d504cfb7b923098f.zip",
+   "bytes": 147339925,
+   "unpacked": 162298880,
+   "sha1": "d8019ed3bbc06f73fd93b91124879553d4b6e232"
+  },
+  {
+   "engine": "ve2",
+   "language": "ru-RU",
+   "name": "Katya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Katya",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/46f9c49df472ebb3c0d69a6c4a6b9db6964907fb.zip",
+   "bytes": 7074096,
+   "unpacked": 9092096,
+   "sha1": "55e09ef8e2f79655f6dcdd827cb02289d62bfdbe"
+  },
+  {
+   "engine": "ve2",
+   "language": "ru-RU",
+   "name": "Milena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Milena",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a4983fb8a283bfbb02abd3755dc3f3df344ad15b.zip",
+   "bytes": 158540712,
+   "unpacked": 176491520,
+   "sha1": "564260860be91203be575383831edb9f143453c5"
+  },
+  {
+   "engine": "ve2",
+   "language": "ru-RU",
+   "name": "Milena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Milena",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/845f18cf00b7ff69626778893f4ec2a72b53336b.zip",
+   "bytes": 2528076,
+   "unpacked": 3812352,
+   "sha1": "5738325d350d576c33c0644f42f070078ddf1ebf"
+  },
+  {
+   "engine": "ve2",
+   "language": "ru-RU",
+   "name": "Yuri",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yuri",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/1ef8e7f3e6ff9004a42f40b9f9606e4d10e9d29a.zip",
+   "bytes": 47480720,
+   "unpacked": 52497408,
+   "sha1": "9d20cff78d023f2e78f79dd3e31f8bfb90fea5f8"
+  },
+  {
+   "engine": "ve2",
+   "language": "ru-RU",
+   "name": "Yuri",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yuri",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7e66839bef3a87a2f3ba750dcd6b84f5719d5f45.zip",
+   "bytes": 2250125,
+   "unpacked": 3349504,
+   "sha1": "e34845d9677aea0379bbe79832c5ef3b718a9802"
+  },
+  {
    "engine": "vauto",
    "language": "sk-SK",
    "name": "Laura",
@@ -3236,6 +7282,74 @@
    "bytes": 86069045,
    "unpacked": 95744000,
    "sha1": "f241e94ea2a50a9a773aff3507f477f0c93b6ae0"
+  },
+  {
+   "engine": "ve2",
+   "language": "sk-SK",
+   "name": "Laura",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Laura",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/64f4f238bd3112a7843676ab800f42dd75494a78.zip",
+   "bytes": 89700785,
+   "unpacked": 97618944,
+   "sha1": "d1bd4ab3c4feb6997dde1cb451dec09f6d04903d"
+  },
+  {
+   "engine": "ve2",
+   "language": "sk-SK",
+   "name": "Laura",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Laura",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a1ae0e27a82a956793621ffe3930d46a5f5e2e03.zip",
+   "bytes": 878162,
+   "unpacked": 1494016,
+   "sha1": "e48349a2c3d8867409ce714dd454e3f1dc7e2072"
+  },
+  {
+   "engine": "ve2",
+   "language": "sl-SI",
+   "name": "Tina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tina",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/56d0e6c7a688c46235c67736ba9a86ca2af6e50e.zip",
+   "bytes": 84278843,
+   "unpacked": 93633536,
+   "sha1": "9f64211ee3b10626e4e3f00e1e04ca22c9ff2a08"
+  },
+  {
+   "engine": "ve2",
+   "language": "sl-SI",
+   "name": "Tina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tina",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/847ca959fbe15a2b685ff1948936d5be0f7d34c1.zip",
+   "bytes": 1005057,
+   "unpacked": 1846272,
+   "sha1": "3b8bd5cd328005af4dd67d293b60c9c964b62e13"
   },
   {
    "engine": "vauto",
@@ -3335,6 +7449,193 @@
    "sha1": "962d325901641c6cc86c38c55a4b64fd7a95d6fc"
   },
   {
+   "engine": "ve2",
+   "language": "sv-SE",
+   "name": "Alva",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alva",
+     "model": "2.0.1",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/991bd0755e778e417b48008bbfa9d5f5010da719.zip",
+   "bytes": 287246754,
+   "unpacked": 329600000,
+   "sha1": "5d3a53b4e5b9deda4676e13bbd131ba5eb25df93"
+  },
+  {
+   "engine": "ve2",
+   "language": "sv-SE",
+   "name": "Alva",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alva",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/b33b69d9bd79afbc2012241b5ed3b943e9f39c40.zip",
+   "bytes": 131726313,
+   "unpacked": 142523392,
+   "sha1": "58ffd9f4132b680621fd387ba3993aa55183cb55"
+  },
+  {
+   "engine": "ve2",
+   "language": "sv-SE",
+   "name": "Alva",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alva",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a021e57a55cafcd92dafba98eff8d096340d7448.zip",
+   "bytes": 2981086,
+   "unpacked": 4021248,
+   "sha1": "eabedb815f0d7614f7f0728f13fbbb9e86cf25ee"
+  },
+  {
+   "engine": "ve2",
+   "language": "sv-SE",
+   "name": "Klara",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Klara",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c7fa8b6480baf74509e4803fc68e084741ad3479.zip",
+   "bytes": 42615001,
+   "unpacked": 47078400,
+   "sha1": "c781d5930c7e99e1532e174878cbbd391aad78c5"
+  },
+  {
+   "engine": "ve2",
+   "language": "sv-SE",
+   "name": "Klara",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Klara",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/321a970c1fcd1a169edff7b261e2cc8caf38a623.zip",
+   "bytes": 2796346,
+   "unpacked": 3701760,
+   "sha1": "dd4577feeedc5d44c75be267863aff0b5a16bd98"
+  },
+  {
+   "engine": "ve2",
+   "language": "sv-SE",
+   "name": "Oskar",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Oskar",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8e37e8450f944083be6aee82792ca2833ed1a77d.zip",
+   "bytes": 125958537,
+   "unpacked": 138304512,
+   "sha1": "0c0c42ed4577b5831fbb34a6b1392d9d46b319ad"
+  },
+  {
+   "engine": "ve2",
+   "language": "sv-SE",
+   "name": "Oskar",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Oskar",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/168aeb9651ba14cbcc2d62c33c703e2baf79925c.zip",
+   "bytes": 2929563,
+   "unpacked": 3890176,
+   "sha1": "2e278f542a8e2f5d673c8d8ceb5d9950faf3e526"
+  },
+  {
+   "engine": "ve2",
+   "language": "ta-IN",
+   "name": "Vani",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Vani",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/ebe250299becff6144c6508b3bf1aa64cc61b0d6.zip",
+   "bytes": 165524997,
+   "unpacked": 182008832,
+   "sha1": "2c306df145118c01cd26d65614d536a36ff3388d"
+  },
+  {
+   "engine": "ve2",
+   "language": "ta-IN",
+   "name": "Vani",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Vani",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/38f684648757cb74ab8b0089c2fa931d677c2959.zip",
+   "bytes": 1129161,
+   "unpacked": 1887232,
+   "sha1": "ff1e3be7ce07076078a4436304ebb59b777b3563"
+  },
+  {
+   "engine": "ve2",
+   "language": "te-IN",
+   "name": "Geeta",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Geeta",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6f69926d6877663dddc5b85f34fe10b0fe0fdf24.zip",
+   "bytes": 151851475,
+   "unpacked": 166484992,
+   "sha1": "046f8266c79d3e53507043a08ff2f9cecd4dc595"
+  },
+  {
+   "engine": "ve2",
+   "language": "te-IN",
+   "name": "Geeta",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Geeta",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5aa0439132b54bde13a4002f82ca576ecf989dab.zip",
+   "bytes": 1087108,
+   "unpacked": 1833984,
+   "sha1": "554203fccb097565f832b8a1e7a30a16b5a65515"
+  },
+  {
    "engine": "vauto",
    "language": "th-TH",
    "name": "Narisa",
@@ -3407,6 +7708,74 @@
    "bytes": 318268680,
    "unpacked": 382169088,
    "sha1": "1334be2c976031ce5643fc4d7db2919dcbe3087c"
+  },
+  {
+   "engine": "ve2",
+   "language": "th-TH",
+   "name": "Kanya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kanya",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9fcdb043711aabb9b0ed3d08bb7cd79031c4bcaa.zip",
+   "bytes": 55523336,
+   "unpacked": 61193216,
+   "sha1": "4ad45b6e7e37c1fe54fb1118dc85b5182a3aa362"
+  },
+  {
+   "engine": "ve2",
+   "language": "th-TH",
+   "name": "Kanya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kanya",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/f758bd0ec337ba8325f2433c9a69957dac7c95d0.zip",
+   "bytes": 1328194,
+   "unpacked": 1969152,
+   "sha1": "2a52fd31fb2c81b415a6a19309c4fa52eae735f4"
+  },
+  {
+   "engine": "ve2",
+   "language": "th-TH",
+   "name": "Narisa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Narisa",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/5400e0cbe6de6f596c04a0bcd31d90318bcec25b.zip",
+   "bytes": 106856608,
+   "unpacked": 116329472,
+   "sha1": "6ab96dfb0d73fd3e0d9d4f3b1e72a138161fcb97"
+  },
+  {
+   "engine": "ve2",
+   "language": "th-TH",
+   "name": "Narisa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Narisa",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9d77941188d305634018ad5082993687a8b80f28.zip",
+   "bytes": 1480640,
+   "unpacked": 2178048,
+   "sha1": "fe2c85d755d275213980b38c3983f7b8f594f54e"
   },
   {
    "engine": "vauto",
@@ -3483,6 +7852,159 @@
    "sha1": "18c257f0aa09a1ec56036a9a3fbfe7c596ea5055"
   },
   {
+   "engine": "ve2",
+   "language": "tr-TR",
+   "name": "Cem",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Cem",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/7cf311b9348ba7eb2c05948763e10d97c0d5365e.zip",
+   "bytes": 105661621,
+   "unpacked": 116059136,
+   "sha1": "0f4a3f1a1182f8aea474370ca39e9cac9587b724"
+  },
+  {
+   "engine": "ve2",
+   "language": "tr-TR",
+   "name": "Cem",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Cem",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/15fc052baa48312a583c464686bd946e6a382ede.zip",
+   "bytes": 1241722,
+   "unpacked": 1862656,
+   "sha1": "31961ff56233b277b833c1034d570bb38297b9a3"
+  },
+  {
+   "engine": "ve2",
+   "language": "tr-TR",
+   "name": "Yelda",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yelda",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/b8f09d88e969fabf144efd91cc9d445431256d08.zip",
+   "bytes": 159492969,
+   "unpacked": 176548864,
+   "sha1": "7eae1e3d54ff1e388bdf8257a3807c33872aa6c6"
+  },
+  {
+   "engine": "ve2",
+   "language": "tr-TR",
+   "name": "Yelda",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yelda",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/1d793f896a08ac23290cddc99e7923f854f84f31.zip",
+   "bytes": 1057716,
+   "unpacked": 1608704,
+   "sha1": "e184b6bb7fdbb4c413da068fc062485e06968f7a"
+  },
+  {
+   "engine": "ve2",
+   "language": "uk-UA",
+   "name": "Lesya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lesya",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c5378ee400feaef2bb4fab2c4375e523a363f90c.zip",
+   "bytes": 125745205,
+   "unpacked": 137812992,
+   "sha1": "81a949c78c457f2d7a280adf5fc9213a25b922db"
+  },
+  {
+   "engine": "ve2",
+   "language": "uk-UA",
+   "name": "Lesya",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lesya",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/c7921aa089e0d3938d507da99169fb9fac4205d4.zip",
+   "bytes": 1237892,
+   "unpacked": 2202624,
+   "sha1": "72db1381ce24f5756be07d4713e6b441faf42969"
+  },
+  {
+   "engine": "ve2",
+   "language": "vi-VN",
+   "name": "Linh",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Linh",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/387586e4ae10831bc43f1d87052c45181f0b6d22.zip",
+   "bytes": 122320948,
+   "unpacked": 133549056,
+   "sha1": "7e6a184bcd7ffc3790aed37a5c61c99074df59c1"
+  },
+  {
+   "engine": "ve2",
+   "language": "vi-VN",
+   "name": "Linh",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Linh",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6bd034fd4066ce9613f8451f50be44a5bb55632a.zip",
+   "bytes": 1057549,
+   "unpacked": 1801216,
+   "sha1": "7e8db7b5d44b5107779266d7531e6aee5f887b62"
+  },
+  {
+   "engine": "ve2",
+   "language": "wuu-CN",
+   "name": "Lulu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lulu",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/46c69b64ee64429382513aa9190af1065a28aaef.zip",
+   "bytes": 24751714,
+   "unpacked": 46279680,
+   "sha1": "d4b76604597df69051dfc404fb3a12b23af9bc69"
+  },
+  {
    "engine": "vauto",
    "language": "zh-CN",
    "name": "Ting-Ting",
@@ -3507,14 +8029,14 @@
     {
      "folder": "",
      "name": "Li-Mu",
-     "model": "bet3",
-     "footprint": "compact"
+     "model": "full_155mrf22",
+     "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/1b9570882afa51944e0ef3ad9003c8982f3d3f7b.zip",
-   "bytes": 7021282,
-   "unpacked": 13830211,
-   "sha1": "ef347a258dbc5f0fd618f1ec7209f3af9fed7afd"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/de59932e72f238bcffe7caf78113c54da2e6c0fc.zip",
+   "bytes": 173997724,
+   "unpacked": 212805148,
+   "sha1": "c4b8303f5a91a94ccf05ce4e49d1ad2bae8f3b4c"
   },
   {
    "engine": "ve131",
@@ -3524,14 +8046,14 @@
     {
      "folder": "",
      "name": "Li-Mu",
-     "model": "full_155mrf22",
-     "footprint": "premium"
+     "model": "bet3",
+     "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/de59932e72f238bcffe7caf78113c54da2e6c0fc.zip",
-   "bytes": 173997724,
-   "unpacked": 212805148,
-   "sha1": "c4b8303f5a91a94ccf05ce4e49d1ad2bae8f3b4c"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/1b9570882afa51944e0ef3ad9003c8982f3d3f7b.zip",
+   "bytes": 7021282,
+   "unpacked": 13830211,
+   "sha1": "ef347a258dbc5f0fd618f1ec7209f3af9fed7afd"
   },
   {
    "engine": "ve131",
@@ -3558,23 +8080,6 @@
     {
      "folder": "",
      "name": "Yu-Shu",
-     "model": "bet3",
-     "footprint": "compact"
-    }
-   ],
-   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/1bbb68d427d6ad19551f69e313c966d90f6b4c51.zip",
-   "bytes": 6964240,
-   "unpacked": 13798827,
-   "sha1": "c4290a9d9bad5fcf23236397c5ddc5a875e11b76"
-  },
-  {
-   "engine": "ve131",
-   "language": "zh-CN",
-   "name": "Yu-Shu",
-   "voices": [
-    {
-     "folder": "",
-     "name": "Yu-Shu",
      "model": "full_155mrf22",
      "footprint": "premium"
     }
@@ -3585,21 +8090,21 @@
    "sha1": "1d7815a7208919fe98da7c94df4504fe80750105"
   },
   {
-   "engine": "ve151",
+   "engine": "ve131",
    "language": "zh-CN",
-   "name": "Li-Mu",
+   "name": "Yu-Shu",
    "voices": [
     {
      "folder": "",
-     "name": "Li-Mu",
+     "name": "Yu-Shu",
      "model": "bet3",
      "footprint": "compact"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/e899c81472076793491b64021d52b07aa3dc3484.zip",
-   "bytes": 7614725,
-   "unpacked": 14479360,
-   "sha1": "e4948aa4c30265eda4da6ea6566d0d30105b0a4c"
+   "url": "http://appldnld.apple.com/ios8.2/031-18014-20150324-4899532A-D251-11E4-A3B3-D0DA73E5274D/com_apple_MobileAsset_VoiceServices_CustomVoice/1bbb68d427d6ad19551f69e313c966d90f6b4c51.zip",
+   "bytes": 6964240,
+   "unpacked": 13798827,
+   "sha1": "c4290a9d9bad5fcf23236397c5ddc5a875e11b76"
   },
   {
    "engine": "ve151",
@@ -3617,6 +8122,23 @@
    "bytes": 174572705,
    "unpacked": 213471232,
    "sha1": "5acd0d5a1584f801a9b7ce19cb1aa0b3455e8695"
+  },
+  {
+   "engine": "ve151",
+   "language": "zh-CN",
+   "name": "Li-Mu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Li-Mu",
+     "model": "bet3",
+     "footprint": "compact"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/e899c81472076793491b64021d52b07aa3dc3484.zip",
+   "bytes": 7614725,
+   "unpacked": 14479360,
+   "sha1": "e4948aa4c30265eda4da6ea6566d0d30105b0a4c"
   },
   {
    "engine": "ve151",
@@ -3643,6 +8165,23 @@
     {
      "folder": "",
      "name": "Yu-Shu",
+     "model": "full_155mrf22",
+     "footprint": "premium"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/2d7b33ee2723f236e3e3c7168f8813ee0e51b829.zip",
+   "bytes": 192304614,
+   "unpacked": 228360192,
+   "sha1": "cf142935f9c353147ff8b9e4c3c90b459ee2ea7d"
+  },
+  {
+   "engine": "ve151",
+   "language": "zh-CN",
+   "name": "Yu-Shu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yu-Shu",
      "model": "bet3",
      "footprint": "compact"
     }
@@ -3653,21 +8192,429 @@
    "sha1": "9ca452e5773ca3dd097bd077af6941388c7e33c2"
   },
   {
-   "engine": "ve151",
+   "engine": "ve2",
    "language": "zh-CN",
-   "name": "Yu-Shu",
+   "name": "Binbin",
    "voices": [
     {
      "folder": "",
-     "name": "Yu-Shu",
-     "model": "full_155mrf22",
+     "name": "Binbin",
+     "model": "3.1.2",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/48cddc00ba76b1bb830462830e38f7249252e160.zip",
+   "bytes": 35831430,
+   "unpacked": 43355136,
+   "sha1": "3567afb8214b9c5a81927c60d594f442c8b38eec"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Binbin",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Binbin",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/35a88413d275cdf50d3c0f0f811ce93c0dd4fc97.zip",
+   "bytes": 7678213,
+   "unpacked": 13904896,
+   "sha1": "b7cfaa102dda3f79ba3d92e17ee4698178bcb56c"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Bobo",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Bobo",
+     "model": "2.1.1",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/28bbe86e36ef0cc1e26b378d2ff3c4d011731484.zip",
+   "bytes": 35617481,
+   "unpacked": 43031552,
+   "sha1": "e14ce32cd8eefa8a8f904323bf3ca90fcf528026"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Han",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Han",
+     "model": "1.0.1",
      "footprint": "premium"
     }
    ],
-   "url": "http://appldnld.apple.com/ios10.0/031-74307-20160830-CCF9CE46-6973-11E6-81AB-B26834D2D062/com_apple_MobileAsset_VoiceServices_CustomVoice/2d7b33ee2723f236e3e3c7168f8813ee0e51b829.zip",
-   "bytes": 192304614,
-   "unpacked": 228360192,
-   "sha1": "cf142935f9c353147ff8b9e4c3c90b459ee2ea7d"
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/69b68b3eabe5e3a9d366a3f86b3d06c293c16e5b.zip",
+   "bytes": 51777384,
+   "unpacked": 60218368,
+   "sha1": "dde927ddf1e170b895300a78491b5416757a2ade"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Han",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Han",
+     "model": "2.1.2",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/e14ed2fababc97aaed52f3232c6d5a0334ddc64e.zip",
+   "bytes": 36109843,
+   "unpacked": 43740160,
+   "sha1": "55c6a4c6d611daf19afbef3fefa91f0745efe6ba"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Lanlan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lanlan",
+     "model": "1.1.1",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/db0a3e111f21a13f6b91b8036da30ff52c4bcc73.zip",
+   "bytes": 35987767,
+   "unpacked": 43600896,
+   "sha1": "c39cbc3b323c23d2ba46638f39fc8624f64d86a9"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Lili",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lili",
+     "model": "3.0.2",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/783d267c3c0fe8a72853f89692d5e463e3f0c727.zip",
+   "bytes": 51804243,
+   "unpacked": 60218368,
+   "sha1": "26ee71e39f121edb893c8aec5956d2b28d261273"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Lili",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lili",
+     "model": "3.4.3",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/46bd696c408508c79e1768990151bb9bca3d1084.zip",
+   "bytes": 36138512,
+   "unpacked": 43830272,
+   "sha1": "aa25727693edb39dd4e100d6b0f8cdc4211c6c3a"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Lili",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lili",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/e55aca5e8609499ccb6ac84a1dead2ebdd7c48fb.zip",
+   "bytes": 7690845,
+   "unpacked": 13908992,
+   "sha1": "48da681438316be3bd2e8b70cc2eece9d390844f"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Lilian",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lilian",
+     "model": "1.2.2",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/3001dbeaffed2534f0cc4d1c0e8f2b958150888e.zip",
+   "bytes": 51467050,
+   "unpacked": 59857920,
+   "sha1": "8cf6c9f63de3115f221390b5886688ccbd5cf35f"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Lilian",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lilian",
+     "model": "1.2.2",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/868c2e4a994988baa6ad99530e14297bea7d8de5.zip",
+   "bytes": 35740777,
+   "unpacked": 43232256,
+   "sha1": "37a04b25d38b62add5e2cf4e47baf7827729b4dc"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Lisheng",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lisheng",
+     "model": "2.1.1",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/19480f6b4a810c0ecbcb0b4fd23da2a787069ed6.zip",
+   "bytes": 35765077,
+   "unpacked": 43277312,
+   "sha1": "8924fa46583b3e186301d1f8afc57381626c306b"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Shanshan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Shanshan",
+     "model": "2.1.1",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/83f892c64d27c885b9b780803031bef9830e6ea7.zip",
+   "bytes": 35641312,
+   "unpacked": 43080704,
+   "sha1": "5defe79df3c9c2806884dfcd958687cc9a385d44"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Shasha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Shasha",
+     "model": "3.1.2",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/8d5e465a9e30dbd2c2c67282eda691cfab133c01.zip",
+   "bytes": 35911014,
+   "unpacked": 43441152,
+   "sha1": "732f87331d82a37537edb3f42de0d53e918e183a"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Taotao",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Taotao",
+     "model": "2.1.1",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/759b53851c18b63458fa85a4d805b98b310452b7.zip",
+   "bytes": 35613747,
+   "unpacked": 43006976,
+   "sha1": "383047d0a086317d0a451610436619ff72aa3739"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Tiantian",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tiantian",
+     "model": "3.1.1",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/81d1dd8bebc2b7fe9de5bc72b49f8f09362e2542.zip",
+   "bytes": 35613756,
+   "unpacked": 43006976,
+   "sha1": "d3fb0a848da9c361df43320ff551860ba241c31f"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Tiantian",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tiantian",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/d930c1a03b2dcdced8b10966a593c873a37619fe.zip",
+   "bytes": 7582384,
+   "unpacked": 13769728,
+   "sha1": "594f381a057c0076a3a3416fde2e80b269714403"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Tingting",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tingting",
+     "model": "2.1.1",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/4b064c0be9560b8bb4a1940ac8c0d5168d1353ad.zip",
+   "bytes": 35966277,
+   "unpacked": 43588608,
+   "sha1": "4225dff70e6fda925136cb1c56dd0f7748438f6e"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Tingting",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tingting",
+     "model": "1.0.1",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2ec0a9b85d3c947c8b8ca5891d1e074ec1cf13f0.zip",
+   "bytes": 2206919,
+   "unpacked": 3468288,
+   "sha1": "d39ae2203219b30d59af08cccb16cba7fc1f9b24"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Yue",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yue",
+     "model": "1.1.0",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/60535765fa51f7f0fd8b30f443b1cad4969e5f3e.zip",
+   "bytes": 51855799,
+   "unpacked": 60423168,
+   "sha1": "155721ce690ecf46281c7b5b28100119c85fe2d9"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN",
+   "name": "Yun",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yun",
+     "model": "1.0.0",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/6237efdff7dba3c5f48e028b32ea5fbee9f190e9.zip",
+   "bytes": 51850672,
+   "unpacked": 60308480,
+   "sha1": "dd37b40df49404a45dcf87eae17a9133d5400894"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN-u-sd-cnln",
+   "name": "Dongmei",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Dongmei",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2cee450246af3e90543f47eec70240bce5208302.zip",
+   "bytes": 10547502,
+   "unpacked": 16993280,
+   "sha1": "97fa2a0ebe352a1d264632b2bb389bedceebb05d"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN-u-sd-cnsc",
+   "name": "Fangfang",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fangfang",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/583a4d05c1cbfb91be23d20b1551989d956412c6.zip",
+   "bytes": 26160598,
+   "unpacked": 33659904,
+   "sha1": "483fc032228a127f205fbb2309c54b0e2da71f9e"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN-u-sd-cnsc",
+   "name": "Fangfang",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fangfang",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/196ece2f5af27c648a7b905213ad94998e521c90.zip",
+   "bytes": 6888336,
+   "unpacked": 12397568,
+   "sha1": "dd46e016e3f204aa3052efe08158eee310e3f263"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-CN-u-sd-cnsn",
+   "name": "Haohao",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Haohao",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/010d81db19cbdbc34da6678eaf8abf8f490cbbb9.zip",
+   "bytes": 10278940,
+   "unpacked": 16571392,
+   "sha1": "62cdaec8deca5a6c29d47aa1c10db3ed38ce9efd"
   },
   {
    "engine": "vauto",
@@ -3721,6 +8668,108 @@
    "sha1": "1c6f30c5a7e66af15e3bae9dff110be8b801fbd9"
   },
   {
+   "engine": "ve2",
+   "language": "zh-HK",
+   "name": "Aasing",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aasing",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/d95da69c0183c348a31e8521f87f2a3c1757a983.zip",
+   "bytes": 10282603,
+   "unpacked": 14912512,
+   "sha1": "5e048a6b7168d6fe54244152e2ba361e4a097fcd"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-HK",
+   "name": "Fung",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fung",
+     "model": "1.0.0",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/786875bd4d3d9cdfe73501afa5d34b33eb2d1daa.zip",
+   "bytes": 46821415,
+   "unpacked": 54520832,
+   "sha1": "deeeac2a4db4d56ce41161cb88b2edde862856b8"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-HK",
+   "name": "Sinji",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sinji",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/a1c5ad4394642b7b9aea30028e274443c166d201.zip",
+   "bytes": 25012426,
+   "unpacked": 30792704,
+   "sha1": "facf814d7d535adf789e783e79cb558b8fd55950"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-HK",
+   "name": "Sinji",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sinji",
+     "model": "enhanced",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/00c83e97c827a38b90186df8afc533fb0ceb20e7.zip",
+   "bytes": 9394247,
+   "unpacked": 14334976,
+   "sha1": "3e9466f186b7a98eb59ba997411e908ec59e6ecf"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-HK",
+   "name": "Sinji",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sinji",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/52b1f46c9f9ef0c38bcca174b96359bb6cd56b86.zip",
+   "bytes": 5772072,
+   "unpacked": 10755072,
+   "sha1": "3dd05e75146749a120df43e3e4465be88d558e42"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-HK",
+   "name": "Wing",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Wing",
+     "model": "1.0.0",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/2a16ec5ea280e6a64e45c057b3cbcb9d92a640b0.zip",
+   "bytes": 46499563,
+   "unpacked": 54164480,
+   "sha1": "8c8d1394ffd4e1c5c8df265cc27c5bb84a195c7e"
+  },
+  {
    "engine": "vauto",
    "language": "zh-TW",
    "name": "Ya-Ling",
@@ -3770,6 +8819,57 @@
    "bytes": 181679519,
    "unpacked": 207376384,
    "sha1": "ec8e0d361e4926ca9c5057d7b29e3d08b8b3e243"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-TW",
+   "name": "Meijia",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Meijia",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/e79478b79fac5d1df4d4976343852b66d505bce4.zip",
+   "bytes": 27851402,
+   "unpacked": 35552256,
+   "sha1": "6fd1566d6423e1b6980c4388bee1c09bdc0637aa"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-TW",
+   "name": "Meijia",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Meijia",
+     "model": "1.0.0",
+     "footprint": "enhanced"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/41812f5d7e3d88cea04f58cfcde4c66075af1bb0.zip",
+   "bytes": 33139276,
+   "unpacked": 40500224,
+   "sha1": "216f3ad82f985c560ece5e062f3bddebc881f221"
+  },
+  {
+   "engine": "ve2",
+   "language": "zh-TW",
+   "name": "Meijia",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Meijia",
+     "model": "compact",
+     "footprint": "compact"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets/9009b82dab7349f3e968040f48897f2f699b90be.zip",
+   "bytes": 7548398,
+   "unpacked": 13290496,
+   "sha1": "d0bdab8fd8a272fa049f380e63193567c293cdbf"
   }
  ]
 }

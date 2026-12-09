@@ -176,14 +176,15 @@ public class AppletizerTtsService extends TextToSpeechService {
 
     private static String[] iso3Triple(String code) {
         java.util.Locale l = java.util.Locale.forLanguageTag(code);
-        return new String[] {l.getISO3Language(), l.getISO3Country(), ""};
+        return new String[] {VoiceStore.iso3Language(l.getLanguage()), VoiceStore.iso3Country(l.getCountry()), ""};
     }
 
     private static Voice toAndroid(VoiceStore.Voice v) {
         Set<String> features = new HashSet<>();
-        return new Voice(v.id(), v.locale(),
-                v.premium ? Voice.QUALITY_VERY_HIGH : Voice.QUALITY_NORMAL,
-                v.premium ? Voice.LATENCY_NORMAL : Voice.LATENCY_LOW,
-                false, features);
+        int quality = "premium".equals(v.footprint) ? Voice.QUALITY_VERY_HIGH
+                : "enhanced".equals(v.footprint) ? Voice.QUALITY_HIGH
+                : Voice.QUALITY_NORMAL;
+        int latency = "compact".equals(v.footprint) ? Voice.LATENCY_LOW : Voice.LATENCY_NORMAL;
+        return new Voice(v.id(), v.locale(), quality, latency, false, features);
     }
 }

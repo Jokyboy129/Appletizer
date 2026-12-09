@@ -6,6 +6,7 @@
 #   ios7   iOS 7.1.2, iPhone6,1: voiced (VE 1.3.1) and its built-in voices
 #   ios10  iOS 10.3.3, iPhone9,1: TTSSpeechBundle, the VE 1.5.1 engine
 #   ios15  iOS 15.8.8, iPhone9,1: the last built-in voices VE 1.5.1 shipped with
+#   ios16  iOS 16.7.16, iPhone10,6: TextToSpeechMauiSupport, the VE 2 engine
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 fw=$root/work/firmware
@@ -107,4 +108,35 @@ if [ "$(tree_hash "$fw/ios15/TTSResources")" != 46866091ae04b5ac745c910e8c5e1444
     [ "$(tree_hash "$tmp/out/TTSResources")" = 46866091ae04b5ac745c910e8c5e14445014f788b7b52cbb75c1175dded28ead ] ||
         { echo "fetch-firmware: iOS 15.8.8 voices do not match the pinned hash" >&2; exit 1; }
     place ios15
+fi
+
+if [ "$(file_hash "$fw/ios16/TextToSpeechMauiSupport")" != 6d918505998fbc7a593347ee3274cb2faf0de6ab686fcbc17da37d6c7e9438b0 ] ||
+   [ ! -s "$fw/ios16/dsc-meta.json" ] ||
+   [ "$(tree_hash "$fw/ios16/TTSResources/common")" != 754ea71b19e794a920abdcef44b6f02c2dd3eb7cd6ddbc932abb64fe4bffe34c ]; then
+    echo "fetch-firmware: downloading iOS 16.7.16"
+    ipsw16=https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw
+    rootfs "$ipsw16" 087-86593-047.dmg
+    7zz x -y -bso0 -bsp0 -o"$tmp/x" "$tmp/rootfs.dmg" "System/Library/Caches/com.apple.dyld/*" 2> /dev/null || true
+    rm "$tmp/rootfs.dmg"
+    "$M2E_PYTHON" -I "$root/scripts/decmpfs.py" "$tmp/x"
+    dsc=$tmp/x/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64
+    mkdir -p "$tmp/raw" "$tmp/out"
+    ipsw dyld extract "$dsc" TextToSpeechMauiSupport --output "$tmp/raw" > /dev/null
+    ipsw dyld extract --slide "$dsc" TextToSpeechMauiSupport --output "$tmp/out" > /dev/null
+    [ "$(file_hash "$tmp/out/TextToSpeechMauiSupport")" = 6d918505998fbc7a593347ee3274cb2faf0de6ab686fcbc17da37d6c7e9438b0 ] ||
+        { echo "fetch-firmware: iOS 16.7.16 engine does not match the pinned hash" >&2; exit 1; }
+    "$M2E_PYTHON" -I "$root/scripts/dsc-extract.py" \
+        "$tmp/raw/TextToSpeechMauiSupport" "$tmp/out/TextToSpeechMauiSupport" \
+        "$dsc" "$tmp/out/dsc-meta.json"
+    rm -rf "$tmp/x" "$tmp/raw"
+    rootfs "$ipsw16" 087-86698-044.dmg
+    maui=System/Library/PrivateFrameworks/TextToSpeechMauiSupport.framework
+    7zz x -y -bso0 -bsp0 -o"$tmp/x" "$tmp/rootfs.dmg" "$maui/TTSResources/common/*" 2> /dev/null || true
+    rm "$tmp/rootfs.dmg"
+    "$M2E_PYTHON" -I "$root/scripts/decmpfs.py" "$tmp/x"
+    mkdir -p "$tmp/out/TTSResources"
+    mv "$tmp/x/$maui/TTSResources/common" "$tmp/out/TTSResources/"
+    [ "$(tree_hash "$tmp/out/TTSResources/common")" = 754ea71b19e794a920abdcef44b6f02c2dd3eb7cd6ddbc932abb64fe4bffe34c ] ||
+        { echo "fetch-firmware: iOS 16.7.16 common resources do not match the pinned hash" >&2; exit 1; }
+    place ios16
 fi

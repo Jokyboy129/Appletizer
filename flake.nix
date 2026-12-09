@@ -66,6 +66,13 @@
         cp -r --no-preserve=mode ${pkgs.oaknut.src} $out/externals/oaknut
         cp -r --no-preserve=mode ${pkgs.robin-map.src} $out/externals/robin-map
       '';
+      # APFS type 14 (LZBITMAP) decompressor for iOS 16+ dyld_shared_cache files.
+      libzbitmap = pkgs.runCommand "libzbitmap" { } ''
+        mkdir -p $out/lib
+        ${pkgs.stdenv.cc}/bin/cc --std=gnu99 -O3 -fno-strict-aliasing -shared -fPIC \
+          ${./third_party/libzbitmap/libzbitmap.c} -I${./third_party/libzbitmap} \
+          -o $out/lib/libzbitmap.so
+      '';
     in
     {
       devShells.${system} = {
@@ -83,6 +90,7 @@
             pkgs._7zz
             pkgs.xpwn
             pkgs.lzfse
+            pkgs.ipsw
           ];
 
           # android-tools brings its own Python; name the one with LIEF outright.
@@ -96,8 +104,9 @@
           # Cross glibc's loader and libraries, for qemu-aarch64 -L.
           AARCH64_SYSROOT = "${cross.stdenv.cc.libc}";
           AARCH64_LIBCXX = "${aarch64LibCxx}/lib";
-          # APFS images from iOS 10.3 on keep many files LZFSE-compressed.
+          # APFS images from iOS 10.3 on keep many files LZFSE/LZBITMAP-compressed.
           LIBLZFSE = "${pkgs.lzfse}/lib/liblzfse.so";
+          LIBZBITMAP = "${libzbitmap}/lib/libzbitmap.so";
           DYNARMIC_SRC = "${dynarmicSrc}";
           BOOST_INCLUDE = "${pkgs.boost.dev}/include";
           # The host build of dynarmic, for testing the iOS 5/6 bridge here.

@@ -99,12 +99,18 @@ VARIADIC_SHIMS = {
 # compat-only symbol in current glibc, which an unversioned reference cannot
 # bind to.
 ARM64_DARWIN_SHIMS = {
-    "setjmp":           "m2e_setjmp",
-    "_setjmp":          "m2e_setjmp",
-    "longjmp":          "m2e_longjmp",
-    "_longjmp":         "m2e_longjmp",
-    "memset_pattern16": "m2e_memset_pattern16",
-    "ftime":            "m2e_ftime",
+    "setjmp":                     "m2e_setjmp",
+    "_setjmp":                    "m2e_setjmp",
+    "longjmp":                    "m2e_longjmp",
+    "_longjmp":                   "m2e_longjmp",
+    "memset_pattern16":           "m2e_memset_pattern16",
+    "_platform_memset_pattern16": "m2e_memset_pattern16",
+    "_platform_strlcpy":          "m2e_strlcpy",
+    "_platform_strstr":           "strstr",
+    "__bzero":                    "bzero",
+    "__exp10f":                   "m2e_exp10f",
+    "__sincosf_stret":            "m2e_sincosf_stret",
+    "ftime":                      "m2e_ftime",
 }
 
 # Sections that exist in the input but are deliberately not carried over.
@@ -356,7 +362,8 @@ def rename_import(macho_name: str, target: str = None) -> str:
 def _trap_if_missing(name: str) -> str:
     if AVAILABLE_SYMBOLS is None or name in AVAILABLE_SYMBOLS:
         return name
-    return TRAPPED.setdefault(name, TRAP_PREFIX + name)
+    safe = "".join(c if (c.isalnum() or c == "_") else f"_{ord(c):02x}_" for c in name)
+    return TRAPPED.setdefault(name, TRAP_PREFIX + safe)
 
 
 def _rename_import(macho_name: str, target: str = None) -> str:
@@ -1242,12 +1249,31 @@ unsigned long __maskrune(int c, unsigned long mask) {
 # Bodies for ARM64_DARWIN_SHIMS.
 ARM64_DARWIN_SHIM_CODE = r"""
 // ---- Darwin arm64 libc shims (see ARM64_DARWIN_SHIMS in macho2elf.py) ----
+#include <math.h>
+#include <string.h>
 #include <time.h>
+
+float m2e_exp10f(float x) { return powf(10.0f, x); }
+struct m2e_sincosf_ret { float s; float c; };
+struct m2e_sincosf_ret m2e_sincosf_stret(float x) {
+    struct m2e_sincosf_ret r = { sinf(x), cosf(x) };
+    return r;
+}
 
 void m2e_memset_pattern16(void *b, const void *pattern16, size_t len) {
     unsigned char *d = b;
     const unsigned char *p = pattern16;
     for (size_t i = 0; i < len; i++) d[i] = p[i & 15];
+}
+
+size_t m2e_strlcpy(char *dst, const char *src, size_t size) {
+    size_t n = strlen(src);
+    if (size) {
+        size_t copy = n < size - 1 ? n : size - 1;
+        memcpy(dst, src, copy);
+        dst[copy] = '\0';
+    }
+    return n;
 }
 
 // Darwin's struct timeb, which is what the engine was compiled against.
@@ -1547,6 +1573,348 @@ M2E_VL_SHIM(m2e_vl_vsnprintf_chk, __vsnprintf_chk, x5)
 """
 
 
+def _encode_adrp(pc, target_page, rd):
+    diff = (target_page - (pc & ~0xFFF)) >> 12
+    assert -(1 << 20) <= diff < (1 << 20), f"ADRP diff out of range: {diff:#x}"
+    return 0x90000000 | ((diff & 3) << 29) | (((diff >> 2) & 0x7FFFF) << 5) | rd
+
+
+def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
+                   sections, sections_dir, asm_path, lds_path):
+    """Emit stub.s and link.lds for a slid arm64 dylib extracted from an iOS 16+
+    dyld_shared_cache, using precomputed stub-island and coalesced-GOT metadata."""
+    import json
+    meta = json.loads(Path(dsc_meta_path).read_text())
+    island_syms = {int(k, 0): v for k, v in meta["island_syms"].items()}
+    ext_got_syms = {int(k, 0): v for k, v in meta["ext_got_syms"].items()}
+
+    text_seg = binary.get_segment("__TEXT")
+    t_lo, t_hi = text_seg.virtual_address, text_seg.virtual_address + text_seg.virtual_size
+    text_sec = binary.get_section("__TEXT", "__text")
+    code = bytearray(bytes(text_sec.content))
+    t_base = text_sec.virtual_address
+
+    # 1. Patch out-of-__TEXT B/BL callsites to local .m2e_cstubs placed at t_hi.
+    ext_calls = []
+    ext_targets = set()
+    for off in range(0, len(code), 4):
+        insn = struct.unpack_from("<I", code, off)[0]
+        op = insn >> 26
+        if op in (0x05, 0x25):
+            imm = insn & 0x03FFFFFF
+            if imm & 0x02000000:
+                imm -= 0x04000000
+            tgt = t_base + off + (imm << 2)
+            if not (t_lo <= tgt < t_hi):
+                ext_calls.append((off, op == 0x25, tgt))
+                ext_targets.add(tgt)
+
+    island_list = sorted(ext_targets)
+    island_idx = {tgt: i for i, tgt in enumerate(island_list)}
+    cstubs_va = t_hi
+    for off, is_bl, tgt in ext_calls:
+        disp = (cstubs_va + island_idx[tgt] * 12 - (t_base + off)) >> 2
+        assert -(1 << 25) <= disp < (1 << 25)
+        struct.pack_into("<I", code, off, ((0x25 if is_bl else 0x05) << 26) | (disp & 0x03FFFFFF))
+
+    # 2. Rewrite out-of-image ADRP+LDR coalesced-GOT loads to .m2e_ext_got right after __DATA_CONST.
+    seg_pages = [
+        (s.virtual_address & ~0xFFF, (s.virtual_address + s.virtual_size + 0xFFF) & ~0xFFF)
+        for s in binary.segments if s.name != "__LINKEDIT"
+    ]
+    dc_seg = binary.get_segment("__DATA_CONST")
+    ext_got_base = (dc_seg.virtual_address + dc_seg.virtual_size + 0xF) & ~0xF
+    ext_got_list = sorted(ext_got_syms)
+    ext_got_idx = {va: i for i, va in enumerate(ext_got_list)}
+    adrp_rewritten = 0
+    for off in range(0, len(code), 4):
+        insn = struct.unpack_from("<I", code, off)[0]
+        if (insn & 0x9F000000) != 0x90000000:
+            continue
+        imm = (((insn >> 5) & 0x7FFFF) << 2) | ((insn >> 29) & 3)
+        if imm & (1 << 20):
+            imm -= 1 << 21
+        page = ((t_base + off) & ~0xFFF) + (imm << 12)
+        if any(lo <= page < hi for lo, hi in seg_pages):
+            continue
+        rd = insn & 0x1F
+        for k in range(1, 9):
+            if off + 4 * k >= len(code):
+                break
+            u = struct.unpack_from("<I", code, off + 4 * k)[0]
+            if ((u >> 5) & 0x1F) == rd and (u & 0xFFC00000) == 0xF9400000:
+                va = page + ((u >> 10) & 0xFFF) * 8
+                if va in ext_got_idx:
+                    slot_va = ext_got_base + ext_got_idx[va] * 8
+                    struct.pack_into("<I", code, off, _encode_adrp(t_base + off, slot_va & ~0xFFF, rd))
+                    new_u = (u & ~(0xFFF << 10)) | (((slot_va & 0xFFF) >> 3) << 10)
+                    struct.pack_into("<I", code, off + 4 * k, new_u)
+                    adrp_rewritten += 1
+                break
+
+    sections[("__TEXT", "__text")]["file"].write_bytes(code)
+
+    # 3. Parse LC_SYMTAB + LC_DYSYMTAB indirect symbols for __TEXT,__stubs and __DATA_CONST,__got.
+    raw_bytes = input_path.read_bytes()
+    ncmds, = struct.unpack_from("<I", raw_bytes, 16)
+    pos = 32
+    symoff = stroff = indirectsymoff = nindirectsyms = 0
+    for _ in range(ncmds):
+        cmd, cmdsize = struct.unpack_from("<II", raw_bytes, pos)
+        if cmd == 0x02:
+            symoff, _, stroff, _ = struct.unpack_from("<IIII", raw_bytes, pos + 8)
+        elif cmd == 0x0B:
+            indirectsymoff, nindirectsyms = struct.unpack_from("<II", raw_bytes, pos + 56)
+        pos += cmdsize
+
+    def get_sym_name(idx):
+        if idx >= 0x40000000:
+            return None
+        strx, = struct.unpack_from("<I", raw_bytes, symoff + idx * 16)
+        end = raw_bytes.index(b"\x00", stroff + strx)
+        return raw_bytes[stroff + strx:end].decode("utf-8", "replace")
+
+    indirect = struct.unpack_from(f"<{nindirectsyms}I", raw_bytes, indirectsymoff)
+    stubs_sec = binary.get_section("__TEXT", "__stubs")
+    stub_syms = [get_sym_name(indirect[stubs_sec.reserved1 + i]) for i in range(stubs_sec.size // 12)]
+    got_sec = binary.get_section("__DATA_CONST", "__got")
+    got_syms = [get_sym_name(indirect[got_sec.reserved1 + i]) for i in range(got_sec.size // 8)]
+
+    # 4. Collect internal rebases across slid __DATA_CONST and __DATA.
+    index = SectionIndex(binary)
+    macho_to_elf = macho_label_map()
+    events_by_section = {}
+    for segname in ("__DATA_CONST", "__DATA"):
+        seg = binary.get_segment(segname)
+        for sec in seg.sections:
+            if sec.name in ("__got", "__bss"):
+                continue
+            sc = bytes(sec.content)
+            for off in range(0, len(sc) - 7, 8):
+                sv = struct.unpack_from("<Q", sc, off)[0]
+                if not sv:
+                    continue
+                tseg, tsect, toff = index.find(sv)
+                if tseg is not None:
+                    lbl = macho_to_elf.get((tseg, tsect))
+                    if lbl:
+                        events_by_section.setdefault((segname, sec.name), []).append((off, "rebase", (lbl, toff)))
+
+    # 5. Exports (skip ObjC method names containing spaces).
+    for name, vaddr in collect_exports(binary):
+        if " " in name:
+            continue
+        for s in binary.sections:
+            if s.virtual_address <= vaddr < s.virtual_address + s.size:
+                events_by_section.setdefault((s.segment_name, s.name), []).append((vaddr - s.virtual_address, "label", name))
+                break
+
+    # 6. Map all imports through Darwin -> target renames and --trap-missing.
+    imports = set()
+    island_linux = []
+    for tgt in island_list:
+        ln = rename_import(island_syms[tgt], target)
+        imports.add(ln)
+        island_linux.append(ln)
+
+    stub_linux = []
+    for sym in stub_syms:
+        ln = rename_import(sym, target) if sym else None
+        if ln:
+            imports.add(ln)
+        stub_linux.append(ln)
+
+    got_linux = []
+    got_content = bytes(got_sec.content)
+    for i, sym in enumerate(got_syms):
+        if sym:
+            ln = rename_import(sym, target)
+            imports.add(ln)
+            got_linux.append(("sym", ln))
+        else:
+            sv = struct.unpack_from("<Q", got_content, i * 8)[0]
+            tseg, tsect, toff = index.find(sv)
+            lbl = macho_to_elf.get((tseg, tsect)) if tseg else None
+            got_linux.append(("rebase", (lbl, toff)) if lbl else ("zero", None))
+
+    ext_got_linux = []
+    for va in ext_got_list:
+        ln = rename_import(ext_got_syms[va], target)
+        imports.add(ln)
+        ext_got_linux.append(ln)
+
+    print(f"[macho2elf] dsc: {len(ext_calls)} island calls ({len(island_list)} stubs), "
+          f"{adrp_rewritten} ext GOT loads ({len(ext_got_linux)} slots), "
+          f"{len(imports)} imports ({len(TRAPPED)} trapped)")
+
+    # 7. Emit stub.s.
+    asm_lines = []
+    add = asm_lines.append
+    add('.section .note.GNU-stack, "", @progbits')
+    for imp in sorted(imports):
+        add(f".extern {imp}")
+    add("")
+
+    for seg, sect, elf_name, flags, sect_type in SECTION_LAYOUT:
+        key = (seg, sect)
+        if key not in sections or sections[key]["file"] is None or sections[key]["size"] == 0:
+            continue
+        if key == ("__TEXT", "__stubs"):
+            add(f'.section {elf_name}, "ax", @progbits')
+            add(".balign 4")
+            add(f"{elf_name}_start:")
+            for i in range(len(stub_linux)):
+                add(f"    adrp x16, .Lm2e_stub_slot_{i}")
+                add(f"    ldr  x16, [x16, :lo12:.Lm2e_stub_slot_{i}]")
+                add("    br   x16")
+            add("")
+            continue
+        meta_s = sections[key]
+        events = events_by_section.get(key, [])
+        prio = {"label": 0, "xlabel": 0, "subst": 1, "symref": 2, "rebase": 3}
+        events.sort(key=lambda e: (e[0], prio[e[1]]))
+        dedup = []
+        seen_off = set()
+        for ev in events:
+            if ev[1] in ("symref", "rebase"):
+                if ev[0] in seen_off:
+                    continue
+                seen_off.add(ev[0])
+            dedup.append(ev)
+        rebased_inner = {off + k for off, kind, _ in dedup if kind in ("symref", "rebase") for k in range(1, 8)}
+        dedup = [ev for ev in dedup if not (ev[1] == "label" and ev[0] in rebased_inner)]
+        etype = "@function" if is_executable_section(seg, sect) else "@object"
+        emit_progbits_with_events(
+            add, elf_name, flags, sect_type,
+            f"{elf_name}_start", meta_s["file"].name, meta_s["size"], dedup, etype,
+        )
+        add("")
+
+    add('.section .m2e_cstubs, "ax", @progbits')
+    add(".balign 4")
+    add(".m2e_cstubs_start:")
+    for i in range(len(island_linux)):
+        add(f"    adrp x16, .Lm2e_island_slot_{i}")
+        add(f"    ldr  x16, [x16, :lo12:.Lm2e_island_slot_{i}]")
+        add("    br   x16")
+    add("")
+
+    add('.section .m2e_got, "aw", @progbits')
+    add(".balign 8")
+    add(".m2e_got_start:")
+    for kind, val in got_linux:
+        if kind == "sym":
+            add(f"    .quad {val}")
+        elif kind == "rebase":
+            add(f"    .quad {val[0]} + {val[1]:#x}")
+        else:
+            add("    .quad 0")
+    add("")
+
+    if ext_got_linux:
+        add('.section .m2e_ext_got, "aw", @progbits')
+        add(".balign 8")
+        add(".m2e_ext_got_start:")
+        for ln in ext_got_linux:
+            add(f"    .quad {ln}")
+        add("")
+
+    add('.section .m2e_stub_slots, "aw", @progbits')
+    add(".balign 8")
+    for i, ln in enumerate(stub_linux):
+        add(f".Lm2e_stub_slot_{i}:")
+        add(f"    .quad {ln}" if ln else "    .quad 0")
+    for i, ln in enumerate(island_linux):
+        add(f".Lm2e_island_slot_{i}:")
+        add(f"    .quad {ln}")
+    add("")
+
+    for seg, sect, elf_name in NOBITS_LAYOUT:
+        nb_va, nb_sz = get_section_vaddr(binary, seg, sect)
+        if nb_sz:
+            emit_nobits_with_events(add, elf_name, '"aw"', f"{elf_name}_start", nb_sz, [], "@object")
+            add("")
+
+    Path(asm_path).write_text("\n".join(asm_lines))
+
+    # 8. Emit link.lds with separate dataconst PT_LOAD to avoid zero-padding the 71 MB DSC gap.
+    image_base = text_seg.virtual_address
+    placements = []
+    for seg, sect, elf_name, _, _ in SECTION_LAYOUT:
+        key = (seg, sect)
+        if key not in sections or sections[key]["size"] == 0:
+            continue
+        phdr = "text" if seg == "__TEXT" else ("dataconst" if seg == "__DATA_CONST" else "rwdata")
+        placements.append((sections[key]["vaddr"] - image_base, sections[key]["size"], elf_name, phdr, False))
+    placements.append((cstubs_va - image_base, len(island_linux) * 12, ".m2e_cstubs", "text", False))
+    placements.append((got_sec.virtual_address - image_base, got_sec.size, ".m2e_got", "dataconst", False))
+    if ext_got_linux:
+        placements.append((ext_got_base - image_base, len(ext_got_linux) * 8, ".m2e_ext_got", "dataconst", False))
+    for seg, sect, elf_name in NOBITS_LAYOUT:
+        nb_va, nb_sz = get_section_vaddr(binary, seg, sect)
+        if nb_sz:
+            placements.append((nb_va - image_base, nb_sz, elf_name, "rwdata", True))
+    placements.sort(key=lambda p: p[0])
+
+    lds = [
+        f"OUTPUT_FORMAT({arch_cfg['elf_format']})",
+        f"OUTPUT_ARCH({arch_cfg['elf_arch']})",
+        "PHDRS {",
+        "    phdrs     PT_PHDR       PHDRS;",
+        "    text      PT_LOAD       FILEHDR PHDRS FLAGS(5);",
+        "    dataconst PT_LOAD       FLAGS(6);",
+        "    rwdata    PT_LOAD       FLAGS(6);",
+        "    auxtext   PT_LOAD       FLAGS(5);",
+        "    dynamic   PT_DYNAMIC    FLAGS(6);",
+        "    gnustack  PT_GNU_STACK  FLAGS(6);",
+        "}",
+        "SECTIONS {",
+        "    . = 0;",
+    ]
+    for va, _, elf_name, phdr, nobits in placements:
+        lds.append(f"    . = {va:#x};")
+        lds.append(f"    {elf_name}_start = .;")
+        if nobits:
+            lds.append(f"    {elf_name} (NOLOAD) : {{ KEEP(*({elf_name})) }} :{phdr}")
+        else:
+            lds.append(f"    {elf_name} : {{ KEEP(*({elf_name})) }} :{phdr}")
+    max_end = max(va + sz for va, sz, _, _, _ in placements)
+    dyn_base = (max_end + 0xFFFF) & ~0xFFFF
+    lds += [
+        f"    . = {dyn_base:#x};",
+        "    .m2e_stub_slots     : { KEEP(*(.m2e_stub_slots)) } :rwdata",
+        "    .dynsym             : { *(.dynsym) } :rwdata",
+        "    .dynstr             : { *(.dynstr) } :rwdata",
+        "    .hash               : { *(.hash) } :rwdata",
+        "    .gnu.hash           : { *(.gnu.hash) } :rwdata",
+        "    .gnu.version        : { *(.gnu.version) } :rwdata",
+        "    .gnu.version_r      : { *(.gnu.version_r) } :rwdata",
+        "    .rela.dyn           : { *(.rela.dyn) } :rwdata",
+        "    .rela.plt           : { *(.rela.plt) } :rwdata",
+        "    .dynamic            : { *(.dynamic) } :rwdata :dynamic",
+        "    .note.gnu.build-id  : { *(.note.gnu.build-id) } :rwdata",
+        "    .got                : { *(.got) } :rwdata",
+        "    .got.plt            : { *(.got.plt) } :rwdata",
+        "    .data               : { *(.data) *(.data.*) } :rwdata",
+        "    .data.rel.ro        : { *(.data.rel.ro) *(.data.rel.ro.*) } :rwdata",
+        "    .eh_frame           : { *(.eh_frame) } :rwdata",
+        "    .eh_frame_hdr       : { *(.eh_frame_hdr) } :rwdata",
+        "    .bss                : { *(.bss) *(.bss.*) *(COMMON) } :rwdata",
+        "    . = ALIGN(0x100000);",
+        "    . = . + 0x100000;",
+        "    .plt                : { *(.plt) } :auxtext",
+        "    .plt.got            : { *(.plt.got) } :auxtext",
+        "    .plt.sec            : { *(.plt.sec) } :auxtext",
+        "    .text               : { *(.text) *(.text.*) } :auxtext",
+        "    .rodata             : { *(.rodata) *(.rodata.*) } :auxtext",
+        "    .gcc_except_table   : { *(.gcc_except_table) *(.gcc_except_table.*) } :auxtext",
+        "    .note.GNU-stack     : { *(.note.GNU-stack) } :gnustack",
+        "    /DISCARD/ : { *(.comment) *(.note.gnu.property) }",
+        "}",
+    ]
+    Path(lds_path).write_text("\n".join(lds))
+
+
 ARCH_CONFIG = {
     "x86_64": {
         "elf_format": "elf64-x86-64",
@@ -1703,6 +2071,9 @@ def main():
     ap.add_argument("--skip-initializers", action="store_true",
                     help="Do not run the image's initializers (__mod_init_func, "
                          "__init_offsets) at load.")
+    ap.add_argument("--dsc-meta", default=None, metavar="JSON",
+                    help="Metadata produced by dsc-extract.py for a slid dylib "
+                         "extracted from an iOS 16+ dyld_shared_cache.")
     ap.add_argument("--no-link", action="store_true", help="Stop after generating asm/lds")
     ap.add_argument("--no-strip", action="store_true",
                     help="Keep the non-dynamic .symtab (local .m2e_* labels). By default it "
@@ -1771,48 +2142,56 @@ def main():
     sections = extract_sections(binary, sections_dir)
     print(f"[macho2elf] extracted {sum(1 for v in sections.values() if v['file']):d} non-empty sections")
 
-    exports = collect_exports(binary)
-    print(f"[macho2elf] exports: {len(exports)}")
+    if args.dsc_meta:
+        asm_path = workdir / "stub.s"
+        lds_path = workdir / "link.lds"
+        stubs_path = workdir / "stubs.c"
+        emit_dsc_image(binary, input_path, args.dsc_meta, target, arch_cfg,
+                       sections, sections_dir, asm_path, lds_path)
+        emit_runtime_stubs(stubs_path, target)
+    else:
+        exports = collect_exports(binary)
+        print(f"[macho2elf] exports: {len(exports)}")
 
-    imports, bindings_by_section = collect_bindings_per_section(binary, target)
-    total_bindings = sum(len(v) for v in bindings_by_section.values())
-    print(f"[macho2elf] imports: {len(imports)}, total binding sites: {total_bindings}")
-    for (seg, sect), bs in bindings_by_section.items():
-        print(f"    {seg},{sect}: {len(bs)} bindings")
-    if TRAPPED:
-        print(f"[macho2elf] trap-missing: {len(TRAPPED)} imports bound to trap stubs")
+        imports, bindings_by_section = collect_bindings_per_section(binary, target)
+        total_bindings = sum(len(v) for v in bindings_by_section.values())
+        print(f"[macho2elf] imports: {len(imports)}, total binding sites: {total_bindings}")
+        for (seg, sect), bs in bindings_by_section.items():
+            print(f"    {seg},{sect}: {len(bs)} bindings")
+        if TRAPPED:
+            print(f"[macho2elf] trap-missing: {len(TRAPPED)} imports bound to trap stubs")
 
-    exposures = load_exposures(args.expose) if args.expose else []
-    if exposures:
-        print(f"[macho2elf] exposing {len(exposures)} internal address(es)")
-        for e in exposures:
-            print(f"    {e['addr']:#x} -> {e['name']} ({e['type']})")
-    substitutions = load_substitutions(args.substitute) if args.substitute else []
-    if substitutions:
-        print(f"[macho2elf] hybrid: substituting {len(substitutions)} function(s)")
-        for sub in substitutions:
-            print(f"    {sub['name']} @ {sub['addr']:#x} ({sub['size']} bytes) "
-                  f"-> {SUBST_PREFIX}{sub['name']}")
-        if not args.extra_object:
-            print("ERROR: --substitute needs --extra-object supplying the "
-                  f"{SUBST_PREFIX}* implementations, or the link will fail with "
-                  "undefined symbols.", file=sys.stderr)
-            sys.exit(1)
+        exposures = load_exposures(args.expose) if args.expose else []
+        if exposures:
+            print(f"[macho2elf] exposing {len(exposures)} internal address(es)")
+            for e in exposures:
+                print(f"    {e['addr']:#x} -> {e['name']} ({e['type']})")
+        substitutions = load_substitutions(args.substitute) if args.substitute else []
+        if substitutions:
+            print(f"[macho2elf] hybrid: substituting {len(substitutions)} function(s)")
+            for sub in substitutions:
+                print(f"    {sub['name']} @ {sub['addr']:#x} ({sub['size']} bytes) "
+                      f"-> {SUBST_PREFIX}{sub['name']}")
+            if not args.extra_object:
+                print("ERROR: --substitute needs --extra-object supplying the "
+                      f"{SUBST_PREFIX}* implementations, or the link will fail with "
+                      "undefined symbols.", file=sys.stderr)
+                sys.exit(1)
 
-    asm_path = workdir / "stub.s"
-    emitted, skipped = emit_assembly(binary, exports, imports, bindings_by_section,
-                                      sections, sections_dir, asm_path,
-                                      substitutions=substitutions,
-                                      exposures=exposures)
-    print(f"[macho2elf] assembly: {asm_path}  ({emitted} exports emitted, {skipped} skipped)")
+        asm_path = workdir / "stub.s"
+        emitted, skipped = emit_assembly(binary, exports, imports, bindings_by_section,
+                                          sections, sections_dir, asm_path,
+                                          substitutions=substitutions,
+                                          exposures=exposures)
+        print(f"[macho2elf] assembly: {asm_path}  ({emitted} exports emitted, {skipped} skipped)")
 
-    lds_path = workdir / "link.lds"
-    emit_linker_script(binary, sections, lds_path, arch_cfg=arch_cfg)
-    print(f"[macho2elf] linker script: {lds_path}")
+        lds_path = workdir / "link.lds"
+        emit_linker_script(binary, sections, lds_path, arch_cfg=arch_cfg)
+        print(f"[macho2elf] linker script: {lds_path}")
 
-    stubs_path = workdir / "stubs.c"
-    emit_runtime_stubs(stubs_path, target)
-    print(f"[macho2elf] runtime stubs: {stubs_path}")
+        stubs_path = workdir / "stubs.c"
+        emit_runtime_stubs(stubs_path, target)
+        print(f"[macho2elf] runtime stubs: {stubs_path}")
 
     if args.no_link:
         print("[macho2elf] --no-link set; stopping before invocation of gcc")

@@ -3,7 +3,8 @@
 
 7-Zip writes FILE (0 bytes), FILE:com.apple.decmpfs and FILE:com.apple.ResourceFork.
 decmpfs.py ROOT [SUBPATH...]  -> rewrites each FILE with its decompressed content and
-removes the two side files. Handles zlib (3/4), LZVN (7/8), LZFSE (11/12) and raw (9/10).
+removes the two side files. Handles zlib (3/4), LZVN (7/8), raw (9/10),
+LZFSE (11/12) and LZBITMAP (13/14).
 """
 import ctypes
 import ctypes.util
@@ -17,6 +18,26 @@ LIB = os.environ.get('LIBLZFSE', 'liblzfse.so')
 lz = ctypes.CDLL(LIB)
 lz.lzfse_decode_buffer.restype = ctypes.c_size_t
 lz.lzfse_decode_buffer.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p]
+
+_zbm = None
+
+
+def lzbitmap_chunk(src, raw_size):
+    global _zbm
+    if _zbm is None:
+        _zbm = ctypes.CDLL(os.environ.get('LIBZBITMAP', 'libzbitmap.so'))
+        _zbm.zbm_decompress.argtypes = [
+            ctypes.c_void_p, ctypes.c_size_t,
+            ctypes.c_void_p, ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        _zbm.zbm_decompress.restype = ctypes.c_int
+    dst = ctypes.create_string_buffer(raw_size)
+    out_len = ctypes.c_size_t()
+    rc = _zbm.zbm_decompress(dst, raw_size, src, len(src), ctypes.byref(out_len))
+    if rc != 0 or out_len.value != raw_size:
+        raise RuntimeError(f'zbm_decompress rc={rc} out={out_len.value} want={raw_size}')
+    return dst.raw[:raw_size]
 
 
 def lzfse_stream(src, raw_size):
@@ -33,6 +54,10 @@ def lzvn(src, raw_size):
 def chunk(c, raw_size, kind):
     if not c:
         return b''
+    if kind == 'lzbitmap':
+        if c[0] == 0x5A:
+            return lzbitmap_chunk(c, raw_size)
+        return c[1:]
     if kind == 'zlib':
         if c[0] & 0x0f == 0x0f:
             return c[1:]
@@ -92,6 +117,10 @@ def inflate(path):
             data = chunk(body, size, 'lzfse')
         elif typ == 12:
             data = table_fork(fork, size, 'lzfse')
+        elif typ == 13:
+            data = chunk(body, size, 'lzbitmap')
+        elif typ == 14:
+            data = table_fork(fork, size, 'lzbitmap')
         else:
             return f'unsupported type {typ}: {path}'
         if len(data) != size:
