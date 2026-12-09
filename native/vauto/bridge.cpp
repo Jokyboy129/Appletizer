@@ -332,7 +332,7 @@ struct atzb {
     std::string voice_dir, common_dir;
     std::map<std::string, u32> api;
     u32 instance[2] = {0, 0};
-    int rate = 100, pitch = 100;
+    int rate = 100, pitch = 50;
     u32 pcm = 0, marks = 0;
     // file mappings: guest handle -> (guest address, length)
     std::map<u32, std::pair<u32, u32>> maps;
@@ -830,9 +830,11 @@ extern "C" atzb *atzb_open(const char *voice_dir, const char *common_dir, atz_vo
 
 extern "C" int atzb_set_prosody(atzb *b, int rate, int pitch) {
     auto clamp = [](int v, int lo, int hi) { return static_cast<u16>(v < lo ? lo : v > hi ? hi : v); };
-    // This engine only lowers pitch (50 to 100) and premium voices refuse it
-    // altogether, so pitch is best effort; each value is sent only on change.
-    u16 r = clamp(rate, 50, 400), p = clamp(pitch, 50, 100);
+    // Vocalizer for Automotive / Mobile takes pitch in 1..100 with 50 as
+    // neutral (mapped internally to 2*p - 100 Hz), unlike VE's 50..200 with
+    // 100 as neutral. Premium voices refuse pitch altogether, so it is best
+    // effort; each value is sent only on change.
+    u16 r = clamp(rate, 50, 400), p = clamp(pitch / 2, 1, 100);
     u32 rc = 0;
     if (r != b->rate) {
         u32 list = b->params({}, {{3, r}});
@@ -842,9 +844,9 @@ extern "C" int atzb_set_prosody(atzb *b, int rate, int pitch) {
     }
     if (p != b->pitch) {
         u32 list = b->params({}, {{4, p}});
-        b->g.call(b->api["ttsSetParamList"], {b->instance[0], b->instance[1], list, 1});
+        u32 prc = b->g.call(b->api["ttsSetParamList"], {b->instance[0], b->instance[1], list, 1});
         b->g.release(list);
-        b->pitch = p;
+        if (!prc) b->pitch = p;
     }
     return static_cast<int>(rc);
 }
