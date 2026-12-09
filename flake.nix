@@ -103,9 +103,9 @@
             pkgs.llvmPackages.llvm
             pkgs.whisper-cpp
             pkgs._7zz
+            ipsw
             pkgs.xpwn
             pkgs.lzfse
-            ipsw
           ];
 
           # android-tools brings its own Python; name the one with LIEF outright.
@@ -122,6 +122,8 @@
           # APFS images from iOS 10.3 on keep many files LZFSE/LZBITMAP-compressed.
           LIBLZFSE = "${pkgs.lzfse}/lib/liblzfse.so";
           LIBZBITMAP = "${libzbitmap}/lib/libzbitmap.so";
+          # xpwn also installs a binary named ipsw; name blacktop's ipsw outright.
+          IPSW = "${ipsw}/bin/ipsw";
           DYNARMIC_SRC = "${dynarmicSrc}";
           BOOST_INCLUDE = "${pkgs.boost.dev}/include";
           # The host build of dynarmic, for testing the iOS 5/6 bridge here.

@@ -8,6 +8,7 @@ Usage: dsc-extract.py RAW_DYLIB SLID_DYLIB DSC_PATH OUT_META.json
 from concurrent.futures import ThreadPoolExecutor
 import glob
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -57,8 +58,10 @@ def main():
                     return f.read(n)
         raise RuntimeError(f"VA {va:#x} not in DSC")
 
+    ipsw_bin = os.environ.get("IPSW", "ipsw")
+
     def a2s_one(va):
-        res = subprocess.run(["ipsw", "dyld", "a2s", dsc_path, hex(va)], capture_output=True, text=True)
+        res = subprocess.run([ipsw_bin, "dyld", "a2s", dsc_path, hex(va)], capture_output=True, text=True)
         lines = (res.stdout.strip() or res.stderr.strip()).splitlines()
         line = lines[-1] if lines else ""
         sym = line.split(":", 1)[-1].strip() if ":" in line else "?"
