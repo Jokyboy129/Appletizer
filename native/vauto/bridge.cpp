@@ -334,8 +334,13 @@ struct atzb {
     u32 instance[2] = {0, 0};
     int rate = 100, pitch = 50;
     u32 pcm = 0, marks = 0;
-    // file mappings: guest handle -> (guest address, length)
-    std::map<u32, std::pair<u32, u32>> maps;
+    // file mappings: deduplicated by path so repeated RIFF opens share one VA range
+    struct MappedFile {
+        u32 at = 0, len = 0;
+        int refs = 0;
+    };
+    std::map<std::string, MappedFile> mapped_files;
+    std::map<u32, std::string> maps;
     std::map<u32, FILE *> streams;
     u32 files_top = FILES;
 
@@ -370,6 +375,15 @@ void atzb::install_libc(const std::string &name, u32 slot) {
         fn = [&G] { std::memmove(G.host(G.arg(0)), G.host(G.arg(1)), G.arg(2)); };
     else if (n("_memset") || n("___memset_chk"))
         fn = [&G] { std::memset(G.host(G.arg(0)), static_cast<int>(G.arg(1)), G.arg(2)); };
+    else if (n("_memset_pattern16"))
+        fn = [&G] {
+            u8 pat[16];
+            std::memcpy(pat, G.host(G.arg(1)), 16);
+            u8 *dst = G.host(G.arg(0));
+            u32 len = G.arg(2);
+            for (u32 i = 0; i < len; i += 16)
+                std::memcpy(dst + i, pat, std::min<u32>(16, len - i));
+        };
     else if (n("_bzero"))
         fn = [&G] { std::memset(G.host(G.arg(0)), 0, G.arg(1)); };
     else if (n("_memcmp"))
@@ -633,48 +647,71 @@ u32 atzb::platform_tables() {
         {"st.write", [&G] { G.ret(G.arg(2)); }},
     });
     // Voice files go straight into the guest's address space, read-only.
+    // The RIFF reader opens the same voice file once per chunk, so share one
+    // mapping per path (as Apple's VSVocalizerPlatform does) instead of
+    // exhausting the 32-bit guest window on 100+ MB premium voices.
     u32 mapping_if = table({
         {"mp.open", [this, &G] {
              std::string path = path_for(G.str(G.arg(2)));
-             int fd = path.empty() ? -1 : open(path.c_str(), O_RDONLY | O_CLOEXEC);
-             struct stat st;
-             if (fd < 0 || fstat(fd, &st)) { if (fd >= 0) close(fd); G.ret(E_NOTFOUND); return; }
-             u32 len = static_cast<u32>(st.st_size);
-             u32 span = align(len ? len : 1, host_page());
-             if (files_top + span > FILES_END) { close(fd); G.ret(E_NOTFOUND); return; }
-             u32 at = files_top;
-             void *m = mmap(G.host(at), span, PROT_READ, MAP_PRIVATE | MAP_FIXED, fd, 0);
-             close(fd);
-             if (m == MAP_FAILED) { G.ret(E_NOTFOUND); return; }
-             for (u32 q = at; q < at + span; q += PAGE) (*G.pages)[q / PAGE] = G.host(q);
-             files_top += span + host_page();
+             if (path.empty()) { G.ret(E_NOTFOUND); return; }
+             auto it = mapped_files.find(path);
+             if (it == mapped_files.end()) {
+                 int fd = open(path.c_str(), O_RDONLY | O_CLOEXEC);
+                 struct stat st;
+                 if (fd < 0 || fstat(fd, &st)) {
+                     if (fd >= 0) close(fd);
+                     G.logf("cannot open %s", path.c_str());
+                     G.ret(E_NOTFOUND);
+                     return;
+                 }
+                 u32 len = static_cast<u32>(st.st_size);
+                 u32 span = align(len ? len : 1, host_page());
+                 if (files_top + span > FILES_END) {
+                     close(fd);
+                     G.logf("out of file mapping space for %s (%u bytes)", path.c_str(), len);
+                     G.ret(E_NOTFOUND);
+                     return;
+                 }
+                 u32 at = files_top;
+                 void *m = mmap(G.host(at), span, PROT_READ, MAP_PRIVATE | MAP_FIXED, fd, 0);
+                 close(fd);
+                 if (m == MAP_FAILED) {
+                     G.logf("mmap failed for %s (%u bytes)", path.c_str(), len);
+                     G.ret(E_NOTFOUND);
+                     return;
+                 }
+                 for (u32 q = at; q < at + span; q += PAGE) (*G.pages)[q / PAGE] = G.host(q);
+                 files_top += span + host_page();
+                 it = mapped_files.emplace(path, MappedFile{at, len, 0}).first;
+             }
+             it->second.refs++;
              u32 h = G.alloc(4);
-             maps[h] = {at, len};
+             maps[h] = it->first;
              G.wr32(G.arg(3), h);
              G.ret(0);
          }},
         {"mp.close", [this, &G] {
-             auto it = maps.find(G.arg(0));
+             u32 h = G.arg(0);
+             auto it = maps.find(h);
              if (it == maps.end()) { G.ret(E_ARG); return; }
-             auto [at, len] = it->second;
-             u32 span = align(len ? len : 1, host_page());
-             for (u32 q = at; q < at + span; q += PAGE) (*G.pages)[q / PAGE] = nullptr;
-             mmap(G.host(at), span, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED | MAP_NORESERVE, -1, 0);
+             auto mf = mapped_files.find(it->second);
+             if (mf != mapped_files.end() && mf->second.refs > 0) mf->second.refs--;
              maps.erase(it);
+             G.release(h);
              G.ret(0);
          }},
         {"mp.map", [this, &G] {
              auto it = maps.find(G.arg(0));
              if (it == maps.end()) { G.ret(E_ARG); return; }
-             auto [at, len] = it->second;
+             const auto &mf = mapped_files.at(it->second);
              u32 off = G.arg(1), bytes = G.arg(2), out = G.arg(3);
-             if (off > len) { G.wr32(out, 0); G.ret(0); return; }
-             u32 avail = len - off;
+             if (off > mf.len) { G.wr32(out, 0); G.ret(0); return; }
+             u32 avail = mf.len - off;
              if (bytes) {
                  u32 want = G.rd32(bytes);
                  G.wr32(bytes, want == 0 || want > avail ? avail : want);
              }
-             G.wr32(out, at + off);
+             G.wr32(out, mf.at + off);
              G.ret(0);
          }},
         {"mp.unmap", [&G] { G.ret(0); }},
