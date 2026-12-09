@@ -121,8 +121,8 @@ if [ "$(file_hash "$fw/ios16/TextToSpeechMauiSupport")" != 6d918505998fbc7a59334
     "$M2E_PYTHON" -I "$root/scripts/decmpfs.py" "$tmp/x"
     dsc=$tmp/x/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64
     mkdir -p "$tmp/raw" "$tmp/out"
-    ipsw dyld extract "$dsc" TextToSpeechMauiSupport --output "$tmp/raw" > /dev/null
-    ipsw dyld extract --slide "$dsc" TextToSpeechMauiSupport --output "$tmp/out" > /dev/null
+    ipsw dyld extract "$dsc" TextToSpeechMauiSupport --output "$tmp/raw"
+    ipsw dyld extract --slide "$dsc" TextToSpeechMauiSupport --output "$tmp/out"
     [ "$(file_hash "$tmp/out/TextToSpeechMauiSupport")" = 6d918505998fbc7a593347ee3274cb2faf0de6ab686fcbc17da37d6c7e9438b0 ] ||
         { echo "fetch-firmware: iOS 16.7.16 engine does not match the pinned hash" >&2; exit 1; }
     "$M2E_PYTHON" -I "$root/scripts/dsc-extract.py" \

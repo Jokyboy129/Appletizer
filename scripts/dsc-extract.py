@@ -114,9 +114,13 @@ def main():
         return f"{tgt:#x}", sym
 
     island_syms = {}
-    with ThreadPoolExecutor(8) as ex:
-        for k, sym in ex.map(resolve_island, sorted(ext_targets)):
-            island_syms[k] = sym
+    targets = sorted(ext_targets)
+    if targets:
+        k0, sym0 = resolve_island(targets[0])
+        island_syms[k0] = sym0
+        with ThreadPoolExecutor(8) as ex:
+            for k, sym in ex.map(resolve_island, targets[1:]):
+                island_syms[k] = sym
 
     # 2. Resolve all out-of-image ADRP+LDR coalesced GOT slots.
     seg_pages = [

@@ -73,6 +73,21 @@
           ${./third_party/libzbitmap/libzbitmap.c} -I${./third_party/libzbitmap} \
           -o $out/lib/libzbitmap.so
       '';
+      # ipsw >= 3.1.761 for Linux dyld_shared_cache extraction (--slide).
+      ipsw = pkgs.stdenv.mkDerivation rec {
+        pname = "ipsw";
+        version = "3.1.761";
+        src = pkgs.fetchurl {
+          url = "https://github.com/blacktop/ipsw/releases/download/v${version}/ipsw_${version}_linux_x86_64.tar.gz";
+          sha256 = "be7d6e57a1efa3916da6be36789ead95a10cf576ed5a49b997d830a0608dbf85";
+        };
+        sourceRoot = ".";
+        nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+        installPhase = ''
+          mkdir -p $out/bin
+          install -m 755 ipsw $out/bin/ipsw
+        '';
+      };
     in
     {
       devShells.${system} = {
@@ -90,7 +105,7 @@
             pkgs._7zz
             pkgs.xpwn
             pkgs.lzfse
-            pkgs.ipsw
+            ipsw
           ];
 
           # android-tools brings its own Python; name the one with LIEF outright.
