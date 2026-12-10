@@ -431,6 +431,9 @@ typedef struct {
     void (*eci_set_ini)(const char *, int);
     int (*eci_get_langs)(int *, int *);
     void *(*eci_new_ex)(int);
+    long (*eci_new2)(void *, int);
+    int eci_langs[32];
+    int n_eci_langs;
     void (*eci_delete)(void *);
     int (*eci_reset)(void *);
     int (*eci_set_param)(void *, int, int);
@@ -455,7 +458,7 @@ typedef struct {
     __typeof__(atzb_close) *bridge_close;
 } ve_api;
 
-static void eci_init_ini(const ve_api *a, const char *lib_path) {
+static void eci_init_ini(ve_api *a, const char *lib_path) {
     if (!a->eci_set_ini) return;
     char dir[1024];
     Dl_info dli;
@@ -504,6 +507,8 @@ static void eci_init_ini(const ve_api *a, const char *lib_path) {
         int langs[32], n = 32;
         if (a->eci_get_langs) a->eci_get_langs(langs, &n);
         if (n > 0) {
+            a->n_eci_langs = n > 32 ? 32 : n;
+            memcpy(a->eci_langs, langs, (size_t)a->n_eci_langs * sizeof(int));
             logf_("eci: configured %d languages (mode %d, dir %s)", n, mode, dir);
             return; /* Keep ini allocated for the lifetime of the process. */
         }
@@ -551,6 +556,7 @@ static const ve_api *load_api(const char *path, char *err, size_t errlen) {
         a.is_eci = 1;
         *(void **)&a.eci_set_ini = dlsym(dl, "eciSetIniContent");
         *(void **)&a.eci_get_langs = dlsym(dl, "eciGetAvailableLanguages");
+        *(void **)&a.eci_new2 = dlsym(dl, "eciNew2");
         SYM(eci_delete, "eciDelete")
         SYM(eci_reset, "eciReset")
         SYM(eci_set_param, "eciSetParam")
@@ -790,9 +796,8 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
         snprintf(err, errlen, "cannot read %s", path);
         goto fail;
     }
-    char langietf[32], dylib_name[32];
+    char langietf[32];
     tag(xml, "langietf", langietf, sizeof langietf);
-    tag(xml, "dylib", dylib_name, sizeof dylib_name);
     tag(xml, "language", e->info.language, sizeof e->info.language);
     tag(xml, "voice", e->info.voice, sizeof e->info.voice);
     snprintf(e->info.model, sizeof e->info.model, "eloquence");
@@ -811,20 +816,25 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
 
     e->eci = ve->eci_new_ex(dialect);
     if (!e->eci) {
-        if (dylib_name[0]) {
-            char libdir[1024], modpath[1100];
-            Dl_info dli;
-            const char *src = (dladdr((void *)ve->eci_new_ex, &dli) && dli.dli_fname) ? dli.dli_fname : ve->path;
-            const char *sl = strrchr(src, '/');
-            if (sl && (size_t)(sl - src) < sizeof libdir) {
-                memcpy(libdir, src, (size_t)(sl - src));
-                libdir[sl - src] = 0;
-            } else {
-                snprintf(libdir, sizeof libdir, ".");
+        for (int i = 0; i < ve->n_eci_langs && !e->eci; i++) {
+            int cand = ve->eci_langs[i];
+            if (cand != dialect && (cand >> 16) == (dialect >> 16) && (cand & 0xFFFF) != 0) {
+                e->eci = ve->eci_new_ex(cand);
+                if (e->eci) logf_("eci: dialect %#x opened via available %#x", dialect, cand);
             }
-            snprintf(modpath, sizeof modpath, "%s/libeci_%s.so", libdir, dylib_name);
-            void *mdl = dlopen(modpath, RTLD_NOW | RTLD_LOCAL);
-            logf_("eci: diagnostic dlopen(%s) -> %p (%s)", modpath, mdl, mdl ? "ok" : dlerror());
+        }
+    }
+    if (!e->eci) {
+        char lbuf[512];
+        size_t lp = 0;
+        for (int i = 0; i < ve->n_eci_langs && lp + 16 < sizeof lbuf; i++)
+            lp += (size_t)snprintf(lbuf + lp, sizeof lbuf - lp, "%s%#x", i ? "," : "", ve->eci_langs[i]);
+        lbuf[lp] = 0;
+        logf_("eci: available langs (%d): [%s]", ve->n_eci_langs, lbuf);
+        if (ve->eci_new2) {
+            void *h2[64] = {0};
+            long r2 = ve->eci_new2(h2, dialect);
+            logf_("eci: diagnostic eciNew2(%#x) -> %ld (handle=%p)", dialect, r2, h2[0]);
         }
         snprintf(err, errlen, "eciNewEx(%#x) failed", dialect);
         goto fail;
