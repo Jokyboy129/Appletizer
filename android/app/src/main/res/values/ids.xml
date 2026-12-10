@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="action_sample" type="id" />
+    <item name="action_remove" type="id" />
+    <item name="action_cancel_download" type="id" />
+</resources>

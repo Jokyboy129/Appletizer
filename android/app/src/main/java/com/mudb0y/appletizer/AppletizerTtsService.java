@@ -1,6 +1,7 @@
 package com.mudb0y.appletizer;
 
 import android.media.AudioFormat;
+import android.os.Bundle;
 import android.speech.tts.SynthesisCallback;
 import android.speech.tts.SynthesisRequest;
 import android.speech.tts.TextToSpeech;
@@ -19,9 +20,12 @@ import java.util.Set;
 
 public class AppletizerTtsService extends TextToSpeechService {
     private static final String TAG = "Appletizer";
+    /** Bundle extra to force an exact voice (e.g. when playing a sample). */
+    static final String EXTRA_SAMPLE_VOICE = "com.mudb0y.appletizer.SAMPLE_VOICE";
     /** Engines kept open, so switching between a few languages costs nothing. */
     private static final int CACHED_ENGINES = 3;
 
+    private static volatile AppletizerTtsService active;
     private VoiceStore store;
     private final LinkedHashMap<String, Engine> engines = new LinkedHashMap<>(4, 0.75f, true);
     private volatile Engine speaking;
@@ -30,18 +34,40 @@ public class AppletizerTtsService extends TextToSpeechService {
     @Override
     public void onCreate() {
         store = VoiceStore.get(this);
-        // The engine runs whenever TalkBack does, even if the app is never opened.
-        Updater.schedule(this);
+        active = this;
         super.onCreate();
     }
 
     @Override
     public void onDestroy() {
+        if (active == this) active = null;
         synchronized (engines) {
             for (Engine e : engines.values()) e.close();
             engines.clear();
         }
         super.onDestroy();
+    }
+
+    /** Closes any cached engine handles belonging to a pack that was just removed. */
+    static void evict(VoiceStore.Pack pack) {
+        AppletizerTtsService svc = active;
+        if (svc == null || pack == null) return;
+        synchronized (svc.engines) {
+            Iterator<Map.Entry<String, Engine>> it = svc.engines.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, Engine> entry = it.next();
+                if (entry.getValue() == svc.speaking) continue;
+                for (int i = 0; i < pack.names.length; i++) {
+                    String id = pack.language + "-" + pack.names[i].toLowerCase(java.util.Locale.ROOT)
+                            + "-" + pack.footprints[i] + "-" + pack.gen.tag;
+                    if (id.equals(entry.getKey())) {
+                        entry.getValue().close();
+                        it.remove();
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     @Override
@@ -103,18 +129,30 @@ public class AppletizerTtsService extends TextToSpeechService {
 
     @Override
     protected void onSynthesizeText(SynthesisRequest request, SynthesisCallback cb) {
-        VoiceStore.Voice v = store.find(request.getVoiceName());
+        VoiceStore.Voice v = null;
+        Bundle params = request.getParams();
+        String explicit = params == null ? null : params.getString(EXTRA_SAMPLE_VOICE);
+        if (explicit != null) {
+            v = store.find(explicit);
+        }
         if (v == null) {
+            // Always resolve the user's currently selected voice for this language so
+            // switching voices in Appletizer takes effect immediately even when the
+            // screen reader keeps passing the old cached default voice name.
+            String lang = null;
             Object[] m = store.match(request.getLanguage(), request.getCountry());
-            if (m == null) {
-                cb.error(TextToSpeech.ERROR_INVALID_REQUEST);
-                return;
+            if (m != null && (Integer) m[1] == TextToSpeech.LANG_COUNTRY_AVAILABLE) {
+                lang = (String) m[0];
+            } else {
+                VoiceStore.Voice reqVoice = store.find(request.getVoiceName());
+                if (reqVoice != null) lang = reqVoice.language;
+                else if (m != null) lang = (String) m[0];
             }
-            v = store.best((String) m[0]);
-            if (v == null) {
-                cb.error(TextToSpeech.ERROR_INVALID_REQUEST);
-                return;
-            }
+            if (lang != null) v = store.best(lang);
+        }
+        if (v == null) {
+            cb.error(TextToSpeech.ERROR_INVALID_REQUEST);
+            return;
         }
         Engine e;
         try {

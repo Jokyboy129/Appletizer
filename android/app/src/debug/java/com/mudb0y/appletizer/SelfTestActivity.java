@@ -59,14 +59,6 @@ public class SelfTestActivity extends Activity {
             }).start();
             return;
         }
-        String base = getIntent().getStringExtra("update-base");
-        if (base != null) {
-            Updater.prefs(this).edit().putString("testBase", base.isEmpty() ? null : base)
-                    .remove("outcome").remove("json").apply();
-            Log.i(TAG, "DONE update-base " + base);
-            finish();
-            return;
-        }
         String download = getIntent().getStringExtra("download");
         if (download != null) {
             download(download);
@@ -126,7 +118,12 @@ public class SelfTestActivity extends Activity {
                 }
             });
             started = SystemClock.elapsedRealtime();
-            tts.synthesizeToFile(text, null, file, "selftest");
+            Bundle params = null;
+            if (voice != null) {
+                params = new Bundle();
+                params.putString(AppletizerTtsService.EXTRA_SAMPLE_VOICE, voice);
+            }
+            tts.synthesizeToFile(text, params, file, "selftest");
         }, getPackageName());
     }
 

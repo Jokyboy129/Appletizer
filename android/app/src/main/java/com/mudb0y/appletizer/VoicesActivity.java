@@ -2,31 +2,37 @@ package com.mudb0y.appletizer;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.Voice;
-import android.widget.ArrayAdapter;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ListView;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 /**
- * A crash-report row when Appletizer last ended badly, the updates row, then
- * one row per language; a language opens its voices, a voice opens what can
- * be done with it.
+ * Main screen: an optional crash-report button, followed by one button per
+ * language that opens its voice list.
  */
 public class VoicesActivity extends Activity {
     private VoiceStore store;
-    private ArrayAdapter<String> adapter;
-    private final List<String> rows = new ArrayList<>();
-    private TextToSpeech tts;
+    private final List<String> orderedLanguages = new ArrayList<>();
+    private LanguageAdapter adapter;
     private final Runnable refresh = () -> runOnUiThread(this::fill);
     /** Read once per visit, not on every download tick. */
     private boolean crashed;
@@ -35,168 +41,183 @@ public class VoicesActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         store = VoiceStore.get(this);
+
         ListView list = new ListView(this);
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, rows);
+        list.setDivider(null);
+        list.setDividerHeight(0);
+        list.setItemsCanFocus(true);
+        int pad = dp(8);
+        list.setPadding(pad, pad, pad, pad);
+        list.setClipToPadding(false);
+
+        adapter = new LanguageAdapter();
         list.setAdapter(adapter);
-        list.setOnItemClickListener((parent, view, position, id) -> {
-            int lead = crashed ? 2 : 1;
-            if (crashed && position == 0) startActivity(new Intent(this, CrashReportActivity.class));
-            else if (position == lead - 1) startActivity(new Intent(this, UpdatesActivity.class));
-            else language(store.languages().get(position - lead));
-        });
         setContentView(list);
+
+        buildLanguageOrder();
         fill();
+
         if (Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 1);
-        tts = new TextToSpeech(this, status -> { }, getPackageName());
-        Updater.schedule(this);
-        if (saved == null) Updater.check(this, false, null);
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         DownloadService.addListener(refresh);
-        Updater.addListener(refresh);
         crashed = CrashReports.count(this) > 0;
+        buildLanguageOrder();
         fill();
     }
 
     @Override
     protected void onPause() {
         DownloadService.removeListener(refresh);
-        Updater.removeListener(refresh);
         super.onPause();
     }
 
-    @Override
-    protected void onDestroy() {
-        tts.shutdown();
-        super.onDestroy();
-    }
+    private void buildLanguageOrder() {
+        orderedLanguages.clear();
+        List<String> all = new ArrayList<>(store.languages());
+        Locale sys = Locale.getDefault();
+        String sysLang = VoiceStore.iso3Language(sys.getLanguage());
+        String sysCountry = VoiceStore.iso3Country(sys.getCountry());
 
-    private static String languageName(String lang) {
-        return Locale.forLanguageTag(lang).getDisplayName();
+        String pinned = null;
+        for (String lang : all) {
+            Locale loc = Locale.forLanguageTag(lang);
+            if (VoiceStore.iso3Language(loc.getLanguage()).equals(sysLang)
+                    && !sysCountry.isEmpty()
+                    && VoiceStore.iso3Country(loc.getCountry()).equals(sysCountry)) {
+                pinned = lang;
+                break;
+            }
+        }
+        if (pinned == null && !sysLang.isEmpty()) {
+            Object[] m = store.match(sys.getLanguage(), sys.getCountry());
+            if (m != null) pinned = (String) m[0];
+        }
+
+        Collator collator = Collator.getInstance();
+        all.sort((a, b) -> collator.compare(languageName(a), languageName(b)));
+        if (pinned != null && all.remove(pinned)) {
+            orderedLanguages.add(pinned);
+        }
+        orderedLanguages.addAll(all);
     }
 
     private void fill() {
-        rows.clear();
-        if (crashed) rows.add(getString(R.string.crash_row));
-        rows.add(Updater.summary(this));
-        for (String lang : store.languages()) {
-            List<VoiceStore.Voice> voices = store.voices(lang);
-            int ready = 0;
-            for (VoiceStore.Voice v : voices) if (v.installed()) ready++;
-            VoiceStore.Voice def = store.best(lang);
-            rows.add(def == null
-                    ? getString(R.string.row_language_none, languageName(lang), ready, voices.size())
-                    : getString(R.string.row_language, languageName(lang), ready, voices.size(), title(def)));
-        }
         adapter.notifyDataSetChanged();
     }
 
-    private int footprintLabel(String footprint) {
+    static String languageName(String lang) {
+        return Locale.forLanguageTag(lang).getDisplayName();
+    }
+
+    static int footprintLabel(String footprint) {
         if ("premium".equals(footprint)) return R.string.footprint_premium;
         if ("enhanced".equals(footprint)) return R.string.footprint_enhanced;
         return R.string.footprint_compact;
     }
 
-    private String title(VoiceStore.Voice v) {
-        if (v.gen == VoiceStore.KONA)
+    String voiceFullTitle(VoiceStore.Voice v) {
+        if (v.gen == VoiceStore.KONA) {
             return getString(R.string.voice_title_kona, v.name, getString(v.gen.era));
+        }
         return getString(R.string.voice_title, v.name, getString(v.gen.era),
                 getString(footprintLabel(v.footprint)));
     }
 
-    private boolean busy(VoiceStore.Pack p) {
-        DownloadService.State s = p == null ? null : DownloadService.state(p);
-        return s != null && s.phase != DownloadService.Phase.FAILED;
+    private int dp(int v) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
     }
 
-    private String line(VoiceStore.Voice v, VoiceStore.Voice def) {
-        StringBuilder b = new StringBuilder(title(v)).append(". ");
-        DownloadService.State s = v.pack == null ? null : DownloadService.state(v.pack);
-        if (v.pack == null) {
-            b.append(getString(R.string.state_builtin));
-        } else if (s != null && s.phase == DownloadService.Phase.FAILED) {
-            b.append(getString(R.string.state_failed, s.error));
-        } else if (s != null && s.phase == DownloadService.Phase.INSTALLING) {
-            b.append(getString(R.string.state_installing));
-        } else if (s != null) {
-            b.append(getString(R.string.state_downloading, s.percent));
-        } else if (v.installed()) {
-            b.append(getString(R.string.state_downloaded));
-        } else {
-            b.append(getString(R.string.state_available, v.pack.megabytes()));
-            if (v.pack.folders.length > 1)
-                b.append(", ").append(getString(R.string.state_paired, getString("premium".equals(v.footprint)
-                        ? R.string.footprint_compact : R.string.footprint_premium)));
+    private final class LanguageAdapter extends BaseAdapter {
+        @Override
+        public boolean hasStableIds() {
+            return true;
         }
-        if (def != null && def.id().equals(v.id())) b.append(", ").append(getString(R.string.state_default));
-        return b.append('.').toString();
-    }
 
-    private void language(String lang) {
-        List<VoiceStore.Voice> voices = store.voices(lang);
-        VoiceStore.Voice def = store.best(lang);
-        String[] lines = new String[voices.size()];
-        for (int i = 0; i < lines.length; i++) lines[i] = line(voices.get(i), def);
-        new AlertDialog.Builder(this)
-                .setTitle(languageName(lang))
-                .setItems(lines, (d, which) -> voice(voices.get(which)))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void voice(VoiceStore.Voice v) {
-        List<String> labels = new ArrayList<>();
-        List<Runnable> runs = new ArrayList<>();
-        VoiceStore.Pack p = v.pack;
-        VoiceStore.Voice def = store.best(v.language);
-        if (v.installed() && !busy(p)) {
-            labels.add(getString(R.string.action_hear));
-            runs.add(() -> hear(v));
-            if (def == null || !def.id().equals(v.id())) {
-                labels.add(getString(R.string.action_default, languageName(v.language)));
-                runs.add(() -> {
-                    store.setDefault(v);
-                    fill();
-                });
-            }
-            if (p != null) {
-                labels.add(getString(R.string.action_remove));
-                runs.add(() -> {
-                    VoiceStore.deleteTree(store.packDir(p));
-                    fill();
-                });
-            }
-        } else if (busy(p)) {
-            labels.add(getString(R.string.action_cancel_download));
-            runs.add(() -> startService(new Intent(this, DownloadService.class)
-                    .setAction(DownloadService.ACTION_CANCEL)
-                    .putExtra(DownloadService.EXTRA_PACK, p.key())));
-        } else if (p != null) {
-            labels.add(getString(R.string.action_download, p.megabytes()));
-            runs.add(() -> startForegroundService(new Intent(this, DownloadService.class)
-                    .putExtra(DownloadService.EXTRA_PACK, p.key())));
+        @Override
+        public int getCount() {
+            return orderedLanguages.size() + (crashed ? 1 : 0);
         }
-        new AlertDialog.Builder(this)
-                .setTitle(title(v))
-                .setItems(labels.toArray(new String[0]), (d, which) -> runs.get(which).run())
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
 
-    private void hear(VoiceStore.Voice v) {
-        Set<Voice> all = tts.getVoices();
-        if (all == null) return;
-        for (Voice av : all) {
-            if (av.getName().equals(v.id())) {
-                tts.setVoice(av);
-                tts.speak(v.sampleText(), TextToSpeech.QUEUE_FLUSH, null, "sample");
-                return;
+        @Override
+        public Object getItem(int position) {
+            if (crashed && position == 0) return "crash";
+            return orderedLanguages.get(position - (crashed ? 1 : 0));
+        }
+
+        @Override
+        public long getItemId(int position) {
+            if (crashed && position == 0) return -1L;
+            String lang = orderedLanguages.get(position - (crashed ? 1 : 0));
+            return lang.hashCode() & 0xFFFFFFFFL;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            FrameLayout box;
+            Button btn;
+            if (convertView instanceof FrameLayout) {
+                box = (FrameLayout) convertView;
+                btn = (Button) box.getChildAt(0);
+            } else {
+                box = new FrameLayout(VoicesActivity.this);
+                int h = dp(4);
+                int v = dp(3);
+                box.setPadding(h, v, h, v);
+
+                btn = new Button(VoicesActivity.this);
+                btn.setAllCaps(false);
+                btn.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                btn.setMinHeight(dp(58));
+                int bh = dp(16);
+                int bv = dp(12);
+                btn.setPadding(bh, bv, bh, bv);
+                btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+                btn.setLayoutParams(new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT));
+                box.addView(btn);
             }
+
+            if (crashed && position == 0) {
+                btn.setText(R.string.crash_row);
+                btn.setOnClickListener(v -> startActivity(new Intent(VoicesActivity.this, CrashReportActivity.class)));
+                return box;
+            }
+
+            String lang = orderedLanguages.get(position - (crashed ? 1 : 0));
+            List<VoiceStore.Voice> voices = store.voices(lang);
+            int ready = 0;
+            for (VoiceStore.Voice voice : voices) {
+                if (voice.installed()) ready++;
+            }
+            VoiceStore.Voice def = store.best(lang);
+            String title = languageName(lang);
+            String sub = def == null
+                    ? getString(R.string.language_summary_none, ready, voices.size())
+                    : getString(R.string.language_summary, voiceFullTitle(def), ready, voices.size());
+
+            SpannableStringBuilder label = new SpannableStringBuilder();
+            label.append(title);
+            label.setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            int subStart = label.length();
+            label.append('\n').append(sub);
+            label.setSpan(new RelativeSizeSpan(0.84f), subStart, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+            btn.setText(label);
+            btn.setOnClickListener(v -> {
+                Intent in = new Intent(VoicesActivity.this, LanguageVoicesActivity.class);
+                in.putExtra(LanguageVoicesActivity.EXTRA_LANGUAGE, lang);
+                startActivity(in);
+            });
+            return box;
         }
     }
 }

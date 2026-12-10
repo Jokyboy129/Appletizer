@@ -152,8 +152,8 @@ final class CrashReports {
     static String report(Context c) {
         StringBuilder b = new StringBuilder();
         b.append(c.getString(R.string.crash_subject)).append('\n');
-        b.append("Appletizer ").append(Updater.installedName(c)).append(" (")
-                .append(Updater.installedCode(c)).append(")\n");
+        b.append("Appletizer ").append(installedName(c)).append(" (")
+                .append(installedCode(c)).append(")\n");
         b.append("Phone: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
                 .append(" (").append(Build.DEVICE).append(", ").append(Build.HARDWARE).append(")\n");
         b.append("Android ").append(Build.VERSION.RELEASE).append(", API ").append(Build.VERSION.SDK_INT)
@@ -166,6 +166,24 @@ final class CrashReports {
         for (int i = 0; i < Math.min(MAX_EXITS, exits.size()); i++) exit(c, exits.get(i), b);
         log(b);
         return b.toString();
+    }
+
+    private static String installedName(Context c) {
+        try {
+            String n = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+            return n == null ? "?" : n;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return "?";
+        }
+    }
+
+    private static long installedCode(Context c) {
+        try {
+            android.content.pm.PackageInfo info = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return 0;
+        }
     }
 
     private static String setting(Context c, String name) {
