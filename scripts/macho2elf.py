@@ -1683,6 +1683,22 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
     got_syms = [get_sym_name(indirect[got_sec.reserved1 + i]) for i in range(got_sec.size // 8)]
 
     # 4. Collect internal rebases across slid __DATA_CONST and __DATA.
+    # Valid code targets in __TEXT,__text are function entries (LC_FUNCTION_STARTS,
+    # symbol table, and exports). Filtering __text targets prevents ordinary 32-bit
+    # integer pairs in __DATA (e.g. {1, 2} == 0x200000001 when a dylib's __TEXT
+    # straddles 0x200000000, as esm.dylib does) from being misidentified as pointers.
+    exports_list = collect_exports(binary)
+    code_targets = set()
+    if getattr(binary, "has_function_starts", False) and binary.function_starts:
+        for fn in binary.function_starts.functions:
+            code_targets.add(t_lo + fn if fn < text_seg.virtual_size else fn)
+    for sym in binary.symbols:
+        if sym.value and t_lo <= sym.value < t_hi:
+            code_targets.add(sym.value)
+    for _, vaddr in exports_list:
+        if t_lo <= vaddr < t_hi:
+            code_targets.add(vaddr)
+
     index = SectionIndex(binary)
     macho_to_elf = macho_label_map()
     events_by_section = {}
@@ -1697,13 +1713,23 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
                 if not sv:
                     continue
                 tseg, tsect, toff = index.find(sv)
-                if tseg is not None:
-                    lbl = macho_to_elf.get((tseg, tsect))
-                    if lbl:
-                        events_by_section.setdefault((segname, sec.name), []).append((off, "rebase", (lbl, toff)))
+                if tseg is None:
+                    continue
+                if tseg == "__TEXT":
+                    if tsect in ("__unwind_info", "__gcc_except_tab", "__eh_frame"):
+                        continue
+                    if tsect == "__text":
+                        if (sv & 3) != 0 or (code_targets and sv not in code_targets):
+                            continue
+                    elif tsect == "__stubs":
+                        if toff % 12 != 0:
+                            continue
+                lbl = macho_to_elf.get((tseg, tsect))
+                if lbl:
+                    events_by_section.setdefault((segname, sec.name), []).append((off, "rebase", (lbl, toff)))
 
     # 5. Exports (skip ObjC method names containing spaces).
-    for name, vaddr in collect_exports(binary):
+    for name, vaddr in exports_list:
         if " " in name:
             continue
         for s in binary.sections:

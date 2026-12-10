@@ -431,9 +431,6 @@ typedef struct {
     void (*eci_set_ini)(const char *, int);
     int (*eci_get_langs)(int *, int *);
     void *(*eci_new_ex)(int);
-    long (*eci_new2)(void *, int);
-    int eci_langs[32];
-    int n_eci_langs;
     void (*eci_delete)(void *);
     int (*eci_reset)(void *);
     int (*eci_set_param)(void *, int, int);
@@ -458,7 +455,7 @@ typedef struct {
     __typeof__(atzb_close) *bridge_close;
 } ve_api;
 
-static void eci_init_ini(ve_api *a, const char *lib_path) {
+static void eci_init_ini(const ve_api *a, const char *lib_path) {
     if (!a->eci_set_ini) return;
     char dir[1024];
     Dl_info dli;
@@ -507,8 +504,6 @@ static void eci_init_ini(ve_api *a, const char *lib_path) {
         int langs[32], n = 32;
         if (a->eci_get_langs) a->eci_get_langs(langs, &n);
         if (n > 0) {
-            a->n_eci_langs = n > 32 ? 32 : n;
-            memcpy(a->eci_langs, langs, (size_t)a->n_eci_langs * sizeof(int));
             logf_("eci: configured %d languages (mode %d, dir %s)", n, mode, dir);
             return; /* Keep ini allocated for the lifetime of the process. */
         }
@@ -556,7 +551,6 @@ static const ve_api *load_api(const char *path, char *err, size_t errlen) {
         a.is_eci = 1;
         *(void **)&a.eci_set_ini = dlsym(dl, "eciSetIniContent");
         *(void **)&a.eci_get_langs = dlsym(dl, "eciGetAvailableLanguages");
-        *(void **)&a.eci_new2 = dlsym(dl, "eciNew2");
         SYM(eci_delete, "eciDelete")
         SYM(eci_reset, "eciReset")
         SYM(eci_set_param, "eciSetParam")
@@ -816,76 +810,6 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
 
     e->eci = ve->eci_new_ex(dialect);
     if (!e->eci) {
-        for (int i = 0; i < ve->n_eci_langs && !e->eci; i++) {
-            int cand = ve->eci_langs[i];
-            if (cand != dialect && (cand >> 16) == (dialect >> 16) && (cand & 0xFFFF) != 0) {
-                e->eci = ve->eci_new_ex(cand);
-                if (e->eci) logf_("eci: dialect %#x opened via available %#x", dialect, cand);
-            }
-        }
-    }
-    if (!e->eci) {
-        char lbuf[512];
-        size_t lp = 0;
-        for (int i = 0; i < ve->n_eci_langs && lp + 16 < sizeof lbuf; i++)
-            lp += (size_t)snprintf(lbuf + lp, sizeof lbuf - lp, "%s%#x", i ? "," : "", ve->eci_langs[i]);
-        lbuf[lp] = 0;
-        logf_("eci: available langs (%d): [%s]", ve->n_eci_langs, lbuf);
-        if (ve->eci_new2) {
-            void *h2[64] = {0};
-            long r2 = ve->eci_new2(h2, dialect);
-            logf_("eci: diagnostic eciNew2(%#x) -> %ld (handle=%p)", dialect, r2, h2[0]);
-        }
-        {
-            char libdir[1024], modpath[1100];
-            Dl_info dli;
-            const char *src = (dladdr((void *)ve->eci_new_ex, &dli) && dli.dli_fname) ? dli.dli_fname : ve->path;
-            const char *sl = strrchr(src, '/');
-            if (sl && (size_t)(sl - src) < sizeof libdir) {
-                memcpy(libdir, src, (size_t)(sl - src));
-                libdir[sl - src] = 0;
-            } else {
-                snprintf(libdir, sizeof libdir, ".");
-            }
-            snprintf(modpath, sizeof modpath, "%s/libeci_esm.so", libdir);
-            void *mdl = dlopen(modpath, RTLD_NOW | RTLD_LOCAL);
-            if (mdl) {
-                int (*get_obj)(int, void **) = dlsym(mdl, "getObject");
-                void *eng = NULL;
-                int ok = get_obj ? get_obj(2, &eng) : -1;
-                logf_("eci: diag esm getObject(2) -> %d eng=%p", ok, eng);
-                if (ok && eng) {
-                    void **vt = *(void ***)eng;
-                    uint32_t *w = (uint32_t *)eng;
-                    int rs = ((int (*)(void *))vt[3])(eng);
-                    uint32_t before[12];
-                    memcpy(before, w, sizeof before);
-                    int rc = ((int (*)(void *, const char *))vt[6])(eng, "`v1 `ts0 `da0 `ty1 `pp0");
-                    for (int i = 2; i < 12; i++) {
-                        if (before[i] == 0 && w[i] == 1) {
-                            logf_("eci: diag esm stopped flag at word %d (off %d)", i, i * 4);
-                            w[i] = 0;
-                        }
-                    }
-                    int efrom = -1, ecode = -1, got = 0;
-                    char ebuf[256] = {0};
-                    int rl = ((int (*)(void *, int *, int *))vt[7])(eng, &efrom, &ecode);
-                    int rm = ((int (*)(void *, char *, int, int *))vt[10])(eng, ebuf, 255, &got);
-                    logf_("eci: diag esm Start=%d Cmd=%d rl=%d rm=%d LastErr=(%d,%d) Msg(%d)='%s'",
-                          rs, rc, rl, rm, efrom, ecode, got, ebuf);
-                    static const char *cmds[] = { "", "`v1", "`ts0", "`da0", "`ty1", "`pp0", "hola" };
-                    for (int c = 0; c < 7; c++) {
-                        void *e2 = NULL;
-                        if (get_obj(2, &e2) && e2) {
-                            void **vt2 = *(void ***)e2;
-                            int s2 = ((int (*)(void *))vt2[3])(e2);
-                            int r2c = ((int (*)(void *, const char *))vt2[6])(e2, cmds[c]);
-                            logf_("eci: diag esm test[%s] Start=%d Cmd=%d", cmds[c], s2, r2c);
-                        }
-                    }
-                }
-            }
-        }
         snprintf(err, errlen, "eciNewEx(%#x) failed", dialect);
         goto fail;
     }
