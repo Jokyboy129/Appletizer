@@ -110,14 +110,16 @@ for kv in en-US_Reed en-US_Shelley en-GB_Reed es-ES_Reed es-MX_Reed fr-FR_Jacque
     else
         echo "smoke-test: libeci.so $kv: $log" >&2
         if [ "$kv" = "es-MX_Reed" ]; then
-            echo "--- libeci_esm.log ---" >&2
-            tail -n 30 "$build/libeci_esm.log" >&2 || true
-            echo "--- libeci_esm DeltaProc_registerLanguages ---" >&2
-            llvm-objdump -d --disassemble-symbols=DeltaProc_registerLanguages "$build/libeci_esm.so" >&2 || true
-            echo "--- libeci_esp DeltaProc_registerLanguages (tail) ---" >&2
-            llvm-objdump -d --disassemble-symbols=DeltaProc_registerLanguages "$build/libeci_esp.so" 2>&1 | tail -n 80 >&2 || true
-            echo "--- libeci_ptb DeltaProc_registerLanguages (tail) ---" >&2
-            llvm-objdump -d --disassemble-symbols=DeltaProc_registerLanguages "$build/libeci_ptb.so" 2>&1 | tail -n 80 >&2 || true
+            echo "--- libeci_esm trapped symbols ---" >&2
+            grep -n "m2e_trap_" "$build/m2e-libeci_esm/stubs.c" >&2 || true
+            echo "--- libeci_esm setup_lang_reg ---" >&2
+            llvm-objdump -d --disassemble-symbols=setup_lang_reg "$build/libeci_esm.so" >&2 || true
+            echo "--- libeci_esp setup_lang_reg ---" >&2
+            llvm-objdump -d --disassemble-symbols=setup_lang_reg "$build/libeci_esp.so" >&2 || true
+            echo "--- libeci_ptb setup_lang_reg ---" >&2
+            llvm-objdump -d --disassemble-symbols=setup_lang_reg "$build/libeci_ptb.so" >&2 || true
+            echo "--- libeci eciNewEx ---" >&2
+            llvm-objdump -d --disassemble-symbols=eciNewEx "$build/libeci.so" >&2 || true
         fi
         failed=1
     fi
