@@ -836,6 +836,37 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
             long r2 = ve->eci_new2(h2, dialect);
             logf_("eci: diagnostic eciNew2(%#x) -> %ld (handle=%p)", dialect, r2, h2[0]);
         }
+        {
+            char libdir[1024], modpath[1100];
+            Dl_info dli;
+            const char *src = (dladdr((void *)ve->eci_new_ex, &dli) && dli.dli_fname) ? dli.dli_fname : ve->path;
+            const char *sl = strrchr(src, '/');
+            if (sl && (size_t)(sl - src) < sizeof libdir) {
+                memcpy(libdir, src, (size_t)(sl - src));
+                libdir[sl - src] = 0;
+            } else {
+                snprintf(libdir, sizeof libdir, ".");
+            }
+            snprintf(modpath, sizeof modpath, "%s/libeci_esm.so", libdir);
+            void *mdl = dlopen(modpath, RTLD_NOW | RTLD_LOCAL);
+            if (mdl) {
+                int (*get_obj)(int, void **) = dlsym(mdl, "getObject");
+                void *eng = NULL;
+                int ok = get_obj ? get_obj(2, &eng) : -1;
+                logf_("eci: diag esm getObject(2) -> %d eng=%p", ok, eng);
+                if (ok && eng) {
+                    void **vt = *(void ***)eng;
+                    int rs = ((int (*)(void *))vt[3])(eng);
+                    int rc = ((int (*)(void *, const char *))vt[6])(eng, "`v1 `ts0 `da0 `ty1 `pp0");
+                    int efrom = -1, ecode = -1, got = 0;
+                    char ebuf[256] = {0};
+                    ((int (*)(void *, int *, int *))vt[7])(eng, &efrom, &ecode);
+                    ((int (*)(void *, char *, int, int *))vt[10])(eng, ebuf, 255, &got);
+                    logf_("eci: diag esm Start=%d Cmd=%d LastErr=(%d,%d) Msg(%d)='%s'",
+                          rs, rc, efrom, ecode, got, ebuf);
+                }
+            }
+        }
         snprintf(err, errlen, "eciNewEx(%#x) failed", dialect);
         goto fail;
     }

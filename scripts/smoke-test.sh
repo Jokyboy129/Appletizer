@@ -110,14 +110,11 @@ for kv in en-US_Reed en-US_Shelley en-GB_Reed es-ES_Reed es-MX_Reed fr-FR_Jacque
     else
         echo "smoke-test: libeci.so $kv: $log" >&2
         if [ "$kv" = "es-MX_Reed" ]; then
-            echo "--- libeci_esm PT_LOAD ---" >&2
-            readelf -lW "$build/libeci_esm.so" >&2 || true
-            echo "--- libeci eciTrace ---" >&2
-            llvm-objdump -d --disassemble-symbols=_Z8eciTracePKcz "$build/libeci.so" >&2 || true
-            echo "--- libeci eciNew2 ---" >&2
-            llvm-objdump -d --disassemble-symbols=eciNew2 "$build/libeci.so" 2>&1 | head -n 140 >&2 || true
-            echo "--- libeci strings ---" >&2
-            strings "$build/libeci.so" | grep -E "eciNew|TRACE|trace|fail|Fail|Err|err|2\.1|7\.1|esm|Spanish|Mex" | head -n 80 >&2 || true
+            echo "--- SynthThread::initialize ---" >&2
+            init_sym=$(nm -D "$build/libeci.so" | awk '/SynthThread.*initialize/{print $3; exit}')
+            [ -n "$init_sym" ] && llvm-objdump -d --disassemble-symbols="$init_sym" "$build/libeci.so" 2>&1 | head -n 140 >&2 || true
+            echo "--- libeci_esp PT_LOAD ---" >&2
+            readelf -lW "$build/libeci_esp.so" >&2 || true
         fi
         failed=1
     fi
