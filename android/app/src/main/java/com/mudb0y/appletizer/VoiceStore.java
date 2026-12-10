@@ -46,13 +46,14 @@ final class VoiceStore {
     }
 
     static final Generation VE2 = new Generation("ve2", "libve2.so", "ios16", R.string.era_ve2);
+    static final Generation KONA = new Generation("kona", "libeci.so", "eloquence", R.string.era_kona);
     static final Generation VE151 = new Generation("ve151", "libve151.so", "ios15", R.string.era_ve151);
     static final Generation VE131 = new Generation("ve131", "libve131.so", "ios7", R.string.era_ve131);
     /** The 32-bit iOS 3 to 6 engines, run inside an emulator by their bridge libraries. */
     static final Generation VAUTO = new Generation("vauto", "libvauto.so", "ios6", R.string.era_vauto);
     static final Generation VMOBILE = new Generation("vmobile", "libvmobile.so", "ios4", R.string.era_vmobile);
-    /** Newest first, which is also the order voices are preferred in. */
-    static final List<Generation> GENERATIONS = Arrays.asList(VE2, VE151, VE131, VAUTO, VMOBILE);
+    /** Newest first, which is also the order voices are listed in. */
+    static final List<Generation> GENERATIONS = Arrays.asList(VE2, KONA, VE151, VE131, VAUTO, VMOBILE);
 
     static Generation generation(String id) {
         for (Generation g : GENERATIONS)
@@ -66,15 +67,18 @@ final class VoiceStore {
         final String name;
         final String footprint;
         final File dir;
+        /** Asset subfolder name when built in, or null for downloadable packs. */
+        final String assetFolder;
         /** The download that brings this voice, or null when it is built in. */
         final Pack pack;
 
-        Voice(Generation gen, String language, String name, String footprint, File dir, Pack pack) {
+        Voice(Generation gen, String language, String name, String footprint, File dir, String assetFolder, Pack pack) {
             this.gen = gen;
             this.language = language;
             this.name = name;
             this.footprint = footprint;
             this.dir = dir;
+            this.assetFolder = assetFolder;
             this.pack = pack;
         }
 
@@ -165,11 +169,20 @@ final class VoiceStore {
         return instance;
     }
 
+    private static final class Builtin {
+        final String folder, name;
+
+        Builtin(String folder, String name) {
+            this.folder = folder;
+            this.name = name;
+        }
+    }
+
     private final Context app;
     private final File root;
     private final List<String> languages;
-    /** generation id, then language, to the built-in voice's name. */
-    private final Map<String, Map<String, String>> builtin = new HashMap<>();
+    /** generation id, then language, to built-in voices. */
+    private final Map<String, Map<String, List<Builtin>>> builtin = new HashMap<>();
     private final List<Pack> packs = new ArrayList<>();
     private final SharedPreferences defaults;
     private final String build;
@@ -196,8 +209,8 @@ final class VoiceStore {
             throw new IllegalStateException("APK assets are incomplete", e);
         }
         for (Generation g : GENERATIONS) {
-            Map<String, String> names = new LinkedHashMap<>();
-            builtin.put(g.id, names);
+            Map<String, List<Builtin>> byLang = new LinkedHashMap<>();
+            builtin.put(g.id, byLang);
             String[] listed;
             try {
                 listed = readAsset("voices/" + g.id + "/index.txt").split("\n");
@@ -207,13 +220,22 @@ final class VoiceStore {
             // The TTS service builds this store, so one broken language must not
             // take every other voice down with it.
             for (String line : listed) {
-                String l = line.trim();
-                if (l.isEmpty()) continue;
+                String folder = line.trim();
+                if (folder.isEmpty()) continue;
                 try {
-                    names.put(l, brokerTag(readAsset("voices/" + g.id + "/" + l + "/broker.hdr"), "voice"));
-                    langs.add(l);
+                    String xml = readAsset("voices/" + g.id + "/" + folder + "/broker.hdr");
+                    String name = brokerTag(xml, "voice");
+                    String lang = g == KONA ? brokerTag(xml, "langietf") : folder;
+                    if (lang.isEmpty()) lang = folder;
+                    List<Builtin> list = byLang.get(lang);
+                    if (list == null) {
+                        list = new ArrayList<>();
+                        byLang.put(lang, list);
+                    }
+                    list.add(new Builtin(folder, name));
+                    langs.add(lang);
                 } catch (IOException e) {
-                    android.util.Log.w("Appletizer", "skipping " + g.id + " " + l, e);
+                    android.util.Log.w("Appletizer", "skipping " + g.id + " " + folder, e);
                 }
             }
         }
@@ -274,14 +296,18 @@ final class VoiceStore {
     List<Voice> voices(String language) {
         List<Voice> out = new ArrayList<>();
         for (Generation g : GENERATIONS) {
-            String name = builtin.get(g.id).get(language);
-            if (name != null)
-                out.add(new Voice(g, language, name, "compact", new File(root, g.id + "/builtin/" + language), null));
+            List<Builtin> list = builtin.get(g.id).get(language);
+            if (list != null) {
+                for (Builtin b : list) {
+                    out.add(new Voice(g, language, b.name, "compact",
+                            new File(root, g.id + "/builtin/" + b.folder), b.folder, null));
+                }
+            }
             for (Pack p : packs) {
                 if (p.gen != g || !p.language.equals(language)) continue;
                 for (int i = 0; i < p.folders.length; i++)
                     out.add(new Voice(g, language, p.names[i], p.footprints[i],
-                            new File(packDir(p), p.folders[i]), p));
+                            new File(packDir(p), p.folders[i]), null, p));
             }
         }
         return out;
@@ -317,7 +343,9 @@ final class VoiceStore {
         List<Voice> all = voices(language);
         for (int rank = 2; rank >= 0; rank--)
             for (Voice v : all)
-                if (v.qualityRank() == rank && v.installed()) return v;
+                if (v.gen != KONA && v.qualityRank() == rank && v.installed()) return v;
+        for (Voice v : all)
+            if (v.installed()) return v;
         return null;
     }
 
@@ -372,7 +400,13 @@ final class VoiceStore {
         String[] commonFiles = app.getAssets().list(commonAsset);
         if (commonFiles != null && commonFiles.length > 0)
             copyAssetDir(commonAsset, commonDir(v.gen));
-        if (v.pack == null) copyAssetDir("voices/" + v.gen.id + "/" + v.language, v.dir);
+        if (v.gen == VE2) {
+            String rulesAsset = "voices/ve2/rules/" + v.language;
+            String[] ruleFiles = app.getAssets().list(rulesAsset);
+            if (ruleFiles != null && ruleFiles.length > 0)
+                copyAssetDir(rulesAsset, new File(root, "ve2/rules/" + v.language));
+        }
+        if (v.pack == null) copyAssetDir("voices/" + v.gen.id + "/" + v.assetFolder, v.dir);
     }
 
     private void copyAssetDir(String asset, File dest) throws IOException {

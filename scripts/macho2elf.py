@@ -111,6 +111,7 @@ ARM64_DARWIN_SHIMS = {
     "__exp10f":                   "m2e_exp10f",
     "__sincosf_stret":            "m2e_sincosf_stret",
     "ftime":                      "m2e_ftime",
+    "___chkstk_darwin":           "__chkstk_darwin",
 }
 
 # Sections that exist in the input but are deliberately not carried over.
@@ -1587,6 +1588,7 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
     meta = json.loads(Path(dsc_meta_path).read_text())
     island_syms = {int(k, 0): v for k, v in meta["island_syms"].items()}
     ext_got_syms = {int(k, 0): v for k, v in meta["ext_got_syms"].items()}
+    ext_data_syms = meta.get("ext_data_syms", {})
 
     text_seg = binary.get_segment("__TEXT")
     t_lo, t_hi = text_seg.virtual_address, text_seg.virtual_address + text_seg.virtual_size
@@ -1743,6 +1745,13 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
         imports.add(ln)
         ext_got_linux.append(ln)
 
+    for k, (sym, addend) in ext_data_syms.items():
+        segname, secname, off_s = k.split(",", 2)
+        ln = rename_import(sym, target)
+        imports.add(ln)
+        expr = f"{ln} + {addend:#x}" if addend else ln
+        events_by_section.setdefault((segname, secname), []).append((int(off_s), "symref", expr))
+
     print(f"[macho2elf] dsc: {len(ext_calls)} island calls ({len(island_list)} stubs), "
           f"{adrp_rewritten} ext GOT loads ({len(ext_got_linux)} slots), "
           f"{len(imports)} imports ({len(TRAPPED)} trapped)")
@@ -1835,10 +1844,36 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
             emit_nobits_with_events(add, elf_name, '"aw"', f"{elf_name}_start", nb_sz, [], "@object")
             add("")
 
+    # Emit .init_array for C++ static constructors unless --skip-initializers.
+    image_base = text_seg.virtual_address
+    if not SKIP_INITIALIZERS:
+        for s in binary.sections:
+            if s.type == lief.MachO.Section.TYPE.MOD_INIT_FUNC_POINTERS and s.size > 0:
+                sc = bytes(s.content)
+                add(f'.section .init_array, "aw", @init_array')
+                add(".balign 8")
+                for off in range(0, len(sc) - 7, 8):
+                    sv = struct.unpack_from("<Q", sc, off)[0]
+                    tseg, tsect, toff = index.find(sv)
+                    lbl = macho_to_elf.get((tseg, tsect)) if tseg else None
+                    if lbl:
+                        add(f"    .quad {lbl} + {toff:#x}")
+                add("")
+            elif s.segment_name == "__TEXT" and s.name == "__init_offsets" and s.size > 0:
+                sc = bytes(s.content)
+                add(f'.section .init_array, "aw", @init_array')
+                add(".balign 8")
+                for off in range(0, len(sc) - 3, 4):
+                    rel = struct.unpack_from("<I", sc, off)[0]
+                    tseg, tsect, toff = index.find(image_base + rel)
+                    lbl = macho_to_elf.get((tseg, tsect)) if tseg else None
+                    if lbl:
+                        add(f"    .quad {lbl} + {toff:#x}")
+                add("")
+
     Path(asm_path).write_text("\n".join(asm_lines))
 
     # 8. Emit link.lds with separate dataconst PT_LOAD to avoid zero-padding the 71 MB DSC gap.
-    image_base = text_seg.virtual_address
     placements = []
     for seg, sect, elf_name, _, _ in SECTION_LAYOUT:
         key = (seg, sect)
@@ -1897,6 +1932,7 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
         "    .got.plt            : { *(.got.plt) } :rwdata",
         "    .data               : { *(.data) *(.data.*) } :rwdata",
         "    .data.rel.ro        : { *(.data.rel.ro) *(.data.rel.ro.*) } :rwdata",
+        "    .init_array         : { KEEP(*(.init_array)) KEEP(*(.init_array.*)) } :rwdata",
         "    .eh_frame           : { *(.eh_frame) } :rwdata",
         "    .eh_frame_hdr       : { *(.eh_frame_hdr) } :rwdata",
         "    .bss                : { *(.bss) *(.bss.*) *(COMMON) } :rwdata",

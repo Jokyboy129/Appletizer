@@ -53,6 +53,13 @@ convert libve151.so "$fw/ios10/TTSSpeechBundle.arm64" "${cxx[@]}"
 # VE 2 (Maui) is pure C extracted from iOS 16.7.16's dyld_shared_cache.
 convert libve2.so "$fw/ios16/TextToSpeechMauiSupport" \
     --dsc-meta "$fw/ios16/dsc-meta.json" --skip-initializers --no-cxx-runtime
+# ETI Eloquence (Kona) from iOS 16.7.16: C++ core engine + 10 language modules.
+convert libeci.so "$fw/ios16/kona/eci.dylib" \
+    --dsc-meta "$fw/ios16/kona/eci-meta.json" "${cxx[@]}"
+for klang in enu eng esp esm fra frc deu ita ptb fin; do
+    convert "libeci_${klang}.so" "$fw/ios16/kona/${klang}.dylib" \
+        --dsc-meta "$fw/ios16/kona/${klang}-meta.json" "${cxx[@]}"
+done
 
 if [ "$target" = linux-arm64 ]; then
     $cc -O2 -Wall -Wextra -o "$out/vesay" "$root/native/vesay.c" "$root/native/engine.c" \

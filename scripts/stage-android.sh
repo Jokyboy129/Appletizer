@@ -18,7 +18,14 @@ for pair in vmobile:ios4 vauto:ios6 ve131:ios7 ve151:ios15 ve2:ios16; do
         [ "$name" = Tones ] && continue
         cp -r "$dir" "$assets/$gen/$name"
     done
-    (cd "$assets/$gen" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/$gen/index.txt"
+    (cd "$assets/$gen" && ls -d */ | tr -d / | grep -vxE 'common|rules' || true) > "$assets/$gen/index.txt"
     echo "stage-android: $gen: $(wc -l < "$assets/$gen/index.txt") built-in voices"
 done
+mkdir -p "$assets/kona"
+for dir in "$fw/ios16/kona/voices"/*/; do
+    name=$(basename "$dir")
+    cp -r "$dir" "$assets/kona/$name"
+done
+(cd "$assets/kona" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/kona/index.txt"
+echo "stage-android: kona: $(wc -l < "$assets/kona/index.txt") built-in voices"
 echo "stage-android: $(du -sh "$assets" | cut -f1) of voices"

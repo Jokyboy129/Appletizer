@@ -412,6 +412,7 @@ static const ve2_sem_if ve2_sem_ops = { ve2_sm_open, ve2_sm_close, ve2_sm_acq, v
 typedef struct {
     char *path;
     int is_ve2;
+    int is_eci;
     __typeof__(ve_ttsInitialize) *initialize;
     __typeof__(ve_ttsUnInitialize) *uninitialize;
     __typeof__(ve_ttsOpen) *open;
@@ -426,6 +427,26 @@ typedef struct {
     ve2_open_fn ve2_open;
     ve2_speak_fn ve2_speak;
     ve2_load_resource_fn ve2_load_resource;
+    /* ETI Eloquence (Kona) ECI C API. */
+    void (*eci_set_ini)(const char *);
+    int (*eci_get_langs)(int *, int *);
+    void *(*eci_new_ex)(int);
+    void (*eci_delete)(void *);
+    int (*eci_reset)(void *);
+    int (*eci_set_param)(void *, int, int);
+    int (*eci_copy_voice)(void *, int, int);
+    int (*eci_set_voice_param)(void *, int, int, int);
+    void (*eci_register_cb)(void *, int (*)(void *, int, long, void *), void *);
+    int (*eci_set_out_buf)(void *, int, int16_t *);
+    int (*eci_add_text)(void *, const char *);
+    int (*eci_synthesize)(void *);
+    int (*eci_synchronize)(void *);
+    int (*eci_stop)(void *);
+    int (*eci_clear_input)(void *);
+    void *(*eci_new_dict)(void *);
+    int (*eci_load_dict)(void *, void *, int, const char *);
+    int (*eci_set_dict)(void *, void *);
+    void (*eci_delete_dict)(void *, void *);
     /* Set instead of the above for an engine run inside an emulator. */
     __typeof__(atzb_open) *bridge_open;
     __typeof__(atzb_set_prosody) *bridge_prosody;
@@ -433,6 +454,62 @@ typedef struct {
     __typeof__(atzb_stop) *bridge_stop;
     __typeof__(atzb_close) *bridge_close;
 } ve_api;
+
+static void eci_init_ini(const ve_api *a, const char *lib_path) {
+    if (!a->eci_set_ini) return;
+    char dir[1024];
+    Dl_info dli;
+    const char *src = (dladdr((void *)a->eci_new_ex, &dli) && dli.dli_fname) ? dli.dli_fname : lib_path;
+    const char *slash = strrchr(src, '/');
+    if (slash && (size_t)(slash - src) < sizeof dir) {
+        size_t n = (size_t)(slash - src);
+        memcpy(dir, src, n);
+        dir[n] = 0;
+    } else {
+        snprintf(dir, sizeof dir, ".");
+    }
+    static const struct { int id; const char *dot; const char *lib; } klangs[10] = {
+        { 0x00010000, "1.0", "enu" },
+        { 0x00010001, "1.1", "eng" },
+        { 0x00020000, "2.0", "esp" },
+        { 0x00020001, "2.1", "esm" },
+        { 0x00030000, "3.0", "fra" },
+        { 0x00030001, "3.1", "frc" },
+        { 0x00040000, "4.0", "deu" },
+        { 0x00050000, "5.0", "ita" },
+        { 0x00070001, "7.1", "ptb" },
+        { 0x00090000, "9.0", "fin" },
+    };
+    /* Try standard ECI section key formats until eciGetAvailableLanguages reports languages. */
+    for (int mode = 0; mode < 6; mode++) {
+        char *ini = malloc(8192);
+        if (!ini) return;
+        size_t pos = 0;
+        for (int i = 0; i < 10; i++) {
+            char hdr[32];
+            int lang = (klangs[i].id >> 16) & 0xFFFF;
+            int dial = klangs[i].id & 0xFFFF;
+            if (mode == 0) snprintf(hdr, sizeof hdr, "%s", klangs[i].dot);
+            else if (mode == 1) snprintf(hdr, sizeof hdr, "%02d.%02d", lang, dial);
+            else if (mode == 2) snprintf(hdr, sizeof hdr, "%d", klangs[i].id);
+            else if (mode == 3) snprintf(hdr, sizeof hdr, "0x%08x", klangs[i].id);
+            else if (mode == 4) snprintf(hdr, sizeof hdr, "%08x", klangs[i].id);
+            else snprintf(hdr, sizeof hdr, "%s", klangs[i].lib);
+            pos += (size_t)snprintf(ini + pos, 8192 - pos,
+                                    "[%s]\nPath=%s/libeci_%s.so\nVersion=6.1\n\n",
+                                    hdr, dir, klangs[i].lib);
+        }
+        a->eci_set_ini(ini);
+        int langs[32], n = 32;
+        if (a->eci_get_langs) a->eci_get_langs(langs, &n);
+        if (n > 0) {
+            logf_("eci: configured %d languages (mode %d, dir %s)", n, mode, dir);
+            return; /* Keep ini allocated for the lifetime of the process. */
+        }
+        free(ini);
+    }
+    logf_("eci: warning: eciGetAvailableLanguages returned 0 in all modes (dir %s)", dir);
+}
 
 #define MAX_LIBS 8
 static ve_api libs[MAX_LIBS];
@@ -469,6 +546,29 @@ static const ve_api *load_api(const char *path, char *err, size_t errlen) {
         SYM(bridge_close, "atzb_close")
         goto loaded;
     }
+    if ((*(void **)&a.eci_new_ex = dlsym(dl, "eciNewEx"))) {
+        a.is_eci = 1;
+        *(void **)&a.eci_set_ini = dlsym(dl, "eciSetIniContent");
+        *(void **)&a.eci_get_langs = dlsym(dl, "eciGetAvailableLanguages");
+        SYM(eci_delete, "eciDelete")
+        SYM(eci_reset, "eciReset")
+        SYM(eci_set_param, "eciSetParam")
+        SYM(eci_copy_voice, "eciCopyVoice")
+        SYM(eci_set_voice_param, "eciSetVoiceParam")
+        SYM(eci_register_cb, "eciRegisterCallback")
+        SYM(eci_set_out_buf, "eciSetOutputBuffer")
+        SYM(eci_add_text, "eciAddText")
+        SYM(eci_synthesize, "eciSynthesize")
+        SYM(eci_synchronize, "eciSynchronize")
+        SYM(eci_stop, "eciStop")
+        SYM(eci_clear_input, "eciClearInput")
+        *(void **)&a.eci_new_dict = dlsym(dl, "eciNewDict");
+        *(void **)&a.eci_load_dict = dlsym(dl, "eciLoadDict");
+        *(void **)&a.eci_set_dict = dlsym(dl, "eciSetDict");
+        *(void **)&a.eci_delete_dict = dlsym(dl, "eciDeleteDict");
+        eci_init_ini(&a, path);
+        goto loaded;
+    }
     a.is_ve2 = dlsym(dl, "ve_ttsGetErrorString") != NULL;
     if (a.is_ve2) {
         SYM(ve2_initialize, "ve_ttsInitialize")
@@ -497,15 +597,21 @@ out:
 
 /* ---- engine ------------------------------------------------------------------ */
 
+#define MAX_RES_BUFS 8
+
 struct atz_engine {
     const ve_api *ve;
     atzb *bridge;
+    void *eci;
+    void *eci_dict;
+    int eci_base_speed;
+    int eci_base_pitch;
+    int16_t eci_pcm[2048];
     data_class dc;
     char *voice_dir, *common_dir;
     char *broker;              /* broker.hdr text handed to the engine */
-    void *rules;               /* user_rules.txt, kept for the engine's lifetime */
-    void *prompts;             /* apdb.dat */
-    size_t prompts_len;
+    void *res_bufs[MAX_RES_BUFS];
+    int n_res_bufs;
     ve_handle speech, instance;
     atz_voice_info info;
 
@@ -624,29 +730,133 @@ static ve_err notify_ve2(ve_handle inst, void *user, ve_callback_msg *msg) {
     }
 }
 
-static void load_resource(atz_engine *e, const char *file, const char *mime, void **keep, size_t *keep_len) {
-    char path[1024];
+static int eci_cb(void *h, int msg, long lparam, void *data) {
+    (void)h;
+    atz_engine *e = data;
+    if (msg == 0 /* eciWaveformBuffer */) {
+        if (e->stopping) return 2 /* eciDataAbort */;
+        if (lparam > 0 && e->on_pcm) {
+            if (e->on_pcm(e->user, e->eci_pcm, (size_t)lparam)) {
+                e->stopping = 1;
+                return 2;
+            }
+        }
+    }
+    return 1 /* eciDataProcessed */;
+}
+
+static int tag_int(const char *xml, const char *name, int def) {
+    char buf[32];
+    tag(xml, name, buf, sizeof buf);
+    return buf[0] ? atoi(buf) : def;
+}
+
+static void load_resource_path(atz_engine *e, const char *path, const char *mime) {
+    if (e->n_res_bufs >= MAX_RES_BUFS) return;
     size_t len = 0;
-    snprintf(path, sizeof path, "%s/%s", e->voice_dir, file);
     char *data = read_file(path, &len);
-    if (!data) return;
+    if (!data || !len) { free(data); return; }
     ve_handle h;
     ve_err r = e->ve->is_ve2
         ? e->ve->ve2_load_resource(e->instance, mime, len, data, &h)
         : e->ve->load_resource(e->instance, mime, (uint32_t)len, data, &h);
     if (r) {
-        logf_("loading %s failed: %#x", file, r);
+        logf_("loading %s failed: %#x", path, r);
         free(data);
         return;
     }
-    *keep = data;
-    if (keep_len) *keep_len = len;
+    e->res_bufs[e->n_res_bufs++] = data;
+}
+
+static void load_resource(atz_engine *e, const char *file, const char *mime) {
+    char path[1024];
+    snprintf(path, sizeof path, "%s/%s", e->voice_dir, file);
+    load_resource_path(e, path, mime);
+}
+
+static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char *common_dir,
+                            char *err, size_t errlen) {
+    atz_engine *e = calloc(1, sizeof *e);
+    if (!e) return NULL;
+    e->ve = ve;
+    e->voice_dir = strdup(voice_dir);
+    e->common_dir = strdup(common_dir ? common_dir : voice_dir);
+
+    char path[1024];
+    snprintf(path, sizeof path, "%s/broker.hdr", voice_dir);
+    char *xml = read_file(path, NULL);
+    if (!xml) {
+        snprintf(err, errlen, "cannot read %s", path);
+        goto fail;
+    }
+    char langietf[32];
+    tag(xml, "langietf", langietf, sizeof langietf);
+    tag(xml, "language", e->info.language, sizeof e->info.language);
+    tag(xml, "voice", e->info.voice, sizeof e->info.voice);
+    snprintf(e->info.model, sizeof e->info.model, "eloquence");
+    e->info.sample_rate = tag_int(xml, "frequencyhz", 11025);
+    int dialect = tag_int(xml, "dialect", 0x00010000);
+    int ecivoice = tag_int(xml, "ecivoice", 1);
+    int headsize = tag_int(xml, "headsize", 50);
+    int pitchbase = tag_int(xml, "pitchbase", 65);
+    int pitchfluct = tag_int(xml, "pitchfluctuation", 30);
+    int roughness = tag_int(xml, "roughness", 0);
+    int breathiness = tag_int(xml, "breathiness", 0);
+    int vocaltract = tag_int(xml, "vocaltract", 0);
+    int speed = tag_int(xml, "speed", 50);
+    int volume = tag_int(xml, "volume", 92);
+    free(xml);
+
+    e->eci = ve->eci_new_ex(dialect);
+    if (!e->eci) {
+        snprintf(err, errlen, "eciNewEx(%#x) failed", dialect);
+        goto fail;
+    }
+    ve->eci_register_cb(e->eci, eci_cb, e);
+    ve->eci_set_out_buf(e->eci, 2048, e->eci_pcm);
+    ve->eci_set_param(e->eci, 1 /* eciInputType */, 0 /* plain text */);
+    ve->eci_set_param(e->eci, 5 /* eciSampleRate */, 1 /* 11025 Hz */);
+    ve->eci_copy_voice(e->eci, ecivoice, 0);
+    ve->eci_set_voice_param(e->eci, 0, 0 /* eciGender */, vocaltract);
+    ve->eci_set_voice_param(e->eci, 0, 1 /* eciHeadSize */, headsize);
+    ve->eci_set_voice_param(e->eci, 0, 2 /* eciPitchBaseline */, pitchbase);
+    ve->eci_set_voice_param(e->eci, 0, 3 /* eciPitchFluctuation */, pitchfluct);
+    ve->eci_set_voice_param(e->eci, 0, 4 /* eciRoughness */, roughness);
+    ve->eci_set_voice_param(e->eci, 0, 5 /* eciBreathiness */, breathiness);
+    ve->eci_set_voice_param(e->eci, 0, 6 /* eciSpeed */, speed);
+    ve->eci_set_voice_param(e->eci, 0, 7 /* eciVolume */, volume);
+    e->eci_base_speed = speed;
+    e->eci_base_pitch = pitchbase;
+
+    if (langietf[0] && ve->eci_new_dict && ve->eci_load_dict && ve->eci_set_dict) {
+        static const char *vols[3] = { "main", "root", "abbrv" };
+        void *dict = NULL;
+        for (int v = 0; v < 3; v++) {
+            struct stat st;
+            snprintf(path, sizeof path, "%s/%s_%s.kdict", e->common_dir, langietf, vols[v]);
+            if (stat(path, &st) == 0) {
+                if (!dict) dict = ve->eci_new_dict(e->eci);
+                if (dict) ve->eci_load_dict(e->eci, dict, v, path);
+            }
+        }
+        if (dict) {
+            ve->eci_set_dict(e->eci, dict);
+            e->eci_dict = dict;
+        }
+    }
+    return e;
+fail:
+    free(e->voice_dir);
+    free(e->common_dir);
+    free(e);
+    return NULL;
 }
 
 atz_engine *atz_open(const char *engine, const char *voice_dir, const char *common_dir,
                      char *err, size_t errlen) {
     const ve_api *ve = load_api(engine, err, errlen);
     if (!ve) return NULL;
+    if (ve->is_eci) return open_eci(ve, voice_dir, common_dir, err, errlen);
     atz_engine *e = calloc(1, sizeof *e);
     if (!e) return NULL;
     e->ve = ve;
@@ -759,9 +969,26 @@ atz_engine *atz_open(const char *engine, const char *voice_dir, const char *comm
         }
     }
 
-    load_resource(e, "user_rules.txt", "application/x-vocalizer-rettt+text", &e->rules, NULL);
-    load_resource(e, "apdb.dat", "application/x-vocalizer-activeprompt-db;mode=automatic",
-                  &e->prompts, &e->prompts_len);
+    load_resource(e, "user_rules.txt", "application/x-vocalizer-rettt+text");
+    load_resource(e, "apdb.dat", "application/x-vocalizer-activeprompt-db;mode=automatic");
+    if (ve->is_ve2) {
+        char langietf[32];
+        tag(e->broker, "langietf", langietf, sizeof langietf);
+        for (char *p = langietf; *p; p++) if (*p == '_') *p = '-';
+        if (langietf[0]) {
+            char rpath[1024];
+            snprintf(rpath, sizeof rpath, "%s/../rules/%s/userdct.dat", e->common_dir, langietf);
+            load_resource_path(e, rpath, "application/edct-bin-dictionary");
+            snprintf(rpath, sizeof rpath, "%s/../rules/%s/override.rules", e->common_dir, langietf);
+            load_resource_path(e, rpath, "application/x-vocalizer-rettt+text");
+            snprintf(rpath, sizeof rpath, "%s/../rules/%s/user.rules", e->common_dir, langietf);
+            load_resource_path(e, rpath, "application/x-vocalizer-rettt+text");
+            if (strstr(e->info.model, "bet2") || strstr(e->info.model, "bet3") || strstr(e->info.model, "bet4")) {
+                snprintf(rpath, sizeof rpath, "%s/../rules/%s/compact.rules", e->common_dir, langietf);
+                load_resource_path(e, rpath, "application/x-vocalizer-rettt+text");
+            }
+        }
+    }
 
     ve_outdevice dev = { e, ve->is_ve2 ? notify_ve2 : notify };
     r = e->ve->set_out_device(e->instance, &dev);
@@ -779,8 +1006,7 @@ fail:
     free(e->broker);
     free(e->voice_dir);
     free(e->common_dir);
-    free(e->rules);
-    free(e->prompts);
+    for (int i = 0; i < e->n_res_bufs; i++) free(e->res_bufs[i]);
     free(e);
     return NULL;
 }
@@ -793,6 +1019,17 @@ static uint16_t clamp(int v, int lo, int hi) { return (uint16_t)(v < lo ? lo : v
 // drives them into clipping, and Android scales the stream volume itself.
 int atz_set_prosody(atz_engine *e, int rate, int pitch) {
     if (e->bridge) return e->ve->bridge_prosody(e->bridge, rate, pitch);
+    if (e->eci) {
+        int r = rate < 50 ? 50 : rate > 400 ? 400 : rate;
+        int p = pitch < 50 ? 50 : pitch > 200 ? 200 : pitch;
+        int sp = (e->eci_base_speed * r + 50) / 100;
+        int pi = (e->eci_base_pitch * p + 50) / 100;
+        if (sp < 0) sp = 0; else if (sp > 250) sp = 250;
+        if (pi < 0) pi = 0; else if (pi > 100) pi = 100;
+        e->ve->eci_set_voice_param(e->eci, 0, 6 /* eciSpeed */, sp);
+        e->ve->eci_set_voice_param(e->eci, 0, 2 /* eciPitchBaseline */, pi);
+        return 0;
+    }
     ve_param p[2];
     if (e->ve->is_ve2) {
         set_value(&p[0], VE2_PARAM_SPEECHRATE, clamp(rate, 50, 400));
@@ -809,12 +1046,55 @@ int atz_set_prosody(atz_engine *e, int rate, int pitch) {
     return (int)e->ve->set_params(e->instance, p, 2);
 }
 
+static char *utf16_to_eci(const uint16_t *text, size_t len) {
+    char *out = malloc(len * 3 + 1);
+    if (!out) return NULL;
+    size_t n = 0;
+    for (size_t i = 0; i < len; i++) {
+        uint16_t c = text[i];
+        if (c == 0x2018 || c == 0x2019) { out[n++] = '\''; }
+        else if (c == 0x201C || c == 0x201D || c == 0x201E) { out[n++] = '"'; }
+        else if (c == 0x2013 || c == 0x2014) { out[n++] = '-'; }
+        else if (c == 0x2026) { out[n++] = '.'; out[n++] = '.'; out[n++] = '.'; }
+        else if (c == 0x00A0) { out[n++] = ' '; }
+        else if (c == 0x20AC) { out[n++] = (char)0x80; }
+        else if (c == 0x0152) { out[n++] = (char)0x8C; }
+        else if (c == 0x0153) { out[n++] = (char)0x9C; }
+        else if (c == '`') { out[n++] = ' '; }
+        else if (c >= 0x20 && c <= 0xFF) { out[n++] = (char)c; }
+        else if (c == '\n' || c == '\r' || c == '\t') { out[n++] = (char)c; }
+        else { out[n++] = ' '; }
+    }
+    out[n] = 0;
+    return out;
+}
+
 uint32_t atz_speak(atz_engine *e, const uint16_t *text, size_t len,
                    atz_pcm_cb on_pcm, atz_word_cb on_word, void *user) {
     // The engine rejects empty text, and fails the whole utterance on any
     // UTF-16 surrogate, so one emoji would silence the sentence around it.
     // Blanking surrogates keeps the indices that word marks refer to.
     if (!len) return 0;
+    if (e->eci) {
+        char *latin1 = utf16_to_eci(text, len);
+        if (!latin1) return VE_E_NOMEM;
+        e->on_pcm = on_pcm;
+        e->on_word = on_word;
+        e->user = user;
+        e->stopping = 0;
+        e->ve->eci_clear_input(e->eci);
+        e->ve->eci_add_text(e->eci, latin1);
+        e->ve->eci_synthesize(e->eci);
+        e->ve->eci_synchronize(e->eci);
+        if (e->stopping) {
+            e->ve->eci_stop(e->eci);
+            e->ve->eci_clear_input(e->eci);
+        }
+        free(latin1);
+        e->on_pcm = NULL;
+        e->on_word = NULL;
+        return 0;
+    }
     uint16_t *clean = malloc(len * sizeof *clean);
     if (!clean) return VE_E_NOMEM;
     for (size_t i = 0; i < len; i++)
@@ -849,6 +1129,10 @@ void atz_stop(atz_engine *e) {
         return;
     }
     e->stopping = 1;
+    if (e->eci) {
+        e->ve->eci_stop(e->eci);
+        return;
+    }
     e->ve->stop(e->instance);
 }
 
@@ -859,12 +1143,19 @@ void atz_close(atz_engine *e) {
         free(e);
         return;
     }
+    if (e->eci) {
+        if (e->eci_dict && e->ve->eci_delete_dict) e->ve->eci_delete_dict(e->eci, e->eci_dict);
+        e->ve->eci_delete(e->eci);
+        free(e->voice_dir);
+        free(e->common_dir);
+        free(e);
+        return;
+    }
     e->ve->close(e->instance);
     e->ve->uninitialize(e->speech);
     free(e->broker);
     free(e->voice_dir);
     free(e->common_dir);
-    free(e->rules);
-    free(e->prompts);
+    for (int i = 0; i < e->n_res_bufs; i++) free(e->res_bufs[i]);
     free(e);
 }

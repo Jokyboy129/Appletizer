@@ -6,10 +6,12 @@
     <string name="era_ve131">iOS 7</string>
     <string name="era_ve151">iOS 9 to 15</string>
     <string name="era_ve2">iOS 16+</string>
+    <string name="era_kona">iOS 16+ Eloquence</string>
     <string name="footprint_compact">compact</string>
     <string name="footprint_enhanced">enhanced</string>
     <string name="footprint_premium">premium</string>
     <string name="voice_title">%1$s, %2$s %3$s</string>
+    <string name="voice_title_kona">%1$s, %2$s</string>
     <string name="row_language">%1$s. %2$d of %3$d voices ready. Default %4$s.</string>
     <string name="row_language_none">%1$s. %2$d of %3$d voices ready.</string>
     <string name="state_builtin">built in</string>

@@ -103,6 +103,8 @@ public class VoicesActivity extends Activity {
     }
 
     private String title(VoiceStore.Voice v) {
+        if (v.gen == VoiceStore.KONA)
+            return getString(R.string.voice_title_kona, v.name, getString(v.gen.era));
         return getString(R.string.voice_title, v.name, getString(v.gen.era),
                 getString(footprintLabel(v.footprint)));
     }

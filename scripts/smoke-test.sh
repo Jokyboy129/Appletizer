@@ -72,6 +72,16 @@ for p in cat["packs"]:
             echo "smoke-test: libve2.so ($spec): $log" >&2
             failed=1
         fi
+        if [ "$spec" = "de-DE:Viktor:enhanced" ]; then
+            tlog=$(LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+                -e "$build/libve2.so" -v "$ve2_dir" -c "$fw/ios16/TTSResources/common" -o "$out/out.wav" "Tidal ist eine Musik-App." 2>&1) || true
+            if echo "$tlog" | grep -q "loading .* failed"; then
+                echo "smoke-test: libve2.so ($spec) rules failed: $tlog" >&2
+                failed=1
+            fi
+            tn=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$tlog")
+            [ "${tn:-0}" -gt 0 ] || { echo "smoke-test: libve2.so ($spec) Tidal: $tlog" >&2; failed=1; }
+        fi
         if [ "$spec" = "en-US::compact" ]; then
             if LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
                 -e "$build/libve2.so" -v "$ve2_dir" -c "$fw/ios16/TTSResources/common" -o "$out/out.wav" "" 2>&1 | grep -q "synthesis failed"; then
@@ -87,5 +97,27 @@ for p in cat["packs"]:
     fi
 done
 
+# Verify ETI Eloquence (libeci.so + all 10 language modules).
+for kv in en-US_Reed en-US_Shelley en-GB_Reed es-ES_Reed es-MX_Reed fr-FR_Jacques fr-CA_Reed de-DE_Reed it-IT_Reed pt-BR_Reed fi-FI_Reed; do
+    txt="1, 2, 3."
+    [ "$kv" = "de-DE_Reed" ] && txt="Übergröße und Straße."
+    log=$(LD_LIBRARY_PATH="$build:$AARCH64_LIBCXX" qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+        -e "$build/libeci.so" -v "$fw/ios16/kona/voices/$kv" -c "$fw/ios16/kona/voices/common" \
+        -o "$out/out.wav" "$txt" 2>&1) || true
+    n=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$log")
+    if [ "${n:-0}" -gt 0 ]; then
+        voices=$((voices + 1))
+    else
+        echo "smoke-test: libeci.so $kv: $log" >&2
+        failed=1
+    fi
+done
+if ! LD_LIBRARY_PATH="$build:$AARCH64_LIBCXX" qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+    -e "$build/libeci.so" -v "$fw/ios16/kona/voices/en-US_Reed" -c "$fw/ios16/kona/voices/common" \
+    -o "$out/out.wav" "Party 🎉 tonight." 2>&1 | grep -q " samples"; then
+    echo "smoke-test: libeci.so: emoji text failed" >&2
+    failed=1
+fi
+
 [ "$failed" = 0 ] || exit 1
-echo "smoke-test: $voices voices spoke on five engines, empty and emoji text ok"
+echo "smoke-test: $voices voices spoke on six engines, empty and emoji text ok"

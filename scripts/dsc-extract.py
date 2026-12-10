@@ -60,14 +60,23 @@ def main():
 
     ipsw_bin = os.environ.get("IPSW", "ipsw")
 
-    def a2s_one(va):
+    def a2s_sym_addend(va):
         res = subprocess.run([ipsw_bin, "dyld", "a2s", dsc_path, hex(va)], capture_output=True, text=True)
         lines = (res.stdout.strip() or res.stderr.strip()).splitlines()
         line = lines[-1] if lines else ""
-        sym = line.split(":", 1)[-1].strip() if ":" in line else "?"
-        if " " in sym:
-            sym = sym.split()[0]
-        return sym
+        rest = line.split(":", 1)[-1].strip() if ":" in line else "?"
+        toks = rest.split()
+        sym = toks[0] if toks else "?"
+        addend = 0
+        if len(toks) >= 3 and toks[1] == "+":
+            try:
+                addend = int(toks[2], 0)
+            except ValueError:
+                pass
+        return sym, addend
+
+    def a2s_one(va):
+        return a2s_sym_addend(va)[0]
 
     def decode_stub_target(va):
         b = read_dsc(va, 16)
@@ -110,10 +119,21 @@ def main():
                 ext_targets.add(tgt)
 
     def resolve_island(tgt):
-        real_va = decode_stub_target(tgt)
-        sym = a2s_one(real_va)
+        cur = tgt
+        sym = "?"
+        for _ in range(4):
+            try:
+                nxt = decode_stub_target(cur)
+            except RuntimeError:
+                break
+            if nxt == cur:
+                break
+            cur = nxt
+            sym = a2s_one(cur)
+            if sym != "?" and sym.startswith("_"):
+                break
         if sym == "?" or not sym.startswith("_"):
-            sym = f"_m2e_unresolved_{real_va:x}"
+            sym = f"_m2e_unresolved_{cur:x}"
         return f"{tgt:#x}", sym
 
     island_syms = {}
@@ -157,13 +177,51 @@ def main():
         slid_ptr = struct.unpack("<Q", read_dsc(va, 8))[0] & value_mask
         ext_got_syms[f"{va:#x}"] = a2s_one(slid_ptr)
 
+    # 3. Resolve external slid pointers in __DATA_CONST / __DATA (e.g. C++ vtables/RTTI).
+    seg_ranges = [
+        (s.virtual_address, s.virtual_address + s.virtual_size)
+        for s in slid_b.segments if s.name != "__LINKEDIT"
+    ]
+    ext_data_slots = []
+    for segname in ("__DATA_CONST", "__DATA"):
+        raw_seg = raw_b.get_segment(segname)
+        slid_seg = slid_b.get_segment(segname)
+        if not raw_seg or not slid_seg:
+            continue
+        for ssec in slid_seg.sections:
+            if ssec.name in ("__got", "__bss"):
+                continue
+            rsec = raw_b.get_section(segname, ssec.name)
+            if not rsec:
+                continue
+            rc = bytes(rsec.content)
+            sc = bytes(ssec.content)
+            for off in range(0, min(len(rc), len(sc)) - 7, 8):
+                rv = struct.unpack_from("<Q", rc, off)[0]
+                sv = struct.unpack_from("<Q", sc, off)[0]
+                if rv != sv and sv and not any(lo <= sv < hi for lo, hi in seg_ranges):
+                    ext_data_slots.append((segname, ssec.name, off, sv))
+
+    ext_data_syms = {}
+    if ext_data_slots:
+        unique_vas = sorted({sv for _, _, _, sv in ext_data_slots})
+        va_map = {}
+        with ThreadPoolExecutor(8) as ex:
+            for sv, res in zip(unique_vas, ex.map(a2s_sym_addend, unique_vas)):
+                va_map[sv] = res
+        for segname, secname, off, sv in ext_data_slots:
+            sym, addend = va_map[sv]
+            if sym != "?" and sym.startswith("_"):
+                ext_data_syms[f"{segname},{secname},{off}"] = [sym, addend]
+
     meta = {
         "island_syms": island_syms,
         "ext_got_syms": ext_got_syms,
+        "ext_data_syms": ext_data_syms,
     }
     with open(out_json, "w") as f:
         json.dump(meta, f, indent=2, sort_keys=True)
-    print(f"dsc-extract: {len(island_syms)} stub islands, {len(ext_got_syms)} ext GOT slots -> {out_json}")
+    print(f"dsc-extract: {len(island_syms)} stub islands, {len(ext_got_syms)} ext GOT slots, {len(ext_data_syms)} ext data ptrs -> {out_json}")
 
 
 if __name__ == "__main__":
