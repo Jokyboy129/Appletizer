@@ -29,13 +29,13 @@ jobs:
 
       - uses: cachix/install-nix-action@v31
 
-      - name: Cache firmware
-        uses: actions/cache@v6
+      - name: Restore firmware cache
+        id: fw-cache
+        uses: actions/cache/restore@v6
         with:
           path: work/firmware
           key: firmware-${{ hashFiles('scripts/fetch-firmware.sh', 'scripts/dsc-extract.py', 'scripts/unpack-ios16-resources.py') }}
           restore-keys: firmware-
-          save-always: true
 
       - name: Cache dynarmic
         uses: actions/cache@v6
@@ -53,6 +53,13 @@ jobs:
 
       - name: Fetch firmware
         run: nix develop --command scripts/fetch-firmware.sh
+
+      - name: Save firmware cache
+        if: steps.fw-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: work/firmware
+          key: firmware-${{ hashFiles('scripts/fetch-firmware.sh', 'scripts/dsc-extract.py', 'scripts/unpack-ios16-resources.py') }}
 
       - name: Smoke test
         run: nix develop --command scripts/smoke-test.sh

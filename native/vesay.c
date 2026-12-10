@@ -1,11 +1,39 @@
 /* vesay: speak text with a converted engine into a WAV file, for testing
  * off-device. */
+#define _GNU_SOURCE
 #include "engine.h"
 
+#include <dlfcn.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <ucontext.h>
+#include <unistd.h>
+
+static void crash_handler(int sig, siginfo_t *si, void *uctx) {
+#if defined(__aarch64__) && defined(__linux__)
+    ucontext_t *uc = uctx;
+    unsigned long pc = (unsigned long)uc->uc_mcontext.pc;
+    unsigned long lr = (unsigned long)uc->uc_mcontext.regs[30];
+    Dl_info dli;
+    if (dladdr((void *)pc, &dli) && dli.dli_fname) {
+        fprintf(stderr, "vesay: signal %d fault=%p pc=%#lx (%s+%#lx sym=%s) lr=%#lx x0=%#lx x1=%#lx\n",
+                sig, si->si_addr, pc, dli.dli_fname,
+                pc - (unsigned long)dli.dli_fbase,
+                dli.dli_sname ? dli.dli_sname : "?",
+                lr, (unsigned long)uc->uc_mcontext.regs[0],
+                (unsigned long)uc->uc_mcontext.regs[1]);
+    } else {
+        fprintf(stderr, "vesay: signal %d fault=%p pc=%#lx lr=%#lx\n", sig, si->si_addr, pc, lr);
+    }
+#else
+    (void)uctx;
+    fprintf(stderr, "vesay: signal %d fault=%p\n", sig, si->si_addr);
+#endif
+    _exit(128 + sig);
+}
 
 typedef struct {
     FILE *f;
@@ -70,6 +98,13 @@ static size_t utf16(const char *s, uint16_t *out) {
 }
 
 int main(int argc, char **argv) {
+    struct sigaction sa;
+    memset(&sa, 0, sizeof sa);
+    sa.sa_sigaction = crash_handler;
+    sa.sa_flags = SA_SIGINFO;
+    sigaction(SIGSEGV, &sa, NULL);
+    sigaction(SIGBUS, &sa, NULL);
+    sigaction(SIGILL, &sa, NULL);
     const char *engine = "libve151.so", *voice = NULL, *common = NULL, *out = "out.wav", *text = NULL;
     int rate = 100, pitch = 100, verbose = 0;
     for (int i = 1; i < argc; i++) {
