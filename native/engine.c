@@ -473,9 +473,6 @@ static void eci_init_ini(const ve_api *a, const char *lib_path) {
         { 0x00010001, "1.1", "eng" },
         { 0x00020000, "2.0", "esp" },
         { 0x00020001, "2.1", "esm" },
-        { 0x00020002, "2.2", "esm" },
-        { 0x00020003, "2.3", "esm" },
-        { 0x00020004, "2.4", "esm" },
         { 0x00030000, "3.0", "fra" },
         { 0x00030001, "3.1", "frc" },
         { 0x00040000, "4.0", "deu" },
@@ -793,8 +790,9 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
         snprintf(err, errlen, "cannot read %s", path);
         goto fail;
     }
-    char langietf[32];
+    char langietf[32], dylib_name[32];
     tag(xml, "langietf", langietf, sizeof langietf);
+    tag(xml, "dylib", dylib_name, sizeof dylib_name);
     tag(xml, "language", e->info.language, sizeof e->info.language);
     tag(xml, "voice", e->info.voice, sizeof e->info.voice);
     snprintf(e->info.model, sizeof e->info.model, "eloquence");
@@ -812,13 +810,22 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
     free(xml);
 
     e->eci = ve->eci_new_ex(dialect);
-    if (!e->eci && (dialect >> 16) == 2 && (dialect & 0xFFFF) != 0) {
-        for (int alt = 0x00020002; alt <= 0x00020004 && !e->eci; alt++) {
-            e->eci = ve->eci_new_ex(alt);
-            if (e->eci) logf_("eci: dialect %#x opened via %#x", dialect, alt);
-        }
-    }
     if (!e->eci) {
+        if (dylib_name[0]) {
+            char libdir[1024], modpath[1100];
+            Dl_info dli;
+            const char *src = (dladdr((void *)ve->eci_new_ex, &dli) && dli.dli_fname) ? dli.dli_fname : ve->path;
+            const char *sl = strrchr(src, '/');
+            if (sl && (size_t)(sl - src) < sizeof libdir) {
+                memcpy(libdir, src, (size_t)(sl - src));
+                libdir[sl - src] = 0;
+            } else {
+                snprintf(libdir, sizeof libdir, ".");
+            }
+            snprintf(modpath, sizeof modpath, "%s/libeci_%s.so", libdir, dylib_name);
+            void *mdl = dlopen(modpath, RTLD_NOW | RTLD_LOCAL);
+            logf_("eci: diagnostic dlopen(%s) -> %p (%s)", modpath, mdl, mdl ? "ok" : dlerror());
+        }
         snprintf(err, errlen, "eciNewEx(%#x) failed", dialect);
         goto fail;
     }
