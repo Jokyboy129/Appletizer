@@ -428,7 +428,7 @@ typedef struct {
     ve2_speak_fn ve2_speak;
     ve2_load_resource_fn ve2_load_resource;
     /* ETI Eloquence (Kona) ECI C API. */
-    void (*eci_set_ini)(const char *);
+    void (*eci_set_ini)(const char *, int);
     int (*eci_get_langs)(int *, int *);
     void *(*eci_new_ex)(int);
     void (*eci_delete)(void *);
@@ -499,7 +499,7 @@ static void eci_init_ini(const ve_api *a, const char *lib_path) {
                                     "[%s]\nPath=%s/libeci_%s.so\nVersion=6.1\n\n",
                                     hdr, dir, klangs[i].lib);
         }
-        a->eci_set_ini(ini);
+        a->eci_set_ini(ini, (int)pos);
         int langs[32], n = 32;
         if (a->eci_get_langs) a->eci_get_langs(langs, &n);
         if (n > 0) {
