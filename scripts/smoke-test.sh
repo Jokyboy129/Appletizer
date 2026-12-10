@@ -109,11 +109,8 @@ for kv in en-US_Reed en-US_Shelley en-GB_Reed es-ES_Reed es-MX_Reed fr-FR_Jacque
         voices=$((voices + 1))
     else
         echo "smoke-test: libeci.so $kv: $log" >&2
-        if [ "$kv" = "en-US_Reed" ]; then
-            echo "--- libeci.so _eciSetIniContent & _eciGetAvailableLanguages ---" >&2
-            llvm-objdump -d --disassemble-symbols=eciSetIniContent,eciGetAvailableLanguages "$build/libeci.so" 2>&1 | head -n 60 >&2 || true
-            echo "--- libeci.so log ---" >&2
-            cat "$build/libeci.log" 2>&1 | tail -n 30 >&2 || true
+        if [ "$kv" = "es-MX_Reed" ]; then
+            llvm-objdump -d --disassemble-symbols=DeltaProc_registerLanguages "$build/libeci_esm.so" 2>&1 | head -n 50 >&2 || true
         fi
         failed=1
     fi

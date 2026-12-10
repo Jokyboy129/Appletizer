@@ -468,11 +468,14 @@ static void eci_init_ini(const ve_api *a, const char *lib_path) {
     } else {
         snprintf(dir, sizeof dir, ".");
     }
-    static const struct { int id; const char *dot; const char *lib; } klangs[10] = {
+    static const struct { int id; const char *dot; const char *lib; } klangs[] = {
         { 0x00010000, "1.0", "enu" },
         { 0x00010001, "1.1", "eng" },
         { 0x00020000, "2.0", "esp" },
         { 0x00020001, "2.1", "esm" },
+        { 0x00020002, "2.2", "esm" },
+        { 0x00020003, "2.3", "esm" },
+        { 0x00020004, "2.4", "esm" },
         { 0x00030000, "3.0", "fra" },
         { 0x00030001, "3.1", "frc" },
         { 0x00040000, "4.0", "deu" },
@@ -480,12 +483,13 @@ static void eci_init_ini(const ve_api *a, const char *lib_path) {
         { 0x00070001, "7.1", "ptb" },
         { 0x00090000, "9.0", "fin" },
     };
+    const int nklangs = (int)(sizeof klangs / sizeof klangs[0]);
     /* Try standard ECI section key formats until eciGetAvailableLanguages reports languages. */
     for (int mode = 0; mode < 6; mode++) {
         char *ini = malloc(8192);
         if (!ini) return;
         size_t pos = 0;
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < nklangs; i++) {
             char hdr[32];
             int lang = (klangs[i].id >> 16) & 0xFFFF;
             int dial = klangs[i].id & 0xFFFF;
@@ -808,6 +812,12 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
     free(xml);
 
     e->eci = ve->eci_new_ex(dialect);
+    if (!e->eci && (dialect >> 16) == 2 && (dialect & 0xFFFF) != 0) {
+        for (int alt = 0x00020002; alt <= 0x00020004 && !e->eci; alt++) {
+            e->eci = ve->eci_new_ex(alt);
+            if (e->eci) logf_("eci: dialect %#x opened via %#x", dialect, alt);
+        }
+    }
     if (!e->eci) {
         snprintf(err, errlen, "eciNewEx(%#x) failed", dialect);
         goto fail;
