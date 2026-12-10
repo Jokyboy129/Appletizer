@@ -35,6 +35,7 @@ jobs:
           path: work/firmware
           key: firmware-${{ hashFiles('scripts/fetch-firmware.sh', 'scripts/dsc-extract.py', 'scripts/unpack-ios16-resources.py') }}
           restore-keys: firmware-
+          save-always: true
 
       - name: Cache dynarmic
         uses: actions/cache@v6

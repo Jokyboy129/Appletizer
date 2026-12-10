@@ -9,9 +9,12 @@ from concurrent.futures import ThreadPoolExecutor
 import glob
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
+import tempfile
+import threading
 
 import lief
 
@@ -60,10 +63,93 @@ def main():
 
     ipsw_bin = os.environ.get("IPSW", "ipsw")
 
+    # Parse DSC image table (sorted by base VA) for fallback export/stub lookup.
+    dsc_images = []
+    with open(dsc_path, "rb") as f:
+        hdr = f.read(0x200)
+        img_off, img_cnt = struct.unpack_from("<II", hdr, 0x18)
+        if img_cnt == 0 and len(hdr) >= 0x1C8:
+            img_off, img_cnt = struct.unpack_from("<II", hdr, 0x1C0)
+        if img_off and img_cnt:
+            f.seek(img_off)
+            entries = [struct.unpack("<QQQII", f.read(32)) for _ in range(img_cnt)]
+            for addr, _, _, poff, _ in entries:
+                f.seek(poff)
+                raw_name = f.read(256).split(b"\x00", 1)[0].decode("utf-8", "replace")
+                dsc_images.append((addr, raw_name))
+            dsc_images.sort(key=lambda x: x[0])
+
+    image_sym_cache = {}
+    image_cache_lock = threading.Lock()
+    fallback_tmp = tempfile.TemporaryDirectory(prefix="dsc-fb-")
+
+    def lookup_in_owner_image(va):
+        # Find image with largest base VA <= va.
+        owner = None
+        for addr, name in dsc_images:
+            if addr <= va:
+                owner = name
+            else:
+                break
+        if not owner:
+            return None
+        with image_cache_lock:
+            if owner not in image_sym_cache:
+                va_to_sym = {}
+                try:
+                    base_name = os.path.basename(owner)
+                    out_dir = os.path.join(fallback_tmp.name, f"img_{len(image_sym_cache)}")
+                    os.makedirs(out_dir, exist_ok=True)
+                    subprocess.run(
+                        [ipsw_bin, "dyld", "extract", "--slide", dsc_path, owner, "--output", out_dir],
+                        check=True, capture_output=True, text=True,
+                    )
+                    img_path = os.path.join(out_dir, base_name)
+                    ob = lief.MachO.parse(img_path).at(0)
+                    tseg = ob.get_segment("__TEXT")
+                    tbase = tseg.virtual_address if tseg else 0
+                    if ob.has_dyld_exports_trie:
+                        for exp in ob.dyld_exports_trie.exports:
+                            nm = exp.symbol.name if exp.symbol else ""
+                            if nm:
+                                va_to_sym[tbase + exp.address] = nm
+                    for s in ob.symbols:
+                        if s.value and s.name and s.value not in va_to_sym:
+                            va_to_sym[s.value] = s.name
+                    # Also map __TEXT,__stubs entries via LC_DYSYMTAB indirect symbols.
+                    raw_b2 = open(img_path, "rb").read()
+                    ncmds, = struct.unpack_from("<I", raw_b2, 16)
+                    pos = 32
+                    symoff = stroff = indoff = nind = 0
+                    for _ in range(ncmds):
+                        cmd, csz = struct.unpack_from("<II", raw_b2, pos)
+                        if cmd == 0x02:
+                            symoff, _, stroff, _ = struct.unpack_from("<IIII", raw_b2, pos + 8)
+                        elif cmd == 0x0B:
+                            indoff, nind = struct.unpack_from("<II", raw_b2, pos + 56)
+                        pos += csz
+                    stubs_s = ob.get_section("__TEXT", "__stubs")
+                    if stubs_s and indoff and nind:
+                        ind = struct.unpack_from(f"<{nind}I", raw_b2, indoff)
+                        for i in range(stubs_s.size // 12):
+                            sidx = ind[stubs_s.reserved1 + i]
+                            if sidx < 0x40000000:
+                                strx, = struct.unpack_from("<I", raw_b2, symoff + sidx * 16)
+                                end = raw_b2.index(b"\x00", stroff + strx)
+                                nm = raw_b2[stroff + strx:end].decode("utf-8", "replace")
+                                if nm:
+                                    va_to_sym.setdefault(stubs_s.virtual_address + i * 12, nm)
+                except Exception as exc:
+                    print(f"dsc-extract: fallback inspect {owner} failed: {exc}", file=sys.stderr)
+                image_sym_cache[owner] = va_to_sym
+            return image_sym_cache[owner].get(va)
+
     def a2s_sym_addend(va):
         res = subprocess.run([ipsw_bin, "dyld", "a2s", dsc_path, hex(va)], capture_output=True, text=True)
-        lines = (res.stdout.strip() or res.stderr.strip()).splitlines()
+        raw_out = (res.stdout.strip() or res.stderr.strip())
+        lines = raw_out.splitlines()
         line = lines[-1] if lines else ""
+        line = re.sub(r"\x1b\[[0-9;]*m", "", line)
         rest = line.split(":", 1)[-1].strip() if ":" in line else "?"
         toks = rest.split()
         sym = toks[0] if toks else "?"
@@ -120,6 +206,7 @@ def main():
 
     def resolve_island(tgt):
         cur = tgt
+        chain = []
         sym = "?"
         for _ in range(4):
             try:
@@ -129,10 +216,19 @@ def main():
             if nxt == cur:
                 break
             cur = nxt
+            chain.append(cur)
             sym = a2s_one(cur)
             if sym != "?" and sym.startswith("_"):
                 break
         if sym == "?" or not sym.startswith("_"):
+            for va in chain:
+                fb = lookup_in_owner_image(va)
+                if fb and fb.startswith("_"):
+                    print(f"dsc-extract: fallback {tgt:#x} -> {va:#x} = {fb}", file=sys.stderr)
+                    sym = fb
+                    break
+        if sym == "?" or not sym.startswith("_"):
+            print(f"dsc-extract: UNRESOLVED {tgt:#x} chain={[hex(v) for v in chain]} last_a2s={sym!r}", file=sys.stderr)
             sym = f"_m2e_unresolved_{cur:x}"
         return f"{tgt:#x}", sym
 
@@ -221,6 +317,7 @@ def main():
     }
     with open(out_json, "w") as f:
         json.dump(meta, f, indent=2, sort_keys=True)
+    fallback_tmp.cleanup()
     print(f"dsc-extract: {len(island_syms)} stub islands, {len(ext_got_syms)} ext GOT slots, {len(ext_data_syms)} ext data ptrs -> {out_json}")
 
 
