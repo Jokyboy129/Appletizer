@@ -856,14 +856,33 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
                 logf_("eci: diag esm getObject(2) -> %d eng=%p", ok, eng);
                 if (ok && eng) {
                     void **vt = *(void ***)eng;
+                    uint32_t *w = (uint32_t *)eng;
                     int rs = ((int (*)(void *))vt[3])(eng);
+                    uint32_t before[12];
+                    memcpy(before, w, sizeof before);
                     int rc = ((int (*)(void *, const char *))vt[6])(eng, "`v1 `ts0 `da0 `ty1 `pp0");
+                    for (int i = 2; i < 12; i++) {
+                        if (before[i] == 0 && w[i] == 1) {
+                            logf_("eci: diag esm stopped flag at word %d (off %d)", i, i * 4);
+                            w[i] = 0;
+                        }
+                    }
                     int efrom = -1, ecode = -1, got = 0;
                     char ebuf[256] = {0};
-                    ((int (*)(void *, int *, int *))vt[7])(eng, &efrom, &ecode);
-                    ((int (*)(void *, char *, int, int *))vt[10])(eng, ebuf, 255, &got);
-                    logf_("eci: diag esm Start=%d Cmd=%d LastErr=(%d,%d) Msg(%d)='%s'",
-                          rs, rc, efrom, ecode, got, ebuf);
+                    int rl = ((int (*)(void *, int *, int *))vt[7])(eng, &efrom, &ecode);
+                    int rm = ((int (*)(void *, char *, int, int *))vt[10])(eng, ebuf, 255, &got);
+                    logf_("eci: diag esm Start=%d Cmd=%d rl=%d rm=%d LastErr=(%d,%d) Msg(%d)='%s'",
+                          rs, rc, rl, rm, efrom, ecode, got, ebuf);
+                    static const char *cmds[] = { "", "`v1", "`ts0", "`da0", "`ty1", "`pp0", "hola" };
+                    for (int c = 0; c < 7; c++) {
+                        void *e2 = NULL;
+                        if (get_obj(2, &e2) && e2) {
+                            void **vt2 = *(void ***)e2;
+                            int s2 = ((int (*)(void *))vt2[3])(e2);
+                            int r2c = ((int (*)(void *, const char *))vt2[6])(e2, cmds[c]);
+                            logf_("eci: diag esm test[%s] Start=%d Cmd=%d", cmds[c], s2, r2c);
+                        }
+                    }
                 }
             }
         }

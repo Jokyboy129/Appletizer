@@ -110,11 +110,15 @@ for kv in en-US_Reed en-US_Shelley en-GB_Reed es-ES_Reed es-MX_Reed fr-FR_Jacque
     else
         echo "smoke-test: libeci.so $kv: $log" >&2
         if [ "$kv" = "es-MX_Reed" ]; then
-            echo "--- SynthThread::initialize ---" >&2
-            init_sym=$(nm -D "$build/libeci.so" | awk '/SynthThread.*initialize/{print $3; exit}')
-            [ -n "$init_sym" ] && llvm-objdump -d --disassemble-symbols="$init_sym" "$build/libeci.so" 2>&1 | head -n 140 >&2 || true
-            echo "--- libeci_esp PT_LOAD ---" >&2
-            readelf -lW "$build/libeci_esp.so" >&2 || true
+            echo "--- esm vs esp meta diff ---" >&2
+            "$M2E_PYTHON" -I -c '
+import json, sys
+a, b = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+for k in ("island_syms", "ext_got_syms", "ext_data_syms"):
+    sa = set(str(v) for v in a.get(k, {}).values())
+    sb = set(str(v) for v in b.get(k, {}).values())
+    print(k, "esm-only:", sorted(sa - sb), "esp-only:", sorted(sb - sa))
+' "$fw/ios16/kona/esm-meta.json" "$fw/ios16/kona/esp-meta.json" >&2 || true
         fi
         failed=1
     fi
