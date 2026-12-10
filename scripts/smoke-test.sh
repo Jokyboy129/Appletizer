@@ -110,15 +110,69 @@ for kv in en-US_Reed en-US_Shelley en-GB_Reed es-ES_Reed es-MX_Reed fr-FR_Jacque
     else
         echo "smoke-test: libeci.so $kv: $log" >&2
         if [ "$kv" = "es-MX_Reed" ]; then
-            echo "--- esm vs esp meta diff ---" >&2
+            echo "--- esm vs esp binary audit ---" >&2
             "$M2E_PYTHON" -I -c '
-import json, sys
-a, b = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
-for k in ("island_syms", "ext_got_syms", "ext_data_syms"):
-    sa = set(str(v) for v in a.get(k, {}).values())
-    sb = set(str(v) for v in b.get(k, {}).values())
-    print(k, "esm-only:", sorted(sa - sb), "esp-only:", sorted(sb - sa))
-' "$fw/ios16/kona/esm-meta.json" "$fw/ios16/kona/esp-meta.json" >&2 || true
+import json, struct, sys, lief
+for name in ("esm", "esp"):
+    p = f"{sys.argv[1]}/{name}.dylib"
+    meta = json.load(open(f"{sys.argv[1]}/{name}-meta.json"))
+    b = lief.MachO.parse(p).at(0)
+    print(f"=== {name} ===")
+    for s in b.segments:
+        if s.name != "__LINKEDIT":
+            print(f"  seg {s.name}: {s.virtual_address:#x}..{s.virtual_address+s.virtual_size:#x} (sz={s.virtual_size:#x})")
+            for sec in s.sections:
+                print(f"    sec {sec.name}: {sec.virtual_address:#x} sz={sec.size:#x} off%8={sec.virtual_address%8}")
+    # Check unrewritten out-of-image ADRP instructions in .m2e_text
+    tsec = b.get_section("__TEXT", "__text")
+    code = bytes(tsec.content)
+    tbase = tsec.virtual_address
+    seg_pages = [(s.virtual_address & ~0xFFF, (s.virtual_address + s.virtual_size + 0xFFF) & ~0xFFF)
+                 for s in b.segments if s.name != "__LINKEDIT"]
+    ext_got = {int(k, 0) for k in meta["ext_got_syms"]}
+    missed_adrp = []
+    for off in range(0, len(code), 4):
+        insn = struct.unpack_from("<I", code, off)[0]
+        if (insn & 0x9F000000) != 0x90000000: continue
+        imm = (((insn >> 5) & 0x7FFFF) << 2) | ((insn >> 29) & 3)
+        if imm & (1 << 20): imm -= 1 << 21
+        page = ((tbase + off) & ~0xFFF) + (imm << 12)
+        if any(lo <= page < hi for lo, hi in seg_pages): continue
+        rd = insn & 0x1F
+        matched = False
+        for k in range(1, 9):
+            if off + 4*k >= len(code): break
+            u = struct.unpack_from("<I", code, off + 4*k)[0]
+            if ((u >> 5) & 0x1F) == rd and (u & 0xFFC00000) == 0xF9400000:
+                if page + ((u >> 10) & 0xFFF) * 8 in ext_got:
+                    matched = True
+                break
+        if not matched:
+            nxt = [hex(struct.unpack_from("<I", code, off + 4*k)[0]) for k in range(1, 5) if off + 4*k < len(code)]
+            missed_adrp.append((hex(tbase + off), hex(page), rd, nxt))
+    print(f"  missed out-of-image ADRP: {len(missed_adrp)} sample={missed_adrp[:10]}")
+    # Check DSC-like pointers in __DATA_CONST/__DATA not covered by internal rebase or ext_data_syms
+    ranges = [(s.virtual_address, s.virtual_address + s.virtual_size) for s in b.segments if s.name != "__LINKEDIT"]
+    ext_data = meta.get("ext_data_syms", {})
+    unhandled_ptrs = []
+    for segname in ("__DATA_CONST", "__DATA"):
+        seg = b.get_segment(segname)
+        for sec in seg.sections:
+            if sec.name in ("__got", "__bss", "__common"): continue
+            sc = bytes(sec.content)
+            for off in range(0, len(sc) - 7, 4):
+                sv = struct.unpack_from("<Q", sc, off)[0]
+                if 0x180000000 <= sv < 0x260000000:
+                    in_img = any(lo <= sv < hi for lo, hi in ranges)
+                    in_ext = f"{segname},{sec.name},{off}" in ext_data
+                    if (off % 8 != 0) or (not in_img and not in_ext):
+                        unhandled_ptrs.append((segname, sec.name, off, hex(sv), in_img, in_ext))
+    print(f"  unhandled DSC ptrs: {len(unhandled_ptrs)} sample={unhandled_ptrs[:10]}")
+' "$fw/ios16/kona" >&2 || true
+            echo "--- stub.s stats ---" >&2
+            for n in esm esp; do
+                echo "$n: quads=$(grep -c '\.quad' "$build/m2e-libeci_$n/stub.s") init=$(readelf -SW "$build/libeci_$n.so" | grep init_array || echo none) relas=$(readelf -rW "$build/libeci_$n.so" | wc -l)" >&2
+            done
         fi
         failed=1
     fi
