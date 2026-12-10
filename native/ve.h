@@ -215,14 +215,14 @@ typedef struct {
 typedef struct {
     ve_err (*open)(void *cls, void *heap, void **out);
     ve_err (*close)(void *th);
-    ve_err (*start)(void *th, void (*fn)(void *), void *arg);
-    ve_err (*join)(void *th);
-    ve_err (*sleep)(uint32_t ms);
-    uint64_t (*id)(void);
+    ve_err (*start)(void *th, void *(*fn)(void *), void *arg, size_t stack_size);
+    ve_err (*join)(void *th, void **retval);
+    ve_err (*sleep)(void *th, uint32_t ms);
+    ve_err (*id)(void *th, uint32_t *out_id);
 } ve2_thread_if;
 
 typedef struct {
-    ve_err (*open)(void *cls, void *heap, uint32_t initial, void **out);
+    ve_err (*open)(void *cls, void *heap, int32_t initial, int32_t max_count, void **out);
     ve_err (*close)(void *sem);
     ve_err (*acquire)(void *sem);
     ve_err (*release)(void *sem);

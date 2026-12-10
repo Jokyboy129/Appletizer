@@ -44,42 +44,48 @@ for pair in "libvmobile.so:$fw/ios4/TTSResources" "libvauto.so:$fw/ios6/TTSResou
     fi
 done
 
-# Verify VE 2 (libve2.so) on a live iOS 16 compact voice from catalog.json.
-ve2_url=$("$M2E_PYTHON" -I -c '
+# Verify VE 2 (libve2.so) on both a compact voice and a multi-threaded enhanced voice.
+for spec in "en-US::compact" "de-DE:Viktor:enhanced"; do
+    ve2_url=$("$M2E_PYTHON" -I -c '
 import json, sys
+lang, name, fp = sys.argv[2].split(":")
 cat = json.load(open(sys.argv[1]))
 for p in cat["packs"]:
-    if p["engine"] == "ve2" and p["language"] == "en-US" and p["voices"][0]["footprint"] == "compact":
+    if p["engine"] == "ve2" and p["language"] == lang and p["voices"][0]["footprint"] == fp and (not name or p["name"] == name):
         print(p["url"]); break
-' "$root/android/app/src/main/assets/catalog.json")
-if [ -n "$ve2_url" ]; then
-    mkdir -p "$out/ve2"
-    curl -fsSL "$ve2_url" -o "$out/ve2.zip"
-    7zz x -y -bso0 -bsp0 -o"$out/ve2" "$out/ve2.zip"
-    ve2_dir=$(dirname "$(find "$out/ve2" -name '*.hdr' | head -1)")
-    hdr=$(find "$ve2_dir" -maxdepth 1 -name '*.hdr' | head -1)
-    [ "$hdr" = "$ve2_dir/broker.hdr" ] || mv "$hdr" "$ve2_dir/broker.hdr"
-    log=$(LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
-        -e "$build/libve2.so" -v "$ve2_dir" -c "$fw/ios16/TTSResources/common" -o "$out/out.wav" "1, 2, 3." 2>&1) || true
-    n=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$log")
-    if [ "${n:-0}" -gt 0 ]; then
-        voices=$((voices + 1))
-        echo "smoke-test: libve2.so: $log"
-    else
-        echo "smoke-test: libve2.so: $log" >&2
-        failed=1
+' "$root/android/app/src/main/assets/catalog.json" "$spec")
+    if [ -n "$ve2_url" ]; then
+        rm -rf "$out/ve2" "$out/ve2.zip"
+        mkdir -p "$out/ve2"
+        curl -fsSL "$ve2_url" -o "$out/ve2.zip"
+        7zz x -y -bso0 -bsp0 -o"$out/ve2" "$out/ve2.zip"
+        ve2_dir=$(dirname "$(find "$out/ve2" -name '*.hdr' | head -1)")
+        hdr=$(find "$ve2_dir" -maxdepth 1 -name '*.hdr' | head -1)
+        [ "$hdr" = "$ve2_dir/broker.hdr" ] || mv "$hdr" "$ve2_dir/broker.hdr"
+        log=$(LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+            -e "$build/libve2.so" -v "$ve2_dir" -c "$fw/ios16/TTSResources/common" -o "$out/out.wav" "1, 2, 3." 2>&1) || true
+        n=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$log")
+        if [ "${n:-0}" -gt 0 ]; then
+            voices=$((voices + 1))
+            echo "smoke-test: libve2.so ($spec): $log"
+        else
+            echo "smoke-test: libve2.so ($spec): $log" >&2
+            failed=1
+        fi
+        if [ "$spec" = "en-US::compact" ]; then
+            if LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+                -e "$build/libve2.so" -v "$ve2_dir" -c "$fw/ios16/TTSResources/common" -o "$out/out.wav" "" 2>&1 | grep -q "synthesis failed"; then
+                echo "smoke-test: libve2.so: empty text failed" >&2
+                failed=1
+            fi
+            if ! LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+                -e "$build/libve2.so" -v "$ve2_dir" -c "$fw/ios16/TTSResources/common" -o "$out/out.wav" "Party 🎉 tonight." 2>&1 | grep -q " samples"; then
+                echo "smoke-test: libve2.so: emoji text failed" >&2
+                failed=1
+            fi
+        fi
     fi
-    if LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
-        -e "$build/libve2.so" -v "$ve2_dir" -c "$fw/ios16/TTSResources/common" -o "$out/out.wav" "" 2>&1 | grep -q "synthesis failed"; then
-        echo "smoke-test: libve2.so: empty text failed" >&2
-        failed=1
-    fi
-    if ! LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
-        -e "$build/libve2.so" -v "$ve2_dir" -c "$fw/ios16/TTSResources/common" -o "$out/out.wav" "Party 🎉 tonight." 2>&1 | grep -q " samples"; then
-        echo "smoke-test: libve2.so: emoji text failed" >&2
-        failed=1
-    fi
-fi
+done
 
 [ "$failed" = 0 ] || exit 1
 echo "smoke-test: $voices voices spoke on five engines, empty and emoji text ok"

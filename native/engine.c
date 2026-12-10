@@ -322,15 +322,8 @@ static const ve2_mapping_if ve2_mapping = {
 typedef struct {
     pthread_t tid;
     int started;
-    void (*fn)(void *);
-    void *arg;
 } ve2_thread;
 
-static void *ve2_th_entry(void *p) {
-    ve2_thread *t = p;
-    t->fn(t->arg);
-    return NULL;
-}
 static ve_err ve2_th_open(void *cls, void *heap, void **out) {
     (void)cls; (void)heap;
     if (!out) return VE2_E_ARG;
@@ -343,40 +336,54 @@ static ve_err ve2_th_close(void *th) {
     free(th);
     return VE_OK;
 }
-static ve_err ve2_th_start(void *th, void (*fn)(void *), void *arg) {
+static ve_err ve2_th_start(void *th, void *(*fn)(void *), void *arg, size_t stack_size) {
     ve2_thread *t = th;
     if (!t || !fn) return VE2_E_ARG;
-    t->fn = fn;
-    t->arg = arg;
-    if (pthread_create(&t->tid, NULL, ve2_th_entry, t)) return VE2_E_SYSTEM;
+    pthread_attr_t attr, *ap = NULL;
+    if (stack_size > 1024 * 1024) {
+        pthread_attr_init(&attr);
+        pthread_attr_setstacksize(&attr, stack_size);
+        ap = &attr;
+    }
+    int r = pthread_create(&t->tid, ap, fn, arg);
+    if (ap) pthread_attr_destroy(&attr);
+    if (r) return VE2_E_SYSTEM;
     t->started = 1;
     return VE_OK;
 }
-static ve_err ve2_th_join(void *th) {
+static ve_err ve2_th_join(void *th, void **retval) {
     ve2_thread *t = th;
     if (!t) return VE2_E_ARG;
     if (t->started) {
-        pthread_join(t->tid, NULL);
+        void *ret = NULL;
+        int r = pthread_join(t->tid, &ret);
         t->started = 0;
+        if (retval) *retval = ret;
+        if (r) return VE2_E_SYSTEM;
     }
     return VE_OK;
 }
-static ve_err ve2_th_sleep(uint32_t ms) {
+static ve_err ve2_th_sleep(void *th, uint32_t ms) {
+    (void)th;
     struct timespec ts = { ms / 1000, (long)(ms % 1000) * 1000000L };
     nanosleep(&ts, NULL);
     return VE_OK;
 }
-static uint64_t ve2_th_id(void) { return (uint64_t)(uintptr_t)pthread_self(); }
+static ve_err ve2_th_id(void *th, uint32_t *out_id) {
+    (void)th;
+    if (out_id) *out_id = (uint32_t)(uintptr_t)pthread_self();
+    return VE_OK;
+}
 static const ve2_thread_if ve2_thread_ops = {
     ve2_th_open, ve2_th_close, ve2_th_start, ve2_th_join, ve2_th_sleep, ve2_th_id,
 };
 
-static ve_err ve2_sm_open(void *cls, void *heap, uint32_t initial, void **out) {
-    (void)cls; (void)heap;
-    if (!out) return VE2_E_ARG;
+static ve_err ve2_sm_open(void *cls, void *heap, int32_t initial, int32_t max_count, void **out) {
+    (void)cls; (void)heap; (void)max_count;
+    if (!out || initial < 0) return VE2_E_ARG;
     sem_t *s = malloc(sizeof *s);
     if (!s) return VE2_E_NOMEM;
-    if (sem_init(s, 0, initial)) { free(s); return VE2_E_SYSTEM; }
+    if (sem_init(s, 0, (unsigned)initial)) { free(s); return VE2_E_SYSTEM; }
     *out = s;
     return VE_OK;
 }
