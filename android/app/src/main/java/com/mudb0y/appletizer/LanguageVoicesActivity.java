@@ -37,10 +37,11 @@ public class LanguageVoicesActivity extends Activity {
     private VoiceStore store;
     private String language;
     private final List<Row> rows = new ArrayList<>();
+    private ListView list;
     private VoiceAdapter adapter;
     private TextToSpeech tts;
     private volatile boolean ttsReady;
-    private final Runnable refresh = () -> runOnUiThread(this::rebuild);
+    private final Runnable refresh = () -> runOnUiThread(this::updateVisibleRows);
 
     private static final class Row {
         final VoiceStore.Generation header;
@@ -71,7 +72,7 @@ public class LanguageVoicesActivity extends Activity {
         ActionBar ab = getActionBar();
         if (ab != null) ab.setDisplayHomeAsUpEnabled(true);
 
-        ListView list = new ListView(this);
+        list = new ListView(this);
         list.setItemsCanFocus(true);
         list.setClipToPadding(false);
         list.setPadding(0, 0, 0, dp(16));
@@ -87,7 +88,11 @@ public class LanguageVoicesActivity extends Activity {
     protected void onResume() {
         super.onResume();
         DownloadService.addListener(refresh);
-        rebuild();
+        if (rows.isEmpty()) {
+            rebuild();
+        } else {
+            updateVisibleRows();
+        }
     }
 
     @Override
@@ -124,6 +129,21 @@ public class LanguageVoicesActivity extends Activity {
             rows.add(new Row(v));
         }
         adapter.notifyDataSetChanged();
+    }
+
+    private void updateVisibleRows() {
+        if (list == null) return;
+        VoiceStore.Voice def = store.best(language);
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View child = list.getChildAt(i);
+            Object tag = child.getTag();
+            if (child instanceof LinearLayout && tag instanceof VoiceHolder) {
+                VoiceHolder h = (VoiceHolder) tag;
+                if (h.voice != null) {
+                    bindVoiceView((LinearLayout) child, h, h.voice, def);
+                }
+            }
+        }
     }
 
     private boolean busy(VoiceStore.Pack p) {
@@ -180,7 +200,7 @@ public class LanguageVoicesActivity extends Activity {
         if (v.installed()) {
             if (tts != null) tts.stop();
             store.setDefault(v);
-            rebuild();
+            updateVisibleRows();
             host.announceForAccessibility(getString(R.string.announced_selected, spokenTitle(v)));
             return;
         }
@@ -220,7 +240,7 @@ public class LanguageVoicesActivity extends Activity {
                 .setPositiveButton(R.string.remove_confirm_ok, (d, which) -> {
                     AppletizerTtsService.evict(p);
                     VoiceStore.deleteTree(store.packDir(p));
-                    rebuild();
+                    updateVisibleRows();
                     getWindow().getDecorView().announceForAccessibility(
                             getString(R.string.announced_removed, spokenTitle(v)));
                 })
@@ -359,88 +379,73 @@ public class LanguageVoicesActivity extends Activity {
 
                 h = new VoiceHolder(title, sub, badge);
                 root.setTag(h);
-            }
-
-            VoiceStore.Voice v = row.voice;
-            VoiceStore.Voice def = store.best(language);
-            boolean isDefault = def != null && def.id().equals(v.id());
-            boolean isBusy = busy(v.pack);
-            boolean isInstalled = v.installed();
-            DownloadService.State state = v.pack == null ? null : DownloadService.state(v.pack);
-            boolean isFailed = state != null && state.phase == DownloadService.Phase.FAILED;
-
-            h.title.setText(rowTitle(v));
-            h.title.setTypeface(null, isDefault ? Typeface.BOLD : Typeface.NORMAL);
-            h.sub.setText(statusLine(v, isDefault));
-
-            if (isDefault && !isBusy) {
-                h.badge.setText("\u2713");
-                h.badge.setTextColor(Color.parseColor("#1B5E20"));
-            } else if (isBusy) {
-                h.badge.setText("\u2026");
-                h.badge.setTextColor(Color.DKGRAY);
-            } else if (!isInstalled) {
-                h.badge.setText("\u2193");
-                h.badge.setTextColor(Color.DKGRAY);
-            } else {
-                h.badge.setText("");
-            }
-
-            root.setSelected(isDefault);
-            root.setOnClickListener(view -> onVoiceTap(view, v));
-            root.setOnLongClickListener(view -> {
-                showContextMenu(v);
-                return true;
-            });
-
-            root.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-                @Override
-                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
-                    super.onInitializeAccessibilityNodeInfo(host, info);
-                    info.setSelected(isDefault);
-                    if (isInstalled && !isBusy) {
-                        if (!isDefault) {
+                root.setOnClickListener(view -> {
+                    if (h.voice != null) onVoiceTap(view, h.voice);
+                });
+                root.setOnLongClickListener(view -> {
+                    if (h.voice != null) showContextMenu(h.voice);
+                    return true;
+                });
+                root.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                    @Override
+                    public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        VoiceStore.Voice v = h.voice;
+                        if (v == null) return;
+                        VoiceStore.Voice def = store.best(language);
+                        boolean isDefault = def != null && def.id().equals(v.id());
+                        boolean isBusy = busy(v.pack);
+                        boolean isInstalled = v.installed();
+                        DownloadService.State state = v.pack == null ? null : DownloadService.state(v.pack);
+                        boolean isFailed = state != null && state.phase == DownloadService.Phase.FAILED;
+                        info.setSelected(isDefault);
+                        if (isInstalled && !isBusy) {
+                            if (!isDefault) {
+                                info.addAction(new AccessibilityAction(
+                                        AccessibilityNodeInfo.ACTION_CLICK,
+                                        getString(R.string.a11y_action_select)));
+                            }
+                            info.addAction(new AccessibilityAction(
+                                    R.id.action_sample,
+                                    getString(R.string.action_sample)));
+                            if (v.pack != null) {
+                                info.addAction(new AccessibilityAction(
+                                        R.id.action_remove,
+                                        getString(R.string.action_remove)));
+                            }
+                        } else if (isBusy) {
+                            info.addAction(new AccessibilityAction(
+                                    R.id.action_cancel_download,
+                                    getString(R.string.action_cancel_download)));
+                        } else if (v.pack != null) {
                             info.addAction(new AccessibilityAction(
                                     AccessibilityNodeInfo.ACTION_CLICK,
-                                    getString(R.string.a11y_action_select)));
+                                    getString(isFailed ? R.string.a11y_action_retry : R.string.a11y_action_download)));
                         }
-                        info.addAction(new AccessibilityAction(
-                                R.id.action_sample,
-                                getString(R.string.action_sample)));
-                        if (v.pack != null) {
-                            info.addAction(new AccessibilityAction(
-                                    R.id.action_remove,
-                                    getString(R.string.action_remove)));
+                    }
+
+                    @Override
+                    public boolean performAccessibilityAction(View host, int action, Bundle args) {
+                        VoiceStore.Voice v = h.voice;
+                        if (v == null) return super.performAccessibilityAction(host, action, args);
+                        if (action == R.id.action_sample) {
+                            hear(v);
+                            return true;
                         }
-                    } else if (isBusy) {
-                        info.addAction(new AccessibilityAction(
-                                R.id.action_cancel_download,
-                                getString(R.string.action_cancel_download)));
-                    } else if (v.pack != null) {
-                        info.addAction(new AccessibilityAction(
-                                AccessibilityNodeInfo.ACTION_CLICK,
-                                getString(isFailed ? R.string.a11y_action_retry : R.string.a11y_action_download)));
+                        if (action == R.id.action_remove) {
+                            confirmRemove(v);
+                            return true;
+                        }
+                        if (action == R.id.action_cancel_download) {
+                            cancelDownload(v.pack);
+                            return true;
+                        }
+                        return super.performAccessibilityAction(host, action, args);
                     }
-                }
+                });
+            }
 
-                @Override
-                public boolean performAccessibilityAction(View host, int action, Bundle args) {
-                    if (action == R.id.action_sample) {
-                        hear(v);
-                        return true;
-                    }
-                    if (action == R.id.action_remove) {
-                        confirmRemove(v);
-                        return true;
-                    }
-                    if (action == R.id.action_cancel_download) {
-                        cancelDownload(v.pack);
-                        return true;
-                    }
-                    return super.performAccessibilityAction(host, action, args);
-                }
-            });
-
+            bindVoiceView(root, h, row.voice, store.best(language));
             return root;
         }
 
@@ -459,10 +464,54 @@ public class LanguageVoicesActivity extends Activity {
         }
     }
 
+    private void bindVoiceView(LinearLayout root, VoiceHolder h, VoiceStore.Voice v, VoiceStore.Voice def) {
+        h.voice = v;
+        boolean isDefault = def != null && def.id().equals(v.id());
+        boolean isBusy = busy(v.pack);
+        boolean isInstalled = v.installed();
+
+        String newTitle = rowTitle(v);
+        if (!newTitle.contentEquals(h.title.getText())) {
+            h.title.setText(newTitle);
+        }
+        int wantStyle = isDefault ? Typeface.BOLD : Typeface.NORMAL;
+        if (h.title.getTypeface() == null || h.title.getTypeface().getStyle() != wantStyle) {
+            h.title.setTypeface(null, wantStyle);
+        }
+        String newSub = statusLine(v, isDefault);
+        if (!newSub.contentEquals(h.sub.getText())) {
+            h.sub.setText(newSub);
+        }
+
+        String wantBadge;
+        int wantColor;
+        if (isDefault && !isBusy) {
+            wantBadge = "\u2713";
+            wantColor = Color.parseColor("#1B5E20");
+        } else if (isBusy) {
+            wantBadge = "\u2026";
+            wantColor = Color.DKGRAY;
+        } else if (!isInstalled) {
+            wantBadge = "\u2193";
+            wantColor = Color.DKGRAY;
+        } else {
+            wantBadge = "";
+            wantColor = Color.DKGRAY;
+        }
+        if (!wantBadge.contentEquals(h.badge.getText())) {
+            h.badge.setText(wantBadge);
+        }
+        h.badge.setTextColor(wantColor);
+        if (root.isSelected() != isDefault) {
+            root.setSelected(isDefault);
+        }
+    }
+
     private static final class VoiceHolder {
         final TextView title;
         final TextView sub;
         final TextView badge;
+        VoiceStore.Voice voice;
 
         VoiceHolder(TextView title, TextView sub, TextView badge) {
             this.title = title;
