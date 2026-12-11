@@ -350,6 +350,7 @@ public class DownloadService extends Service {
     }
 
     private static void untarRot13(InputStream in, File dest) throws IOException {
+        if (!dest.isDirectory() && !dest.mkdirs()) throw new IOException("cannot create " + dest);
         byte[] h = new byte[512];
         byte[] buf = new byte[1 << 16];
         String longName = null;
