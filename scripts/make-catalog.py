@@ -181,28 +181,50 @@ def mac_packs():
         name = f["NAME"]
         lang = f["LOCALE"].replace("_", "-")
         size = pkg["Size"]
-        voices = (
-            [
-                {"folder": "premium", "name": name, "model": "premium", "footprint": "premium"},
-                {"folder": "compact", "name": name, "model": "compact", "footprint": "compact"},
+        url = pkg["URL"].replace("http://", "https://")
+        if era == "mac109":
+            return [
+                {
+                    "engine": "ve151",
+                    "era": era,
+                    "language": lang,
+                    "name": name,
+                    "voices": [{"folder": "", "name": name, "model": "premium", "footprint": "premium"}],
+                    "url": url,
+                    "bytes": size,
+                    "unpacked": size,
+                    "sha1": "",
+                },
+                {
+                    "engine": "ve131",
+                    "era": era,
+                    "language": lang,
+                    "name": name,
+                    "voices": [{"folder": "", "name": name, "model": "compact", "footprint": "compact"}],
+                    "url": url,
+                    "bytes": size,
+                    "unpacked": size,
+                    "sha1": "",
+                },
             ]
-            if era == "mac109"
-            else [{"folder": "", "name": name, "model": "premium", "footprint": "premium"}]
-        )
-        return {
+        return [{
             "engine": engine,
             "era": era,
             "language": lang,
             "name": name,
-            "voices": voices,
-            "url": pkg["URL"].replace("http://", "https://"),
+            "voices": [{"folder": "", "name": name, "model": "premium", "footprint": "premium"}],
+            "url": url,
             "bytes": size,
             "unpacked": size,
             "sha1": "",
-        }
+        }]
 
     with concurrent.futures.ThreadPoolExecutor(16) as ex:
-        return [p for p in ex.map(describe, prods.items()) if p]
+        out = []
+        for res in ex.map(describe, prods.items()):
+            if res:
+                out.extend(res)
+        return out
 
 
 if __name__ == "__main__":
