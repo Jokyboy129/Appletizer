@@ -187,8 +187,7 @@ def mac_packs():
             "language": lang,
             "name": name,
             "voices": [
-                {"folder": "premium", "name": name, "model": "premium", "footprint": "premium"},
-                {"folder": "compact", "name": name, "model": "compact", "footprint": "compact"},
+                {"folder": "", "name": name, "model": "premium", "footprint": "premium"},
             ],
             "url": pkg["URL"].replace("http://", "https://"),
             "bytes": size,

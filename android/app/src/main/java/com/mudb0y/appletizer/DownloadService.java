@@ -298,7 +298,7 @@ public class DownloadService extends Service {
         }
         boolean any = false;
         for (String f : p.folders)
-            if (new File(new File(tmp, f), "broker.hdr").isFile()) any = true;
+            if (new File(f.isEmpty() ? tmp : new File(tmp, f), "broker.hdr").isFile()) any = true;
         if (!any) throw new IOException("the package has no broker header");
         VoiceStore.deleteTree(dest);
         if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
@@ -335,13 +335,9 @@ public class DownloadService extends Service {
             }
             if (name.equals("TRAILER!!!")) return;
             Matcher w = PKG_PCMWAVE.matcher(name);
-            if (w.find()) {
-                String folder = w.group(1).endsWith("Compact") ? "compact" : "premium";
-                File outDir = new File(tmp, folder);
-                if (!outDir.isDirectory() && !outDir.mkdirs())
-                    throw new IOException("cannot create " + outDir);
+            if (w.find() && !w.group(1).endsWith("Compact")) {
                 BoundedInput member = new BoundedInput(s, size);
-                untarRot13(member, outDir);
+                untarRot13(member, tmp);
                 member.drain();
             } else {
                 skipFully(s, size);
@@ -383,19 +379,12 @@ public class DownloadService extends Service {
             }
             if (longName != null) { name = longName; longName = null; }
             if (type == '0' || type == 0) {
-                String rel = rot13(name);
-                if (rel.startsWith("./")) rel = rel.substring(2);
-                if (!rel.isEmpty() && !rel.contains("..") && !rel.endsWith(".plist")) {
-                    String[] parts = rel.split("/");
-                    String leaf = parts[parts.length - 1];
+                int slash = name.lastIndexOf('/');
+                String leaf = rot13(slash >= 0 ? name.substring(slash + 1) : name);
+                if (!leaf.isEmpty() && !leaf.equals(".") && !leaf.equals("..")
+                        && !leaf.contains("/") && !leaf.endsWith(".plist")) {
                     if (leaf.equals("broker.hdr.asset") || leaf.endsWith(".hdr")) leaf = "broker.hdr";
-                    File dir = dest;
-                    for (int i = 0; i < parts.length - 1; i++) {
-                        if (!parts[i].isEmpty()) dir = new File(dir, parts[i]);
-                    }
-                    if (!dir.isDirectory() && !dir.mkdirs())
-                        throw new IOException("cannot create " + dir);
-                    try (OutputStream out = new FileOutputStream(new File(dir, leaf))) {
+                    try (OutputStream out = new FileOutputStream(new File(dest, leaf))) {
                         long rem = size;
                         while (rem > 0) {
                             int n = in.read(buf, 0, (int) Math.min(buf.length, rem));
@@ -425,6 +414,11 @@ public class DownloadService extends Service {
     }
 
     private static long parseOctal(byte[] b, int off, int len) {
+        if ((b[off] & 0x80) != 0) {
+            long v = 0;
+            for (int i = 1; i < len; i++) v = (v << 8) | (b[off + i] & 0xffL);
+            return v;
+        }
         long v = 0;
         for (int i = off; i < off + len; i++) {
             byte c = b[i];

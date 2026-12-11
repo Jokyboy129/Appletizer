@@ -177,16 +177,10 @@
    "name": "Maged",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Maged",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Maged",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/33/30/041-85131-A_8B3LVYQWFL/jj2lqwuvajnzkdbligdpiw81eyy0b4dv5f/MLV_ar_SA_maged.pkg",
@@ -218,16 +212,10 @@
    "name": "Tarik",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Tarik",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Tarik",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/03/17/041-91721-A_PG64N1OHA5/13gt9w5lqxpyyeiiaulbge7jqyl5vt0gyj/MultiLingualVoice_ar_SA_tarik.pkg",
@@ -526,16 +514,10 @@
    "name": "Zuzana",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Zuzana",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Zuzana",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/15/34/041-85028-A_N9JZ6C72P0/g7ig5jf5xheapdbi0m7vjbatkdayo7e1rf/MLV_cs_CZ_zuzana.pkg",
@@ -550,16 +532,10 @@
    "name": "Zuzana",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Zuzana",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Zuzana",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/63/36/041-85148-A_5XLY6Y9D8C/abfcji7k0t1z0oqum90ub4hyh02c0gho80/MLV_cs_CZ_zuzana.pkg",
@@ -591,16 +567,10 @@
    "name": "Iveta",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Iveta",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Iveta",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/10/47/041-91641-A_CZB05NVWNR/4qnrdxs6wyhxdw48u0b3wzbdaaa9ecwn8l/MultiLingualVoice_cs_CZ_iveta.pkg",
@@ -615,16 +585,10 @@
    "name": "Zuzana",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Zuzana",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Zuzana",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/44/02/041-91670-A_US9E7AMIZI/n221r37ggdfffgnjw6j65v7q174idyw3f8/MultiLingualVoice_cs_CZ_zuzana.pkg",
@@ -764,16 +728,10 @@
    "name": "Ida",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ida",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ida",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/07/10/041-85102-A_18QO7R566C/0rt7qqkdapqsikysv5fktkzazc4jtrf6ih/MLV_da_DK_ida.pkg",
@@ -788,16 +746,10 @@
    "name": "Ida",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ida",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ida",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/16/39/041-85146-A_1D2WXU1CL1/1uuokutnm2mvk846logfbg445ioym7ckct/MLV_da_DK_ida.pkg",
@@ -829,16 +781,10 @@
    "name": "Magnus",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Magnus",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Magnus",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/47/57/041-91748-A_PE5NHYTAWS/44d76uyvebc6c8pifowfcyyiu9zuh1o844/MultiLingualVoice_da_DK_magnus.pkg",
@@ -853,16 +799,10 @@
    "name": "Sara",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Sara",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Sara",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/33/51/041-90828-A_QHDKR1YRFO/i8fq2b1ountl9rnv4sbi7xupn22jmkqa83/MultiLingualVoice_da_DK_sara.pkg",
@@ -1002,16 +942,10 @@
    "name": "Anna",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Anna",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Anna",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/15/50/041-84885-A_J6OSIX5JD6/o1t177wge0t00s9br0xymiwwgtesdtpdd4/MLV_de_DE_anna.pkg",
@@ -1026,16 +960,10 @@
    "name": "Steffi",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Steffi",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Steffi",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/15/04/041-85023-A_0DK8FII1C5/12ifjixafehvr2gki05v84gz1g38y09owu/MLV_de_DE_steffi.pkg",
@@ -1050,16 +978,10 @@
    "name": "Yannick",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Yannick",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Yannick",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/58/041-85037-A_YAINMCKAHJ/1t48mlqblwnjhmgjv0trbno5hdv9exjkko/MLV_de_DE_yannick.pkg",
@@ -1074,16 +996,10 @@
    "name": "Anna",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Anna",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Anna",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/38/01/041-85189-A_4MK9MLIMAR/vqdvl8hv247g89ihtva44qnnmegcxj6syp/MLV_de_DE_anna.pkg",
@@ -1098,16 +1014,10 @@
    "name": "Steffi",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Steffi",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Steffi",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/48/50/041-85192-A_BMQ6SDZG5O/htrkmeme3t2581xyx846902t6bq6bvf7s7/MLV_de_DE_steffi.pkg",
@@ -1122,16 +1032,10 @@
    "name": "Yannick",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Yannick",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Yannick",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/23/42/041-85195-A_NLGEBABVJE/1ncaeqenfjgmf97xx0xubla6yt2a0gnbbb/MLV_de_DE_yannick.pkg",
@@ -1231,16 +1135,10 @@
    "name": "Anna",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Anna",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Anna",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/09/54/041-91722-A_35GBZQJDZ2/hcv1fq1wi8rbmtutd2t2tj7tjli8b0ve0w/MultiLingualVoice_de_DE_anna.pkg",
@@ -1255,16 +1153,10 @@
    "name": "Markus",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Markus",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Markus",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/09/35/041-91727-A_Y6UB1DC7IR/okujub9eclu5cge4fonzvcrny6slld0p3d/MultiLingualVoice_de_DE_markus.pkg",
@@ -1279,16 +1171,10 @@
    "name": "Petra",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Petra",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Petra",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/26/33/041-91716-A_PRKDMPGQKC/lzlzw7t2srkhkoza11cof94n39vyfs39jj/MultiLingualVoice_de_DE_petra.pkg",
@@ -1303,16 +1189,10 @@
    "name": "Yannick",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Yannick",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Yannick",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/55/19/041-91657-A_HTRDS9UWNH/0bjwnum0jxau6y8wy4qykltr37j61tu5fh/MultiLingualVoice_de_DE_yannick.pkg",
@@ -1679,16 +1559,10 @@
    "name": "Alexandros",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Alexandros",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Alexandros",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/26/59/041-85088-A_M040LUIBXU/v5khfpjowb9p35oh2lej769e027reh16ke/MLV_el_GR_alexandros.pkg",
@@ -1703,16 +1577,10 @@
    "name": "Alexandros",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Alexandros",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Alexandros",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/39/35/041-85083-A_FSD4E2QOJZ/5ltjiega5e4lg1g4lideio13ldh8ns9dfn/MLV_el_GR_alexandros.pkg",
@@ -1727,16 +1595,10 @@
    "name": "Melina",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Melina",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Melina",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/36/63/041-85247-A_HXAFB4ALT4/veg150dvwh25sql27kcgdgsjfzsktw7o3x/MLV_el_GR_melina.pkg",
@@ -1768,16 +1630,10 @@
    "name": "Melina",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Melina",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Melina",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/52/54/041-90822-A_UVDBBBYZH5/xfs3maow9g0g7emuxmr4wyae9ao755skhb/MultiLingualVoice_el_GR_melina.pkg",
@@ -1792,16 +1648,10 @@
    "name": "Nikos",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Nikos",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Nikos",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/19/041-91669-A_RLJQ1LW8EW/hxfstje0rled0s59vq286bi45krqdekxj0/MultiLingualVoice_el_GR_nikos.pkg",
@@ -1941,16 +1791,10 @@
    "name": "Karen",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Karen",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Karen",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/58/13/041-85027-A_J7KYJ1PTGK/uxt4idiy190mb3rvxk7sg3541apjth16qu/MLV_en_AU_karen.pkg",
@@ -1965,16 +1809,10 @@
    "name": "Lee",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Lee",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Lee",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/41/04/041-85026-A_6UYXLAJL8R/qk55pji3yuw2396ys594btj4axkiegg0md/MLV_en_AU_lee.pkg",
@@ -1989,16 +1827,10 @@
    "name": "Karen",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Karen",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Karen",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/25/37/041-85079-A_DB7BE0A82G/vxjh8nhdfdes5jrnyrguqlq1c768b2wkwb/MLV_en_AU_karen.pkg",
@@ -2013,16 +1845,10 @@
    "name": "Lee",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Lee",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Lee",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/14/59/041-85117-A_AHP4MXV21U/df6vhl2d8ziu7tmmmycooklzr1uv7p6h8n/MLV_en_AU_lee.pkg",
@@ -2122,16 +1948,10 @@
    "name": "Karen",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Karen",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Karen",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/12/041-91634-A_6INAIED449/dqigdp6jxvieuhy6euw2neo2tv5cu4949c/MultiLingualVoice_en_AU_karen.pkg",
@@ -2146,16 +1966,10 @@
    "name": "Lee",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Lee",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Lee",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/55/24/041-91717-A_P65NQFW1RT/l9fi5406qsp85qna758qpqespwlzycn6g9/MultiLingualVoice_en_AU_lee.pkg",
@@ -2431,16 +2245,10 @@
    "name": "Daniel",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Daniel",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Daniel",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/55/34/041-85033-A_3VD3HXK3MX/nnd33p40fim24os75wfrsejzvsry1er1bh/MLV_en_GB_daniel.pkg",
@@ -2455,16 +2263,10 @@
    "name": "Emily",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Emily",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Emily",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/06/39/041-85031-A_M62N3NDBW5/5eyh1s7pc9obgolme837qzj2yrpciji1eb/MLV_en_GB_emily.pkg",
@@ -2479,16 +2281,10 @@
    "name": "Serena",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Serena",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Serena",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/01/46/041-85096-A_MZOEAHUJG5/l4czjblgre6zvp2exn4rjhq4am28pyz0ck/MLV_en_GB_serena.pkg",
@@ -2503,16 +2299,10 @@
    "name": "Daniel",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Daniel",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Daniel",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/20/00/041-85122-A_S1H2CE8X9G/x4zt4kbns9p5m1qr7pyri8mr34djv72n8n/MLV_en_GB_daniel.pkg",
@@ -2527,16 +2317,10 @@
    "name": "Emily",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Emily",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Emily",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/06/26/041-85128-A_0WZORTE2RJ/a68c3e49du3yubabnx63ni0wyf9g00e7vk/MLV_en_GB_emily.pkg",
@@ -2551,16 +2335,10 @@
    "name": "Serena",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Serena",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Serena",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/51/28/041-85132-A_I7L0ID3FSY/bvrcvv18bu7glq47q0ee6bfus8xxjz0dzw/MLV_en_GB_serena.pkg",
@@ -2660,16 +2438,10 @@
    "name": "Daniel",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Daniel",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Daniel",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/62/03/041-91654-A_1S5VO7ZEUE/7cb6lwc16xokm67ga56no84ujg0c9l02i5/MultiLingualVoice_en_GB_daniel.pkg",
@@ -2684,16 +2456,10 @@
    "name": "Kate",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Kate",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Kate",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/26/01/041-91672-A_0O1WLLIKHI/qvrpb7lgaknk03hn0che3js9lcxpw9xqnl/MultiLingualVoice_en_GB_kate.pkg",
@@ -2708,16 +2474,10 @@
    "name": "Oliver",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Oliver",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Oliver",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/23/06/041-90816-A_GVCLA6M3SC/w1ucr3esyfod55ia0s38ch4pc13eo3wmko/MultiLingualVoice_en_GB_oliver.pkg",
@@ -2732,16 +2492,10 @@
    "name": "Serena",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Serena",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Serena",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/62/35/041-91636-A_RGE17BIY0J/yxi7sl7rejqhto1pamfjbz2jh1daqchizc/MultiLingualVoice_en_GB_serena.pkg",
@@ -3199,16 +2953,10 @@
    "name": "Moira",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Moira",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Moira",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/36/53/041-85036-A_9U0TCQDIOP/zz23ub05wzomkzr1vt2vtba8b7ny4cony5/MLV_en_IE_moira.pkg",
@@ -3223,16 +2971,10 @@
    "name": "Moira",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Moira",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Moira",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/21/00/041-85143-A_20FPW481E0/6jj0xdifq9vsbn9wu7s0kmqphmtjxzse8m/MLV_en_IE_moira.pkg",
@@ -3264,16 +3006,10 @@
    "name": "Moira",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Moira",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Moira",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/54/05/041-91624-A_YDREJQLKUR/48chw7zppx706aifae6mpojshnlxsldlrt/MultiLingualVoice_en_IE_moira.pkg",
@@ -3339,16 +3075,10 @@
    "name": "Sangeeta",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Sangeeta",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Sangeeta",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/03/14/041-84888-A_BNEHAZKHFN/rwgh6w4y8vyj2rcotcqoxrb2lwg3f1rr7a/MLV_en_IN_sangeeta.pkg",
@@ -3363,16 +3093,10 @@
    "name": "Sangeeta",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Sangeeta",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Sangeeta",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/02/13/041-85147-A_JENMXVTUCA/94pxhloyga55my9ywlod6yuhaayjemxhg0/MLV_en_IN_sangeeta.pkg",
@@ -3387,16 +3111,10 @@
    "name": "Veena",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Veena",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Veena",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/32/62/041-90834-A_3XUZV0WS2L/e3ucc9864ycs5sd2xkoeed8ldj3neq7iz3/MultiLingualVoice_en_IN_veena.pkg",
@@ -3581,16 +3299,10 @@
    "name": "Jill",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Jill",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Jill",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/16/19/041-85050-A_S95ODONYWH/thzc47th8nfy3zrt99mo2uy8s13rfsqlvd/MLV_en_US_jill.pkg",
@@ -3605,16 +3317,10 @@
    "name": "Samantha",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Samantha",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Samantha",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/22/01/041-85085-A_WXLZVCPCPF/mcx1i4z852qbh8hjc5qcx9v75rk8upg0fj/MLV_en_US_samantha.pkg",
@@ -3629,16 +3335,10 @@
    "name": "Tom",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Tom",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Tom",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/28/07/041-85113-A_FXZRB1VMON/9v8v5s9e4ifw9omdq0etnk0mmpkx7ku8ls/MLV_en_US_tom.pkg",
@@ -3653,16 +3353,10 @@
    "name": "Jill",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Jill",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Jill",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/14/14/041-85185-A_9VJTZQGPGB/yn4xnk3ehdw2wfmr85pn2v80aixz3d4fro/MLV_en_US_jill.pkg",
@@ -3677,16 +3371,10 @@
    "name": "Samantha",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Samantha",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Samantha",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/31/16/041-85187-A_9HQ14P6CQU/0aosxrdk5n1nysl39obghvn0q9upw1qy5t/MLV_en_US_samantha.pkg",
@@ -3701,16 +3389,10 @@
    "name": "Tom",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Tom",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Tom",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/60/26/041-94861-A_RZ7E68R6XR/wvktl5aj1hml6fodb5kyr6clwn2oet3hz9/MLV_en_US_tom.pkg",
@@ -3810,16 +3492,10 @@
    "name": "Allison",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Allison",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Allison",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/50/62/041-90849-A_ZGK2FSV0VI/ju4o29n6h8h08f6xdeq1hblxszmch7zwcn/MultiLingualVoice_en_US_allison.pkg",
@@ -3834,16 +3510,10 @@
    "name": "Ava",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ava",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ava",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/61/26/041-90835-A_F2U0ZKQOU9/3fnvzygypgrw9ab0bvmbid7o6xhtc1zbz8/MultiLingualVoice_en_US_ava.pkg",
@@ -3858,16 +3528,10 @@
    "name": "Samantha",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Samantha",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Samantha",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/24/17/041-91655-A_37MPLNCVNF/7nvvdrflmxt204mcz5w1j6lpinrw76gdgi/MultiLingualVoice_en_US_samantha.pkg",
@@ -3882,16 +3546,10 @@
    "name": "Susan",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Susan",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Susan",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/26/24/041-90824-A_SI44UV04BF/grho9rq2z7kvf669uio8wbb846qk1ln8rm/MultiLingualVoice_en_US_susan.pkg",
@@ -3906,16 +3564,10 @@
    "name": "Tom",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Tom",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Tom",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/45/23/041-91652-A_5S2TDDLH85/gs3o3efszolbdyqcaxbqb15lfsdz4vmnxg/MultiLingualVoice_en_US_tom.pkg",
@@ -4464,16 +4116,10 @@
    "name": "Tessa",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Tessa",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Tessa",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/15/23/041-94851-A_LEX5BO5TJN/8scqm9kg0dl0rcxio73l62b4bi67a0b18d/MLV_en_ZA_tessa.pkg",
@@ -4488,16 +4134,10 @@
    "name": "Tessa",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Tessa",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Tessa",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/32/22/041-85078-A_1ORZ512NX7/xh0ujh5lev2q3m3azn4u7q5nb6v95xqwph/MLV_en_ZA_tessa.pkg",
@@ -4529,16 +4169,10 @@
    "name": "Tessa",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Tessa",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Tessa",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/42/21/041-91630-A_G6M0OVZ1P6/qg32zuh7tm89k0s0uywgjgklq5oc99ka0s/MultiLingualVoice_en_ZA_tessa.pkg",
@@ -4604,16 +4238,10 @@
    "name": "Fiona",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Fiona",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Fiona",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/50/06/041-85034-A_VHA7CB93LV/nxko8gkmbz07hojfa7h8i61w1osxadgltf/MLV_en_scotland_fiona.pkg",
@@ -4628,16 +4256,10 @@
    "name": "Fiona",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Fiona",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Fiona",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/00/62/041-85077-A_B9M3DEKKLT/ps9wy2ej157yc7vm35h978p4ui4gig8f7s/MLV_en_scotland_fiona.pkg",
@@ -4652,16 +4274,10 @@
    "name": "Fiona",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Fiona",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Fiona",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/27/62/041-91631-A_BI1S75X7TQ/a2epmaowip2juzsd7wshtq9v34b2k6c1g6/MultiLingualVoice_en_scotland_fiona.pkg",
@@ -4676,16 +4292,10 @@
    "name": "Diego",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Diego",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Diego",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/36/60/041-90825-A_TR42V84V47/0pwqooxeu9yiacnc92do8x3k0vx8r9atmj/MultiLingualVoice_es_AR_diego.pkg",
@@ -4802,16 +4412,10 @@
    "name": "Carlos",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Carlos",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Carlos",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/36/02/041-90840-A_CV14X6KQ4H/6xtfb6w2djgv5s7uy0onsiux91gbt69oim/MultiLingualVoice_es_CO_carlos.pkg",
@@ -4826,16 +4430,10 @@
    "name": "Soledad",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Soledad",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Soledad",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/32/33/041-91650-A_XOGMCAG89U/b7emmj2n578mfccngli9fdsza14rgy8o29/MultiLingualVoice_es_CO_soledad.pkg",
@@ -4969,16 +4567,10 @@
    "name": "Diego",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Diego",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Diego",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/59/27/041-85058-A_WVW8ES3ZLP/2ob7tg1qwzkpyzkzezr794gg5959k25p5u/MLV_es_ES_diego.pkg",
@@ -4993,16 +4585,10 @@
    "name": "Monica",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Monica",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Monica",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/55/49/041-84866-A_PACIXUHXV0/v66b4s14wbfhb5rx9ojej0gpq06pkyej8n/MLV_es_ES_monica.pkg",
@@ -5017,16 +4603,10 @@
    "name": "Diego",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Diego",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Diego",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/51/39/041-85080-A_YGDXHS9XDL/t1mc43klb7gqf50ukzossy2315uj4m1cis/MLV_es_ES_diego.pkg",
@@ -5041,16 +4621,10 @@
    "name": "Monica",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Monica",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Monica",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/32/44/041-85115-A_D7E1XPL7VT/p3r699hvn6q1bycl39d7au9wcv3aty326t/MLV_es_ES_monica.pkg",
@@ -5082,16 +4656,10 @@
    "name": "Jorge",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Jorge",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Jorge",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/30/20/041-88121-A_UP3M95Y7RI/2ncnt8phdjtqv5ryfdvzvxmd1wlujo8ajl/MultiLingualVoice_es_ES_jorge.pkg",
@@ -5106,16 +4674,10 @@
    "name": "Monica",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Monica",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Monica",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/53/52/041-88005-A_UZQ3J7PB0S/940w0yvx5i86mpyr1p9tnzmerv88gnxwaf/MultiLingualVoice_es_ES_monica.pkg",
@@ -5329,16 +4891,10 @@
    "name": "Javier",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Javier",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Javier",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/42/09/041-94854-A_TAHNLYGCZS/1wk1msuzvzyud3ofgpquoc05aqc2zi4qb5/MLV_es_MX_javier.pkg",
@@ -5353,16 +4909,10 @@
    "name": "Paulina",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Paulina",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Paulina",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/42/46/041-85045-A_EYC83PFAKN/kfo7er0j47e5xsqw2lzkw263mrt7z3327f/MLV_es_MX_paulina.pkg",
@@ -5377,16 +4927,10 @@
    "name": "Javier",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Javier",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Javier",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/34/12/041-85120-A_ESMKGVPZ0I/j3ph59f75uy68etvggf4s2xt0npbx5ubr0/MLV_es_MX_javier.pkg",
@@ -5401,16 +4945,10 @@
    "name": "Paulina",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Paulina",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Paulina",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/41/60/041-85125-A_TPHYEJUE4J/5nxlkq8yd1w0qqi8ueo59ay79zrbfr31yz/MLV_es_MX_paulina.pkg",
@@ -5442,16 +4980,10 @@
    "name": "Angelica",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Angelica",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Angelica",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/56/49/041-90839-A_SNBD7EIC9D/tkhjqzgcdfrodq4n1v4g0mso6e5j5gh453/MultiLingualVoice_es_MX_angelica.pkg",
@@ -5466,16 +4998,10 @@
    "name": "Juan",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Juan",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Juan",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/45/40/041-90819-A_IKSZDVWJV6/yngptvnwqomfuwnbau0qe5hdliq318q867/MultiLingualVoice_es_MX_juan.pkg",
@@ -5490,16 +5016,10 @@
    "name": "Paulina",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Paulina",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Paulina",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/19/15/041-90854-A_M31QLX3C09/ydctjlcahakn77khc7u34itd48s33c8tb4/MultiLingualVoice_es_MX_paulina.pkg",
@@ -5764,16 +5284,10 @@
    "name": "Mikko",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Mikko",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Mikko",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/52/53/041-84855-A_S71ZHS0DB2/88lv34iuqcot5h8gqi1tbb55rdpxybj97b/MLV_fi_FI_mikko.pkg",
@@ -5788,16 +5302,10 @@
    "name": "Mikko",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Mikko",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Mikko",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/43/11/041-85133-A_HJJIMU6RBX/fdh5beeo1u8crid3vk6qfuae9xz4bgzojq/MLV_fi_FI_mikko.pkg",
@@ -5829,16 +5337,10 @@
    "name": "Satu",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Satu",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Satu",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/22/27/041-91658-A_S9B1J7344X/llwouwz7og80xhu3rg9qxqysvn70g8dty6/MultiLingualVoice_fi_FI_satu.pkg",
@@ -6012,16 +5514,10 @@
    "name": "Felix",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Felix",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Felix",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/49/42/041-84877-A_PD2MUYS956/2g6vrtpzhcgixtjk5k1xbv4htui654uzyp/MLV_fr_CA_felix.pkg",
@@ -6036,16 +5532,10 @@
    "name": "Julie",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Julie",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Julie",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/06/59/041-84857-A_OFVWOMO04M/ce5m28j13tz8y8r64y7lpg8mt1dsofrohv/MLV_fr_CA_julie.pkg",
@@ -6060,16 +5550,10 @@
    "name": "Felix",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Felix",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Felix",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/52/61/041-85137-A_9I3GJN7GJQ/fmhnbif9bc2nqx9bm8uw1iy1bi9687dnp8/MLV_fr_CA_felix.pkg",
@@ -6084,16 +5568,10 @@
    "name": "Julie",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Julie",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Julie",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/44/57/041-85138-A_ZPRU1WK42Z/i69y0ih5jcs6dmgdebp8xw05m5j8i9zxbw/MLV_fr_CA_julie.pkg",
@@ -6125,16 +5603,10 @@
    "name": "Amelie",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Amelie",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Amelie",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/63/62/041-90850-A_V4EWVVXA2C/es1wgq2gont539m1hgu0f885kfv3fb5693/MultiLingualVoice_fr_CA_amelie.pkg",
@@ -6149,16 +5621,10 @@
    "name": "Chantal",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Chantal",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Chantal",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/13/09/041-91625-A_B1DFVG2RTT/9stpjdqudz9bbqgqbil27uiqp2f72mhrsi/MultiLingualVoice_fr_CA_chantal.pkg",
@@ -6173,16 +5639,10 @@
    "name": "Nicolas",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Nicolas",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Nicolas",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/43/25/041-91719-A_2F3YFSXQOP/6azloe0np6um1f5ddoo5ln8oslxyedxjlf/MultiLingualVoice_fr_CA_nicolas.pkg",
@@ -6396,16 +5856,10 @@
    "name": "Sebastien",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Sebastien",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Sebastien",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/25/37/041-85042-A_ILBC0TC8QW/6a0fbgv8endjjlcahvng02pf1d97fr6h8r/MLV_fr_FR_sebastien.pkg",
@@ -6420,16 +5874,10 @@
    "name": "Thomas",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Thomas",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Thomas",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/01/26/041-85038-A_3NNOX114QW/ap88bki7rc5q3b1jif056eae53rlbc03nq/MLV_fr_FR_thomas.pkg",
@@ -6444,16 +5892,10 @@
    "name": "Virginie",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Virginie",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Virginie",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/46/04/041-85047-A_2NCTZ2U4TY/394ubi23ixdh2rnb4df43tbd3kdwmlwskf/MLV_fr_FR_virginie.pkg",
@@ -6468,16 +5910,10 @@
    "name": "Audrey",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Audrey",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Audrey",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/17/34/041-85246-A_0WOOR4SDWU/e40kz1iecvtadfswl8r7jchlayg0gwmvzd/MLV_fr_FR_audrey.pkg",
@@ -6492,16 +5928,10 @@
    "name": "Thomas",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Thomas",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Thomas",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/42/59/041-85136-A_AYMXJF47I6/wwqryb5bzqiedx4zcm7fi6khcte3b1b4s8/MLV_fr_FR_thomas.pkg",
@@ -6516,16 +5946,10 @@
    "name": "Virginie",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Virginie",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Virginie",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/00/11/041-85140-A_NXYC19SEKO/rfh64jpnizfi1sa1y1d09m2is27jcrea3s/MLV_fr_FR_virginie.pkg",
@@ -6625,16 +6049,10 @@
    "name": "Audrey",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Audrey",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Audrey",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/24/11/041-91642-A_JCQYWOW79L/n5les90ppovc2ip091djg5rjliyb60z0ti/MultiLingualVoice_fr_FR_audrey.pkg",
@@ -6649,16 +6067,10 @@
    "name": "Aurelie",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Aurelie",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Aurelie",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/01/58/041-90826-A_U6NCKCW4LA/la7jne1k50cwlzf2ln3dq4e3xvqdsvm9mv/MultiLingualVoice_fr_FR_aurelie.pkg",
@@ -6673,16 +6085,10 @@
    "name": "Thomas",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Thomas",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Thomas",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/16/32/041-90848-A_7A0JX20KFB/1h2xs0c5g4r8fbqzgcotdrcj3rpxfbnoj1/MultiLingualVoice_fr_FR_thomas.pkg",
@@ -7049,16 +6455,10 @@
    "name": "Lekha",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Lekha",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Lekha",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/01/56/041-85053-A_7DJF1I1S8S/8fwovm4byqfkbhl5a491tvl1vxjm5k5lmt/MLV_hi_IN_lekha.pkg",
@@ -7073,16 +6473,10 @@
    "name": "Lekha",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Lekha",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Lekha",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/24/61/041-85139-A_Q9EFFRKAOC/fv3x9v40wz93knzbm6w7f977yljvfwxzpr/MLV_hi_IN_lekha.pkg",
@@ -7114,16 +6508,10 @@
    "name": "Lekha",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Lekha",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Lekha",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/34/01/041-90851-A_Z6COALMUBP/2sigaq1whlu4arx1x1aiyk8v88ml6dsj3s/MultiLingualVoice_hi_IN_lekha.pkg",
@@ -7348,16 +6736,10 @@
    "name": "Eszter",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Eszter",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Eszter",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/61/50/041-85022-A_FEVQM0YLSW/30y4nut9wfdsdls49sikiycy6o82i4n9ig/MLV_hu_HU_eszter.pkg",
@@ -7372,16 +6754,10 @@
    "name": "Eszter",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Eszter",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Eszter",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/48/42/041-85145-A_NECWWVVFBS/m9z78uf8nnmbp0qw2xkjibo3wumixrqac3/MLV_hu_HU_eszter.pkg",
@@ -7413,16 +6789,10 @@
    "name": "Mariska",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Mariska",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Mariska",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/29/40/041-90831-A_U4F7P1L980/uayw82zfdv6v4v03jyt59umv7yzitxib1b/MultiLingualVoice_hu_HU_mariska.pkg",
@@ -7522,16 +6892,10 @@
    "name": "Damayanti",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Damayanti",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Damayanti",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/10/04/041-84876-A_INJ4E06JTN/lxif1nekcg3qiemz4aachyh9eda9csvy1b/MLV_id_ID_damayanti.pkg",
@@ -7546,16 +6910,10 @@
    "name": "Damayanti",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Damayanti",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Damayanti",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/04/50/041-85149-A_C7UHJXCU6V/3fy229lsbmokfieawsf9576xy9gyxjj779/MLV_id_ID_damayanti.pkg",
@@ -7587,16 +6945,10 @@
    "name": "Damayanti",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Damayanti",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Damayanti",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/31/041-91660-A_0ENSCK6XEH/pwlh4o1o2hzryj7lb95rjp0plth8k4p96i/MultiLingualVoice_id_ID_damayanti.pkg",
@@ -7679,16 +7031,10 @@
    "name": "Paolo",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Paolo",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Paolo",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/53/041-85029-A_72R5CC3M89/fc93bgflqelyakwg7qoxrupvhquiyzgbfi/MLV_it_IT_paolo.pkg",
@@ -7703,16 +7049,10 @@
    "name": "Silvia",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Silvia",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Silvia",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/17/17/041-85198-A_3XK97EMONV/ms2nlfsbm8ea11ag3sowj8gd2077wgzo7q/MLV_it_IT_silvia.pkg",
@@ -7727,16 +7067,10 @@
    "name": "Alice",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Alice",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Alice",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/61/50/041-85245-A_XTMFGDFM30/0rubonpsgnow44tlvthm26lqsh6wr9r7z2/MLV_it_IT_alice.pkg",
@@ -7751,16 +7085,10 @@
    "name": "Paolo",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Paolo",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Paolo",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/62/10/041-85184-A_G6QQZU8CEG/xbheoye5obn08n9nefekpp1e9scqp0x76k/MLV_it_IT_paolo.pkg",
@@ -7792,16 +7120,10 @@
    "name": "Alice",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Alice",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Alice",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/42/39/041-91730-A_B5MI2T35AV/imtb35idznvg62510bc2ozqsbux3ey81q8/MultiLingualVoice_it_IT_alice.pkg",
@@ -7816,16 +7138,10 @@
    "name": "Federica",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Federica",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Federica",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/53/14/041-91626-A_6912Q5P23U/ya4bvs3o6o827sbuwbx34gcjaydrm2jvkx/MultiLingualVoice_it_IT_federica.pkg",
@@ -7840,16 +7156,10 @@
    "name": "Luca",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Luca",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Luca",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/55/09/041-91643-A_IMCWJV85CL/sk0fk3391wnq4fbzqflhbrhjijk3p5diyl/MultiLingualVoice_it_IT_luca.pkg",
@@ -7864,16 +7174,10 @@
    "name": "Paola",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Paola",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Paola",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/17/47/041-91629-A_B5SA5JO9YM/z85ykt605z5xif1m0v5chalnklt5vxlds6/MultiLingualVoice_it_IT_paola.pkg",
@@ -8172,16 +7476,10 @@
    "name": "Kyoko",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Kyoko",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Kyoko",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/12/53/041-85090-A_MR9QSLH8KE/qd7950ukh0md64yvyz9b8krh34l1ph7naq/MLV_ja_JP_kyoko.pkg",
@@ -8196,16 +7494,10 @@
    "name": "Kyoko",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Kyoko",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Kyoko",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/00/20/041-85197-A_EYW50E8K8E/e8p6dc6upwntpw2gncapsjiexv12fu0tej/MLV_ja_JP_kyoko.pkg",
@@ -8305,16 +7597,10 @@
    "name": "Kyoko",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Kyoko",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Kyoko",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/24/06/041-90847-A_ALXRBKSZ3W/15if6afqn220dpnmbse28ndaomxjfzkjbo/MultiLingualVoice_ja_JP_kyoko.pkg",
@@ -8329,16 +7615,10 @@
    "name": "Otoya",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Otoya",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Otoya",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/46/30/041-91725-A_PSBT3WF2ZM/s3xllp38a0d93f6q3qacxkjbgk634j1bcw/MultiLingualVoice_ja_JP_otoya.pkg",
@@ -8580,16 +7860,10 @@
    "name": "Narae",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Narae",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Narae",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/06/26/041-85035-A_TM9LA7ZJN5/rwcqo6kd2usw3oa30dp3idbhkw25lmfuc4/MLV_ko_KR_narae.pkg",
@@ -8604,16 +7878,10 @@
    "name": "Yuna",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Yuna",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Yuna",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/59/38/041-85030-A_JL170Q3DMF/rmbm8ntzbvnw3ab1tz9aej3ppo1xzo309n/MLV_ko_KR_yuna.pkg",
@@ -8628,16 +7896,10 @@
    "name": "Narae",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Narae",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Narae",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/25/27/041-85199-A_MG4DDU1A4E/dcohhc2hyc7yp5ujv459upmcsl2z5ss58w/MLV_ko_KR_narae.pkg",
@@ -8652,16 +7914,10 @@
    "name": "Yuna",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Yuna",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Yuna",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/28/041-85244-A_0301EJ59HR/7pcxk30i6r6t1z6f6kh3z9l7quife7sps3/MLV_ko_KR_yuna.pkg",
@@ -8693,16 +7949,10 @@
    "name": "Yuna",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Yuna",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Yuna",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/23/10/041-88116-A_OG3PVTCFU9/a8vvi1goirtrucee0ctjbg65mlktnzs62i/MultiLingualVoice_ko_KR_yuna.pkg",
@@ -9097,16 +8347,10 @@
    "name": "Ellen",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ellen",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ellen",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/35/21/041-85043-A_JEKQ4YU6TW/qyiihleqaairdtv4yzbzxutpjgrt50yxgu/MLV_nl_BE_ellen.pkg",
@@ -9121,16 +8365,10 @@
    "name": "Ellen",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ellen",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ellen",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/49/36/041-85200-A_RJ6R0GQ39M/etdp32zozaguufheohxy6q9dxjjmg84lzm/MLV_nl_BE_ellen.pkg",
@@ -9162,16 +8400,10 @@
    "name": "Ellen",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ellen",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ellen",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/45/38/041-91718-A_FMQXFWBGTA/ne91fpt3caydel0zuwgh04ec3kjyf656mo/MultiLingualVoice_nl_BE_ellen.pkg",
@@ -9254,16 +8486,10 @@
    "name": "Claire",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Claire",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Claire",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/18/35/041-85203-A_GTQ7R7L75C/mdo5m6ydxj9zbmv75fqg50719qitestk60/MLV_nl_NL_claire.pkg",
@@ -9278,16 +8504,10 @@
    "name": "Xander",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Xander",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Xander",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/61/51/041-85040-A_LAM86FTOEI/d0389zepw2tg0m300wp4xxhn6xsgnh1kkd/MLV_nl_NL_xander.pkg",
@@ -9302,16 +8522,10 @@
    "name": "Claire",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Claire",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Claire",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/02/15/041-85206-A_BET0GR6O7Y/dprhfiqhv68gw6aio0etnhxxegz4ujjt16/MLV_nl_NL_claire.pkg",
@@ -9326,16 +8540,10 @@
    "name": "Xander",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Xander",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Xander",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/43/51/041-85208-A_43E0UDUX6O/x4fnml24j51js9x49kn1snr44rhpq2ckig/MLV_nl_NL_xander.pkg",
@@ -9367,16 +8575,10 @@
    "name": "Claire",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Claire",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Claire",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/13/36/041-91640-A_7TPRV81XRA/nmnjztve6br0goujdnwtsddf1etgp0f567/MultiLingualVoice_nl_NL_claire.pkg",
@@ -9391,16 +8593,10 @@
    "name": "Xander",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Xander",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Xander",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/42/50/041-91628-A_S9S2K1SP4J/6wureoxk3wxd3g1h7hcfla8wd9u8cumspx/MultiLingualVoice_nl_NL_xander.pkg",
@@ -9540,16 +8736,10 @@
    "name": "Stine",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Stine",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Stine",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/45/15/041-84865-A_P43PKVE1YN/79s1zpe6lx3r1ghrti33o03t9pub2ri2dt/MLV_no_NO_stine.pkg",
@@ -9564,16 +8754,10 @@
    "name": "Stine",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Stine",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Stine",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/19/06/041-85209-A_06NOM4OM44/a79x58zbnmymoj6xcxj3cmtzq8980xqe1e/MLV_no_NO_stine.pkg",
@@ -9605,16 +8789,10 @@
    "name": "Henrik",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Henrik",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Henrik",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/21/05/041-90859-A_UGVY3T6WXA/13zxhta84lxh480uw3bd42p42ewbhwliib/MultiLingualVoice_no_NO_henrik.pkg",
@@ -9629,16 +8807,10 @@
    "name": "Nora",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Nora",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Nora",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/50/56/041-90845-A_I6UQASR65E/hxcjn7prf832fq83zzi7lutys4fieq8jzd/MultiLingualVoice_no_NO_nora.pkg",
@@ -9710,16 +8882,10 @@
    "name": "Agata",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Agata",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Agata",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/07/17/041-85020-A_CKMXWM28G5/pd8v4u5bkl8bpz45o6sls54dhdw8vlborw/MLV_pl_PL_agata.pkg",
@@ -9734,16 +8900,10 @@
    "name": "Agata",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Agata",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Agata",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/22/21/041-85210-A_8C294IHOKY/3cjyapizf5ltg1om9eytlyjbxyt1xmku5d/MLV_pl_PL_agata.pkg",
@@ -9775,16 +8935,10 @@
    "name": "Ewa",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ewa",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ewa",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/01/53/041-88117-A_6TA1EPF3Z6/3m7ijq3j3692n9kw5p2vu06dbx1754ntjk/MultiLingualVoice_pl_PL_ewa.pkg",
@@ -9799,16 +8953,10 @@
    "name": "Zosia",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Zosia",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Zosia",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/34/00/041-88119-A_D3S4OHXXTX/n4zrys3yaza77rp9ckoe0rpabdff5jpt4g/MultiLingualVoice_pl_PL_zosia.pkg",
@@ -10005,16 +9153,10 @@
    "name": "Raquel",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Raquel",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Raquel",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/39/48/041-85024-A_H3XK3SSKWR/c6tv1igmc7xegzbqzouyhw7oad3qqtmaux/MLV_pt_BR_raquel.pkg",
@@ -10029,16 +9171,10 @@
    "name": "Raquel",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Raquel",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Raquel",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/39/49/041-85215-A_23ILTO2ZH8/c0boam5m4dfhaalhdou7cwl0e3qk1irxyg/MLV_pt_BR_raquel.pkg",
@@ -10070,16 +9206,10 @@
    "name": "Felipe",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Felipe",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Felipe",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/08/03/041-90820-A_5DRE4HICR4/0hzlfdcthgfscp4r487fmwgmj5s7x45ydg/MultiLingualVoice_pt_BR_felipe.pkg",
@@ -10094,16 +9224,10 @@
    "name": "Luciana",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Luciana",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Luciana",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/07/44/041-90833-A_TOV923VRMR/zc1uezrtrr11fy3e7dmsnbiau796ek7roc/MultiLingualVoice_pt_BR_luciana.pkg",
@@ -10277,16 +9401,10 @@
    "name": "Joana",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Joana",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Joana",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/50/37/041-85196-A_XHHYIGP9NA/ss2gn3uwdtm5iy8n6fatlb23i44lz3oej4/MLV_pt_PT_joana.pkg",
@@ -10301,16 +9419,10 @@
    "name": "Joana",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Joana",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Joana",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/04/02/041-85214-A_5EW4G2QWFO/orevbxelvtu18xhhfvx7220ek0kpu237ll/MLV_pt_PT_joana.pkg",
@@ -10342,16 +9454,10 @@
    "name": "Catarina",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Catarina",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Catarina",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/17/09/041-91633-A_NFU468EQMP/sb6gxeqpik1zm8yfbzxct8gp4tkohnk1fp/MultiLingualVoice_pt_PT_catarina.pkg",
@@ -10366,16 +9472,10 @@
    "name": "Joana",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Joana",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Joana",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/00/041-91627-A_YZLQQKCRQQ/g59n5pkfy5ctup1vs4ezqrcnbesvi51yci/MultiLingualVoice_pt_PT_joana.pkg",
@@ -10572,16 +9672,10 @@
    "name": "Simona",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Simona",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Simona",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/41/22/041-85025-A_KBF2CO437L/x0ibxyvyfdsflugm93du9p7thmnr81ihpx/MLV_ro_RO_simona.pkg",
@@ -10596,16 +9690,10 @@
    "name": "Simona",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Simona",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Simona",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/54/21/041-85218-A_G3W3CXCMB7/r8j8yfll49xdkb0jm0n2whr7ckgfbu7dnj/MLV_ro_RO_simona.pkg",
@@ -10637,16 +9725,10 @@
    "name": "Ioana",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ioana",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ioana",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/17/06/041-91644-A_04Z529YUSI/gbgc0g24n75uoigfynic0f5soff01ibrg6/MultiLingualVoice_ro_RO_ioana.pkg",
@@ -10729,16 +9811,10 @@
    "name": "Milena",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Milena",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Milena",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/23/09/041-85188-A_TSKM9SL8LF/k7l6q2783hue2azseeub7dowbeaxjr73mp/MLV_ru_RU_milena.pkg",
@@ -10753,16 +9829,10 @@
    "name": "Milena",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Milena",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Milena",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/09/02/041-85220-A_HKFE8ZC5L7/2r9a0tf60650azdfd5cqxemff802hl71qo/MLV_ru_RU_milena.pkg",
@@ -10794,16 +9864,10 @@
    "name": "Katya",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Katya",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Katya",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/51/29/041-91637-A_VPCRBQZ7K7/7et9yqaucrlcuth03s8xm6e2h8ayr0utju/MultiLingualVoice_ru_RU_katya.pkg",
@@ -10818,16 +9882,10 @@
    "name": "Milena",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Milena",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Milena",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/32/17/041-90856-A_TV8KF26YFK/6p70lgvdjh3jlg2iqi32lurj46igfr6knj/MultiLingualVoice_ru_RU_milena.pkg",
@@ -10842,16 +9900,10 @@
    "name": "Yuri",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Yuri",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Yuri",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/22/26/041-91639-A_YZUUBA7GWO/zd5fndpqypkz0qzn422y2wknfsotv62fqi/MultiLingualVoice_ru_RU_yuri.pkg",
@@ -11048,16 +10100,10 @@
    "name": "Laura",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Laura",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Laura",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/56/47/041-84887-A_5ACVZNHGIU/j95zo5xy0agglldgzt3942olspoin6rpkv/MLV_sk_SK_laura.pkg",
@@ -11072,16 +10118,10 @@
    "name": "Laura",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Laura",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Laura",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/28/41/041-85223-A_BFKGRT77TP/7rs7gu6rvgim0298te1w776kwj5k2ag73u/MLV_sk_SK_laura.pkg",
@@ -11113,16 +10153,10 @@
    "name": "Laura",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Laura",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Laura",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/46/08/041-90830-A_D4G8FDHDDZ/7hplts5edhxaula509s3nzqbiu3mdwdg94/MultiLingualVoice_sk_SK_laura.pkg",
@@ -11239,16 +10273,10 @@
    "name": "Alva",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Alva",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Alva",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/48/29/041-85039-A_UL9ZILAACV/xiw2gj1agrrv943anhsqxvwtc9idtvcqhc/MLV_sv_SE_alva.pkg",
@@ -11263,16 +10291,10 @@
    "name": "Oskar",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Oskar",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Oskar",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/28/22/041-84882-A_NKR2UCHL3X/lu1vk9gov61jgtpbs451s9htc11m9f40pz/MLV_sv_SE_oskar.pkg",
@@ -11287,16 +10309,10 @@
    "name": "Alva",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Alva",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Alva",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/03/25/041-85228-A_DKKTECL3R5/d9lmpx24me1p2evlflxdi5escji9qt35lo/MLV_sv_SE_alva.pkg",
@@ -11311,16 +10327,10 @@
    "name": "Oskar",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Oskar",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Oskar",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/40/041-85232-A_JUDPE6SDFH/qz2743nfxcpsk6hwuaiito61mxvie8waxs/MLV_sv_SE_oskar.pkg",
@@ -11352,16 +10362,10 @@
    "name": "Alva",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Alva",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Alva",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/44/45/041-90846-A_IUV4IOERP2/ttat8lc1483y3rb14h3dtrljfo00aga0qv/MultiLingualVoice_sv_SE_alva.pkg",
@@ -11376,16 +10380,10 @@
    "name": "Klara",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Klara",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Klara",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/15/09/041-91632-A_6B95I9ILM7/eiml04mwq6l04s3yciaf5izckrzuc1z265/MultiLingualVoice_sv_SE_klara.pkg",
@@ -11400,16 +10398,10 @@
    "name": "Oskar",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Oskar",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Oskar",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/58/07/041-91668-A_H5B41KPV5L/a4bbw03f2bwg6raasldsdpq88xe9y9cgtu/MultiLingualVoice_sv_SE_oskar.pkg",
@@ -11691,16 +10683,10 @@
    "name": "Narisa",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Narisa",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Narisa",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/50/53/041-85032-A_G9EC2ASBKG/2n0klnt0uuxwxj7t70pkw10ynq8q5ikjy5/MLV_th_TH_narisa.pkg",
@@ -11715,16 +10701,10 @@
    "name": "Narisa",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Narisa",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Narisa",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/20/12/041-85235-A_PH3V232QUK/yhf0cpvlz23fsetwaeqvfbvwtxg8zws93w/MLV_th_TH_narisa.pkg",
@@ -11756,16 +10736,10 @@
    "name": "Kanya",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Kanya",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Kanya",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/60/15/041-90827-A_W5T6PU0TQQ/27ndwgoxk3n06iimx50r2i18jphs2zub7l/MultiLingualVoice_th_TH_kanya.pkg",
@@ -11905,16 +10879,10 @@
    "name": "Aylin",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Aylin",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Aylin",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/10/45/041-85105-A_4K5CCEIL8E/zq2pqn5gg8656dbifw5fwfsxt767yzpnlt/MLV_tr_TR_aylin.pkg",
@@ -11929,16 +10897,10 @@
    "name": "Aylin",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Aylin",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Aylin",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/04/45/041-85241-A_QEC88ZDBL5/pi561dp441o7ez9y8peisizd5psrsekja2/MLV_tr_TR_aylin.pkg",
@@ -11970,16 +10932,10 @@
    "name": "Cem",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Cem",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Cem",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/41/31/041-91653-A_Y3IEJL2M9J/lzowxxsqs6k9otziw1277kcq00y6qsuolj/MultiLingualVoice_tr_TR_cem.pkg",
@@ -11994,16 +10950,10 @@
    "name": "Yelda",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Yelda",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Yelda",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/13/28/041-91665-A_OEED1J780S/qxcge41e9lq8zbm5sd5g5r9imy0zbmefnb/MultiLingualVoice_tr_TR_yelda.pkg",
@@ -12228,16 +11178,10 @@
    "name": "Ting-Ting",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ting-Ting",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ting-Ting",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/43/16/041-94865-A_EXDCJF6REI/z6x9o6h3ag10qrjyl7gmjqh6w0czl80z9b/MLV_zh_CN_tingting.pkg",
@@ -12252,16 +11196,10 @@
    "name": "Ting-Ting",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ting-Ting",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ting-Ting",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/54/12/041-85242-A_CALE15QUZS/fw02stn1gemdxj4k5r0eu4u0t3y2x39zgq/MLV_zh_CN_tingting.pkg",
@@ -12361,16 +11299,10 @@
    "name": "Ting-Ting",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ting-Ting",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ting-Ting",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/28/29/041-88124-A_QNTBW08JYO/6qcm5h317dhnwpibewyy57rcjhuns4pen7/MultiLingualVoice_zh_CN_tingting.pkg",
@@ -12912,16 +11844,10 @@
    "name": "Sin-Ji",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Sin-Ji",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Sin-Ji",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/37/57/041-85107-A_YKUGO0DOQH/sg2turchkxu8jr1nky0o832uols0zpkc6t/MLV_zh_HK_sinji.pkg",
@@ -12936,16 +11862,10 @@
    "name": "Sin-Ji",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Sin-Ji",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Sin-Ji",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/53/50/041-87942-A_JVNAT4F52Y/i7rfzxloqfnd21m0ozkkmjl0e3razu6sn1/MLV_zh_HK_sinji.pkg",
@@ -12977,16 +11897,10 @@
    "name": "Sin-Ji",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Sin-Ji",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Sin-Ji",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/47/17/041-88000-A_SJQXAJU010/yxinvqb5723n69cf1nuuosc9rjph37c9a7/MultiLingualVoice_zh_HK_sinji.pkg",
@@ -13137,16 +12051,10 @@
    "name": "Ya-Ling",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ya-Ling",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ya-Ling",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/36/58/041-85098-A_37ERDG2QL2/b9cqxm1std42ih7sn97c88r5wyzx67hv2p/MLV_zh_TW_yaling.pkg",
@@ -13161,16 +12069,10 @@
    "name": "Ya-Ling",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Ya-Ling",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Ya-Ling",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/17/25/041-87945-A_0YU02BMN0I/fwf5pbzfvc9zez4yydcje61hwmomcs1g7q/MLV_zh_TW_yaling.pkg",
@@ -13202,16 +12104,10 @@
    "name": "Mei-Jia",
    "voices": [
     {
-     "folder": "premium",
+     "folder": "",
      "name": "Mei-Jia",
      "model": "premium",
      "footprint": "premium"
-    },
-    {
-     "folder": "compact",
-     "name": "Mei-Jia",
-     "model": "compact",
-     "footprint": "compact"
     }
    ],
    "url": "https://swcdn.apple.com/content/downloads/50/15/041-88114-A_3M771G8XBX/ucwf55pzloq6kbbhtidtzaoqcfyp33j09f/MultiLingualVoice_zh_TW_meijia.pkg",
