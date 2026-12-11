@@ -7,9 +7,6 @@
     <string name="era_ve151">iOS 9 to 15</string>
     <string name="era_ve2">iOS 16+</string>
     <string name="era_kona">iOS 16+ Eloquence</string>
-    <string name="era_mac107">macOS Lion</string>
-    <string name="era_mac108">macOS Mountain Lion</string>
-    <string name="era_mac109">macOS Mavericks</string>
     <string name="footprint_compact">compact</string>
     <string name="footprint_enhanced">enhanced</string>
     <string name="footprint_premium">premium</string>

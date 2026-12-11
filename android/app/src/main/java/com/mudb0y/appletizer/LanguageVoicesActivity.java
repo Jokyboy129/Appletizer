@@ -133,18 +133,14 @@ public class LanguageVoicesActivity extends Activity {
 
     private String rowTitle(VoiceStore.Voice v) {
         if (v.gen == VoiceStore.KONA) return v.name;
-        if (v.pack != null && !v.pack.era.isEmpty()) {
-            return getString(R.string.voice_title, v.name, getString(v.era()),
-                    getString(VoicesActivity.footprintLabel(v.footprint)));
-        }
         return getString(R.string.voice_name_footprint, v.name, getString(VoicesActivity.footprintLabel(v.footprint)));
     }
 
     private String spokenTitle(VoiceStore.Voice v) {
         if (v.gen == VoiceStore.KONA) {
-            return getString(R.string.voice_title_kona, v.name, getString(v.era()));
+            return getString(R.string.voice_title_kona, v.name, getString(v.gen.era));
         }
-        return getString(R.string.voice_title, v.name, getString(v.era()),
+        return getString(R.string.voice_title, v.name, getString(v.gen.era),
                 getString(VoicesActivity.footprintLabel(v.footprint)));
     }
 
