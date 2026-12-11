@@ -37,7 +37,7 @@ using u64 = std::uint64_t;
 constexpr u32 PAGE = 0x1000;
 constexpr u32 STACK = 0x40000000, STACK_SIZE = 0x100000;
 constexpr u32 HEAP = 0x50000000, HEAP_SIZE = 0x10000000;
-constexpr u32 FILES = 0x60000000, FILES_END = 0x7e000000;
+constexpr u32 FILES = 0x10000000, FILES_END = 0x40000000;
 constexpr u32 TRAMP = 0x7f000000, TRAMP_SIZE = 0x10000;
 constexpr u32 SVC_STOP = 0xffffff;
 
@@ -666,7 +666,7 @@ u32 atzb::platform_tables() {
                  }
                  u32 len = static_cast<u32>(st.st_size);
                  u32 span = align(len ? len : 1, host_page());
-                 if (files_top + span > FILES_END) {
+                 if (u64(files_top) + span > FILES_END) {
                      close(fd);
                      G.logf("out of file mapping space for %s (%u bytes)", path.c_str(), len);
                      G.ret(E_NOTFOUND);
