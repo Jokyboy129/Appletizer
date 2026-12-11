@@ -11,6 +11,9 @@ import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -19,6 +22,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
@@ -30,6 +34,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.Inflater;
+import java.util.zip.InflaterInputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -125,32 +134,35 @@ public class DownloadService extends Service {
 
     private String label(VoiceStore.Pack p) {
         return getString(R.string.pack_label, Locale.forLanguageTag(p.language).getDisplayName(),
-                p.name, getString(p.gen.era));
+                p.name, getString(p.era()));
     }
 
     private void run(VoiceStore.Pack p) {
         String key = p.key();
         State s = states.get(key);
-        File zip = new File(getCacheDir(), key + ".zip");
+        File archive = new File(getCacheDir(), key + (p.url.endsWith(".pkg") ? ".pkg" : ".zip"));
         try {
             s.phase = Phase.DOWNLOADING;
             changed();
-            download(key, p, zip, s);
+            download(key, p, archive, s);
             s.phase = Phase.INSTALLING;
             changed();
             nm.notify(ONGOING_ID, progress(label(p), getString(R.string.notif_installing, label(p)), -1));
-            String sum = digest(zip, "SHA-1");
-            if (!sum.equalsIgnoreCase(p.sha1))
-                throw new IOException("checksum mismatch, the download was damaged");
-            install(p, zip);
+            if (!p.sha1.isEmpty()) {
+                String sum = digest(archive, "SHA-1");
+                if (!sum.equalsIgnoreCase(p.sha1))
+                    throw new IOException("checksum mismatch, the download was damaged");
+            }
+            if (p.url.endsWith(".pkg")) installPkg(p, archive);
+            else install(p, archive);
             //noinspection ResultOfMethodCallIgnored
-            zip.delete();
+            archive.delete();
             states.remove(key);
             finished(getString(R.string.notif_installed, label(p)));
         } catch (Exception e) {
             if (cancelled.remove(key)) {
                 //noinspection ResultOfMethodCallIgnored
-                zip.delete();
+                archive.delete();
                 states.remove(key);
             } else {
                 Log.w(TAG, "downloading " + key, e);
@@ -241,6 +253,254 @@ public class DownloadService extends Service {
                 throw new IOException("the pack has no broker header");
         VoiceStore.deleteTree(dest);
         if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
+    }
+
+    private static final Pattern PKG_PCMWAVE =
+            Pattern.compile("(?:^|/)([^/]+)\\.SpeechVoice/Contents/Resources/PCMWave$");
+
+    /**
+     * Mac OS X 10.7-10.9 software-update packages: xar -> Payload (gzip) ->
+     * cpio -> <Name>.SpeechVoice/Contents/Resources/PCMWave (tar with ROT13 names).
+     */
+    private void installPkg(VoiceStore.Pack p, File pkg) throws IOException {
+        File dest = store.packDir(p);
+        File tmp = new File(dest.getPath() + ".tmp");
+        VoiceStore.deleteTree(tmp);
+        if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
+        try (InputStream in = new FileInputStream(pkg)) {
+            byte[] head = new byte[28];
+            readFully(in, head, 0, 28);
+            if (head[0] != 'x' || head[1] != 'a' || head[2] != 'r' || head[3] != '!')
+                throw new IOException("not a flat package");
+            int hsize = ((head[4] & 0xff) << 8) | (head[5] & 0xff);
+            long tocC = be64(head, 8);
+            skipFully(in, hsize - 28);
+            byte[] tocz = new byte[(int) tocC];
+            readFully(in, tocz, 0, tocz.length);
+            String toc = new String(inflateAll(tocz), StandardCharsets.UTF_8);
+            long off = -1, len = -1;
+            Matcher fm = Pattern.compile("<file\\b.*?</file>", Pattern.DOTALL).matcher(toc);
+            while (fm.find()) {
+                String block = fm.group();
+                if (!block.contains("<name>Payload</name>")) continue;
+                Matcher mo = Pattern.compile("<offset>(\\d+)</offset>").matcher(block);
+                Matcher ml = Pattern.compile("<length>(\\d+)</length>").matcher(block);
+                if (mo.find() && ml.find()) {
+                    off = Long.parseLong(mo.group(1));
+                    len = Long.parseLong(ml.group(1));
+                }
+            }
+            if (off < 0) throw new IOException("the package has no Payload");
+            skipFully(in, off);
+            try (InputStream payload = new GZIPInputStream(new BoundedInput(in, len), 1 << 16)) {
+                extractCpioPcmWave(payload, tmp);
+            }
+        }
+        boolean any = false;
+        for (String f : p.folders)
+            if (new File(new File(tmp, f), "broker.hdr").isFile()) any = true;
+        if (!any) throw new IOException("the package has no broker header");
+        VoiceStore.deleteTree(dest);
+        if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
+    }
+
+    private static void extractCpioPcmWave(InputStream s, File tmp) throws IOException {
+        byte[] magic = new byte[6];
+        while (true) {
+            readFully(s, magic, 0, 6);
+            String m = new String(magic, StandardCharsets.ISO_8859_1);
+            long size, pad;
+            String name;
+            if (m.equals("070707")) {
+                byte[] h = new byte[70];
+                readFully(s, h, 0, 70);
+                int namesize = Integer.parseInt(new String(h, 53, 6, StandardCharsets.ISO_8859_1), 8);
+                size = Long.parseLong(new String(h, 59, 11, StandardCharsets.ISO_8859_1), 8);
+                byte[] nb = new byte[namesize];
+                readFully(s, nb, 0, namesize);
+                name = new String(nb, 0, Math.max(0, namesize - 1), StandardCharsets.UTF_8);
+                pad = 0;
+            } else if (m.equals("070701") || m.equals("070702")) {
+                byte[] h = new byte[104];
+                readFully(s, h, 0, 104);
+                size = Long.parseLong(new String(h, 48, 8, StandardCharsets.ISO_8859_1), 16);
+                int namesize = Integer.parseInt(new String(h, 88, 8, StandardCharsets.ISO_8859_1), 16);
+                byte[] nb = new byte[namesize];
+                readFully(s, nb, 0, namesize);
+                name = new String(nb, 0, Math.max(0, namesize - 1), StandardCharsets.UTF_8);
+                skipFully(s, (4 - ((110 + namesize) % 4)) % 4);
+                pad = (4 - (size % 4)) % 4;
+            } else {
+                throw new IOException("not a cpio archive");
+            }
+            if (name.equals("TRAILER!!!")) return;
+            Matcher w = PKG_PCMWAVE.matcher(name);
+            if (w.find()) {
+                String folder = w.group(1).endsWith("Compact") ? "compact" : "premium";
+                File outDir = new File(tmp, folder);
+                if (!outDir.isDirectory() && !outDir.mkdirs())
+                    throw new IOException("cannot create " + outDir);
+                BoundedInput member = new BoundedInput(s, size);
+                untarRot13(member, outDir);
+                member.drain();
+            } else {
+                skipFully(s, size);
+            }
+            skipFully(s, pad);
+        }
+    }
+
+    private static void untarRot13(InputStream in, File dest) throws IOException {
+        byte[] h = new byte[512];
+        byte[] buf = new byte[1 << 16];
+        String longName = null;
+        while (true) {
+            int got = 0;
+            while (got < 512) {
+                int r = in.read(h, got, 512 - got);
+                if (r < 0) return;
+                got += r;
+            }
+            boolean zero = true;
+            for (int i = 0; i < 512; i++) if (h[i] != 0) { zero = false; break; }
+            if (zero) return;
+            int end = 0;
+            while (end < 100 && h[end] != 0) end++;
+            String name = new String(h, 0, end, StandardCharsets.UTF_8);
+            if (h[345] != 0) {
+                int pe = 345;
+                while (pe < 500 && h[pe] != 0) pe++;
+                name = new String(h, 345, pe - 345, StandardCharsets.UTF_8) + "/" + name;
+            }
+            int type = h[156] & 0xff;
+            long size = parseOctal(h, 124, 12);
+            if (type == 'L') {
+                byte[] nb = new byte[(int) size];
+                readFully(in, nb, 0, nb.length);
+                longName = new String(nb, 0, Math.max(0, nb.length - 1), StandardCharsets.UTF_8);
+                skipFully(in, (512 - (size % 512)) % 512);
+                continue;
+            }
+            if (longName != null) { name = longName; longName = null; }
+            if (type == '0' || type == 0) {
+                String rel = rot13(name);
+                if (rel.startsWith("./")) rel = rel.substring(2);
+                if (!rel.isEmpty() && !rel.contains("..") && !rel.endsWith(".plist")) {
+                    String[] parts = rel.split("/");
+                    String leaf = parts[parts.length - 1];
+                    if (leaf.equals("broker.hdr.asset") || leaf.endsWith(".hdr")) leaf = "broker.hdr";
+                    File dir = dest;
+                    for (int i = 0; i < parts.length - 1; i++) {
+                        if (!parts[i].isEmpty()) dir = new File(dir, parts[i]);
+                    }
+                    if (!dir.isDirectory() && !dir.mkdirs())
+                        throw new IOException("cannot create " + dir);
+                    try (OutputStream out = new FileOutputStream(new File(dir, leaf))) {
+                        long rem = size;
+                        while (rem > 0) {
+                            int n = in.read(buf, 0, (int) Math.min(buf.length, rem));
+                            if (n < 0) throw new EOFException();
+                            out.write(buf, 0, n);
+                            rem -= n;
+                        }
+                    }
+                    size = 0;
+                }
+            }
+            if (size > 0) skipFully(in, size);
+            long origSize = parseOctal(h, 124, 12);
+            skipFully(in, (512 - (origSize % 512)) % 512);
+        }
+    }
+
+    private static String rot13(String s) {
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= 'a' && c <= 'z') c = (char) ('a' + (c - 'a' + 13) % 26);
+            else if (c >= 'A' && c <= 'Z') c = (char) ('A' + (c - 'A' + 13) % 26);
+            b.append(c);
+        }
+        return b.toString();
+    }
+
+    private static long parseOctal(byte[] b, int off, int len) {
+        long v = 0;
+        for (int i = off; i < off + len; i++) {
+            byte c = b[i];
+            if (c == 0 || c == ' ') {
+                if (v != 0) break;
+                continue;
+            }
+            if (c >= '0' && c <= '7') v = (v << 3) | (c - '0');
+        }
+        return v;
+    }
+
+    private static long be64(byte[] b, int o) {
+        long v = 0;
+        for (int i = 0; i < 8; i++) v = (v << 8) | (b[o + i] & 0xffL);
+        return v;
+    }
+
+    private static byte[] inflateAll(byte[] z) throws IOException {
+        try (InputStream in = new InflaterInputStream(new ByteArrayInputStream(z), new Inflater())) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[1 << 16];
+            for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
+            return b.toByteArray();
+        }
+    }
+
+    private static void readFully(InputStream in, byte[] b, int off, int len) throws IOException {
+        int got = 0;
+        while (got < len) {
+            int n = in.read(b, off + got, len - got);
+            if (n < 0) throw new EOFException();
+            got += n;
+        }
+    }
+
+    private static void skipFully(InputStream in, long n) throws IOException {
+        while (n > 0) {
+            long s = in.skip(n);
+            if (s > 0) {
+                n -= s;
+            } else {
+                if (in.read() < 0) throw new EOFException();
+                n--;
+            }
+        }
+    }
+
+    private static final class BoundedInput extends InputStream {
+        private final InputStream in;
+        private long rem;
+
+        BoundedInput(InputStream in, long rem) {
+            this.in = in;
+            this.rem = rem;
+        }
+
+        @Override
+        public int read() throws IOException {
+            if (rem <= 0) return -1;
+            int r = in.read();
+            if (r >= 0) rem--;
+            return r;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            if (rem <= 0) return -1;
+            int n = in.read(b, off, (int) Math.min(len, rem));
+            if (n > 0) rem -= n;
+            return n;
+        }
+
+        void drain() throws IOException {
+            skipFully(this, rem);
+        }
     }
 
     static String digest(File f, String algorithm) throws IOException {

@@ -89,8 +89,13 @@ final class VoiceStore {
         }
 
         String id() {
+            String tag = pack != null && !pack.era.isEmpty() ? pack.era : gen.tag;
             return language + "-" + name.toLowerCase(Locale.ROOT)
-                    + "-" + footprint + "-" + gen.tag;
+                    + "-" + footprint + "-" + tag;
+        }
+
+        int era() {
+            return pack != null ? pack.era() : gen.era;
         }
 
         Locale locale() {
@@ -115,12 +120,13 @@ final class VoiceStore {
     /** One download from Apple: a single voice, or a compact and a premium one. */
     static final class Pack {
         final Generation gen;
-        final String language, name, url, sha1;
+        final String era, language, name, url, sha1;
         final long bytes, unpacked;
         final String[] folders, names, footprints;
 
         Pack(JSONObject o) throws JSONException {
             gen = generation(o.getString("engine"));
+            era = o.optString("era", "");
             language = o.getString("language");
             name = o.getString("name");
             url = o.getString("url");
@@ -139,9 +145,17 @@ final class VoiceStore {
             }
         }
 
+        int era() {
+            if ("mac107".equals(era)) return R.string.era_mac107;
+            if ("mac108".equals(era)) return R.string.era_mac108;
+            if ("mac109".equals(era)) return R.string.era_mac109;
+            return gen.era;
+        }
+
         /** Single-voice packs can share a name across footprints, so the footprint is part of the key. */
         String key() {
-            String k = gen.id + "-" + language + "-" + name.toLowerCase(Locale.ROOT);
+            String k = gen.id + "-" + (era.isEmpty() ? "" : era + "-")
+                    + language + "-" + name.toLowerCase(Locale.ROOT);
             return folders.length == 1 ? k + "-" + footprints[0] : k;
         }
 
