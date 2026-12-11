@@ -198,6 +198,19 @@ public class AppletizerTtsService extends TextToSpeechService {
         synchronized (engines) {
             Engine e = engines.get(v.id());
             if (e != null) return e;
+            // libeci.so keeps process-global thread state, so close any idle KONA
+            // engine before opening another to avoid pthread_join crashes.
+            if (v.gen == VoiceStore.KONA) {
+                Iterator<Map.Entry<String, Engine>> kit = engines.entrySet().iterator();
+                while (kit.hasNext()) {
+                    Map.Entry<String, Engine> entry = kit.next();
+                    if (entry.getValue() == speaking) continue;
+                    if (entry.getKey().endsWith("-" + VoiceStore.KONA.tag)) {
+                        entry.getValue().close();
+                        kit.remove();
+                    }
+                }
+            }
             store.prepare(v);
             e = new Engine(v.engine(), v.dir, store.commonDir(v.gen));
             engines.put(v.id(), e);

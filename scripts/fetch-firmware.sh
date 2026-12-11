@@ -172,3 +172,7 @@ if [ "$(file_hash "$fw/ios16/TextToSpeechMauiSupport")" != 6d918505998fbc7a59334
     "$M2E_PYTHON" -I "$root/scripts/unpack-ios16-resources.py" "$tmp/x" "$tmp/out"
     place ios16
 fi
+
+if [ ! -f "$fw/mac107/.compacts" ] || [ ! -f "$fw/mac108/.compacts" ]; then
+    "$M2E_PYTHON" -I "$root/scripts/fetch-mac-compacts.py" "$fw" mac107 mac108
+fi

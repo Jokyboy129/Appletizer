@@ -133,7 +133,68 @@ def maui_packs(assets):
 
 FOOTPRINT_ORDER = {"premium": 0, "enhanced": 1, "compact": 2}
 
+MAC_SUCATALOG = (
+    "https://swscan.apple.com/content/catalogs/others/"
+    "index-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog"
+)
+MAC_ERAS = {"10.7": "mac107", "10.8": "mac108"}
+
+
+def mac_packs():
+    import concurrent.futures
+
+    with urllib.request.urlopen(MAC_SUCATALOG, timeout=120) as r:
+        prods = plistlib.loads(r.read()).get("Products", {})
+
+    def describe(item):
+        _, prod = item
+        pkgs = prod.get("Packages", [])
+        if len(pkgs) != 1:
+            return None
+        pkg = pkgs[0]
+        fname = pkg["URL"].rsplit("/", 1)[1]
+        if not fname.startswith("MLV_"):
+            return None
+        dist_url = prod["Distributions"]["English"].replace("http://", "https://")
+        with urllib.request.urlopen(dist_url, timeout=120) as r:
+            dist = r.read().decode("utf-8", "replace")
+        m_tag = re.search(r"<tag>(VOICEID:[^<]*;VERSION:[^<]*)</tag>", dist)
+        mins = re.findall(r"compareVersions\(plistKeyValue, '([\d.]+)'\) &lt; 0", dist)
+        if not (m_tag and mins):
+            return None
+        era = MAC_ERAS.get(mins[0])
+        if not era:
+            return None
+        f = dict(kv.split(":", 1) for kv in m_tag.group(1).split(";") if ":" in kv)
+        name = f["NAME"]
+        lang = f["LOCALE"].replace("_", "-")
+        size = pkg["Size"]
+        return {
+            "engine": era,
+            "language": lang,
+            "name": name,
+            "voices": [{"folder": "", "name": name, "model": "premium", "footprint": "premium"}],
+            "url": pkg["URL"].replace("http://", "https://"),
+            "bytes": size,
+            "unpacked": size,
+            "sha1": "",
+        }
+
+    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        return [p for p in ex.map(describe, prods.items()) if p]
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--merge-mac":
+        out_path = sys.argv[2]
+        packs = [p for p in json.load(open(out_path))["packs"] if p.get("engine") not in ("mac107", "mac108")]
+        mac = mac_packs()
+        packs.extend(mac)
+        packs.sort(key=lambda p: (p["language"], p["engine"], p["name"],
+                                  FOOTPRINT_ORDER.get(p["voices"][0]["footprint"], 9)))
+        json.dump({"packs": packs}, open(out_path, "w"), indent=1, ensure_ascii=False)
+        print(f"make-catalog: merged {len(mac)} macOS packs ({len(packs)} total)")
+        sys.exit(0)
     vocalizer = plistlib.load(open(sys.argv[1], "rb"))["Assets"]
     combined = plistlib.load(open(sys.argv[2], "rb"))["Assets"]
     custom = plistlib.load(open(sys.argv[3], "rb"))["Assets"]

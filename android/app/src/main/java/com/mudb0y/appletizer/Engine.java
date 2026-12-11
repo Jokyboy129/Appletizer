@@ -21,7 +21,7 @@ final class Engine implements AutoCloseable {
     final String language;
     final String model;
     final int sampleRate;
-    private long handle;
+    private volatile long handle;
 
     /** library is the converted engine to run the voice on, by file name. */
     Engine(String library, File voiceDir, File commonDir) throws IOException {
@@ -35,16 +35,17 @@ final class Engine implements AutoCloseable {
 
     /** Blocks until spoken or stopped; returns 0 or the engine's error code. */
     int speak(String text, int rate, int pitch, Sink sink) {
-        return speak(handle, text, rate, pitch, sink);
+        long h = handle;
+        return h == 0 ? 1 : speak(h, text, rate, pitch, sink);
     }
 
-    void stop() {
+    synchronized void stop() {
         long h = handle;
         if (h != 0) stop(h);
     }
 
     @Override
-    public void close() {
+    public synchronized void close() {
         if (handle != 0) {
             close(handle);
             handle = 0;

@@ -154,6 +154,23 @@
    "sha1": "93dcce372b3d52ca55ce7b0491887fb70bd1447b"
   },
   {
+   "engine": "mac108",
+   "language": "ar-SA",
+   "name": "Maged",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Maged",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/33/30/041-85131-A_8B3LVYQWFL/jj2lqwuvajnzkdbligdpiw81eyy0b4dv5f/MLV_ar_SA_maged.pkg",
+   "bytes": 567148803,
+   "unpacked": 567148803,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "ar-SA",
    "name": "Maged",
@@ -455,6 +472,40 @@
    "sha1": "0f26aabcbf0f75cc01ed98fb1fd68a4a738e9df6"
   },
   {
+   "engine": "mac107",
+   "language": "cs-CZ",
+   "name": "Zuzana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Zuzana",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/15/34/041-85028-A_N9JZ6C72P0/g7ig5jf5xheapdbi0m7vjbatkdayo7e1rf/MLV_cs_CZ_zuzana.pkg",
+   "bytes": 320837970,
+   "unpacked": 320837970,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "cs-CZ",
+   "name": "Zuzana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Zuzana",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/63/36/041-85148-A_5XLY6Y9D8C/abfcji7k0t1z0oqum90ub4hyh02c0gho80/MLV_cs_CZ_zuzana.pkg",
+   "bytes": 321358260,
+   "unpacked": 321358260,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "cs-CZ",
    "name": "Zuzana",
@@ -597,6 +648,40 @@
    "sha1": "612b2261f5c8df7118fc4a96b084162aff1e7d60"
   },
   {
+   "engine": "mac107",
+   "language": "da-DK",
+   "name": "Ida",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ida",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/07/10/041-85102-A_18QO7R566C/0rt7qqkdapqsikysv5fktkzazc4jtrf6ih/MLV_da_DK_ida.pkg",
+   "bytes": 223685524,
+   "unpacked": 223685524,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "da-DK",
+   "name": "Ida",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ida",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/16/39/041-85146-A_1D2WXU1CL1/1uuokutnm2mvk846logfbg445ioym7ckct/MLV_da_DK_ida.pkg",
+   "bytes": 223663373,
+   "unpacked": 223663373,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "da-DK",
    "name": "Ida",
@@ -737,6 +822,108 @@
    "bytes": 2161502,
    "unpacked": 2903040,
    "sha1": "8b13b3299626acaf68fa0243cd8a78b3de06f860"
+  },
+  {
+   "engine": "mac107",
+   "language": "de-DE",
+   "name": "Anna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Anna",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/15/50/041-84885-A_J6OSIX5JD6/o1t177wge0t00s9br0xymiwwgtesdtpdd4/MLV_de_DE_anna.pkg",
+   "bytes": 524931315,
+   "unpacked": 524931315,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "de-DE",
+   "name": "Steffi",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Steffi",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/15/04/041-85023-A_0DK8FII1C5/12ifjixafehvr2gki05v84gz1g38y09owu/MLV_de_DE_steffi.pkg",
+   "bytes": 179311587,
+   "unpacked": 179311587,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "de-DE",
+   "name": "Yannick",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yannick",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/37/58/041-85037-A_YAINMCKAHJ/1t48mlqblwnjhmgjv0trbno5hdv9exjkko/MLV_de_DE_yannick.pkg",
+   "bytes": 359507725,
+   "unpacked": 359507725,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "de-DE",
+   "name": "Anna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Anna",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/38/01/041-85189-A_4MK9MLIMAR/vqdvl8hv247g89ihtva44qnnmegcxj6syp/MLV_de_DE_anna.pkg",
+   "bytes": 523699180,
+   "unpacked": 523699180,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "de-DE",
+   "name": "Steffi",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Steffi",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/48/50/041-85192-A_BMQ6SDZG5O/htrkmeme3t2581xyx846902t6bq6bvf7s7/MLV_de_DE_steffi.pkg",
+   "bytes": 178082092,
+   "unpacked": 178082092,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "de-DE",
+   "name": "Yannick",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yannick",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/23/42/041-85195-A_NLGEBABVJE/1ncaeqenfjgmf97xx0xubla6yt2a0gnbbb/MLV_de_DE_yannick.pkg",
+   "bytes": 358253678,
+   "unpacked": 358253678,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -1176,6 +1363,57 @@
    "sha1": "85137c4d3f041232db72b06a8d4ab31c9b57566d"
   },
   {
+   "engine": "mac107",
+   "language": "el-GR",
+   "name": "Alexandros",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alexandros",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/26/59/041-85088-A_M040LUIBXU/v5khfpjowb9p35oh2lej769e027reh16ke/MLV_el_GR_alexandros.pkg",
+   "bytes": 166776615,
+   "unpacked": 166776615,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "el-GR",
+   "name": "Alexandros",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alexandros",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/39/35/041-85083-A_FSD4E2QOJZ/5ltjiega5e4lg1g4lideio13ldh8ns9dfn/MLV_el_GR_alexandros.pkg",
+   "bytes": 166115095,
+   "unpacked": 166115095,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "el-GR",
+   "name": "Melina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Melina",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/36/63/041-85247-A_HXAFB4ALT4/veg150dvwh25sql27kcgdgsjfzsktw7o3x/MLV_el_GR_melina.pkg",
+   "bytes": 540504112,
+   "unpacked": 540504112,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "el-GR",
    "name": "Alexandros",
@@ -1316,6 +1554,74 @@
    "bytes": 653737,
    "unpacked": 1178624,
    "sha1": "0338fa87eb04efa5d1a2ad1271b5fe7edacae2ed"
+  },
+  {
+   "engine": "mac107",
+   "language": "en-AU",
+   "name": "Karen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Karen",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/58/13/041-85027-A_J7KYJ1PTGK/uxt4idiy190mb3rvxk7sg3541apjth16qu/MLV_en_AU_karen.pkg",
+   "bytes": 375799620,
+   "unpacked": 375799620,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "en-AU",
+   "name": "Lee",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lee",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/41/04/041-85026-A_6UYXLAJL8R/qk55pji3yuw2396ys594btj4axkiegg0md/MLV_en_AU_lee.pkg",
+   "bytes": 281632320,
+   "unpacked": 281632320,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-AU",
+   "name": "Karen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Karen",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/25/37/041-85079-A_DB7BE0A82G/vxjh8nhdfdes5jrnyrguqlq1c768b2wkwb/MLV_en_AU_karen.pkg",
+   "bytes": 375639998,
+   "unpacked": 375639998,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-AU",
+   "name": "Lee",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lee",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/14/59/041-85117-A_AHP4MXV21U/df6vhl2d8ziu7tmmmycooklzr1uv7p6h8n/MLV_en_AU_lee.pkg",
+   "bytes": 281658174,
+   "unpacked": 281658174,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -1662,6 +1968,108 @@
    "bytes": 2600519,
    "unpacked": 3468288,
    "sha1": "30252607a25dd819dcf6e09873346e5b7942faa6"
+  },
+  {
+   "engine": "mac107",
+   "language": "en-GB",
+   "name": "Daniel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Daniel",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/55/34/041-85033-A_3VD3HXK3MX/nnd33p40fim24os75wfrsejzvsry1er1bh/MLV_en_GB_daniel.pkg",
+   "bytes": 344852531,
+   "unpacked": 344852531,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "en-GB",
+   "name": "Emily",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Emily",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/06/39/041-85031-A_M62N3NDBW5/5eyh1s7pc9obgolme837qzj2yrpciji1eb/MLV_en_GB_emily.pkg",
+   "bytes": 283680119,
+   "unpacked": 283680119,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "en-GB",
+   "name": "Serena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Serena",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/01/46/041-85096-A_MZOEAHUJG5/l4czjblgre6zvp2exn4rjhq4am28pyz0ck/MLV_en_GB_serena.pkg",
+   "bytes": 176573985,
+   "unpacked": 176573985,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-GB",
+   "name": "Daniel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Daniel",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/20/00/041-85122-A_S1H2CE8X9G/x4zt4kbns9p5m1qr7pyri8mr34djv72n8n/MLV_en_GB_daniel.pkg",
+   "bytes": 344899616,
+   "unpacked": 344899616,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-GB",
+   "name": "Emily",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Emily",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/06/26/041-85128-A_0WZORTE2RJ/a68c3e49du3yubabnx63ni0wyf9g00e7vk/MLV_en_GB_emily.pkg",
+   "bytes": 283748542,
+   "unpacked": 283748542,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-GB",
+   "name": "Serena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Serena",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/51/28/041-85132-A_I7L0ID3FSY/bvrcvv18bu7glq47q0ee6bfus8xxjz0dzw/MLV_en_GB_serena.pkg",
+   "bytes": 176642105,
+   "unpacked": 176642105,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -2192,6 +2600,40 @@
    "sha1": "d0b469b6c35ad1c7b8751f4383f040f39afe6fe6"
   },
   {
+   "engine": "mac107",
+   "language": "en-IE",
+   "name": "Moira",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Moira",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/36/53/041-85036-A_9U0TCQDIOP/zz23ub05wzomkzr1vt2vtba8b7ny4cony5/MLV_en_IE_moira.pkg",
+   "bytes": 331297577,
+   "unpacked": 331297577,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-IE",
+   "name": "Moira",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Moira",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/21/00/041-85143-A_20FPW481E0/6jj0xdifq9vsbn9wu7s0kmqphmtjxzse8m/MLV_en_IE_moira.pkg",
+   "bytes": 331455401,
+   "unpacked": 331455401,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "en-IE",
    "name": "Moira",
@@ -2275,6 +2717,40 @@
    "bytes": 6884395,
    "unpacked": 8223744,
    "sha1": "ca8ff2a3118ce4659f2bab96696f77d957ad7d32"
+  },
+  {
+   "engine": "mac107",
+   "language": "en-IN",
+   "name": "Sangeeta",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sangeeta",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/03/14/041-84888-A_BNEHAZKHFN/rwgh6w4y8vyj2rcotcqoxrb2lwg3f1rr7a/MLV_en_IN_sangeeta.pkg",
+   "bytes": 317027255,
+   "unpacked": 317027255,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-IN",
+   "name": "Sangeeta",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sangeeta",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/02/13/041-85147-A_JENMXVTUCA/94pxhloyga55my9ywlod6yuhaayjemxhg0/MLV_en_IN_sangeeta.pkg",
+   "bytes": 314978522,
+   "unpacked": 314978522,
+   "sha1": ""
   },
   {
    "engine": "ve2",
@@ -2428,6 +2904,108 @@
    "bytes": 4946424,
    "unpacked": 6155264,
    "sha1": "f4d71031eaa750874c95c6eea97a2669187c2a6a"
+  },
+  {
+   "engine": "mac107",
+   "language": "en-US",
+   "name": "Jill",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jill",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/16/19/041-85050-A_S95ODONYWH/thzc47th8nfy3zrt99mo2uy8s13rfsqlvd/MLV_en_US_jill.pkg",
+   "bytes": 259212085,
+   "unpacked": 259212085,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "en-US",
+   "name": "Samantha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Samantha",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/22/01/041-85085-A_WXLZVCPCPF/mcx1i4z852qbh8hjc5qcx9v75rk8upg0fj/MLV_en_US_samantha.pkg",
+   "bytes": 407614331,
+   "unpacked": 407614331,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "en-US",
+   "name": "Tom",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tom",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/28/07/041-85113-A_FXZRB1VMON/9v8v5s9e4ifw9omdq0etnk0mmpkx7ku8ls/MLV_en_US_tom.pkg",
+   "bytes": 390110873,
+   "unpacked": 390110873,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-US",
+   "name": "Jill",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jill",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/14/14/041-85185-A_9VJTZQGPGB/yn4xnk3ehdw2wfmr85pn2v80aixz3d4fro/MLV_en_US_jill.pkg",
+   "bytes": 259230102,
+   "unpacked": 259230102,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-US",
+   "name": "Samantha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Samantha",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/31/16/041-85187-A_9HQ14P6CQU/0aosxrdk5n1nysl39obghvn0q9upw1qy5t/MLV_en_US_samantha.pkg",
+   "bytes": 407598230,
+   "unpacked": 407598230,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-US",
+   "name": "Tom",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tom",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/60/26/041-94861-A_RZ7E68R6XR/wvktl5aj1hml6fodb5kyr6clwn2oet3hz9/MLV_en_US_tom.pkg",
+   "bytes": 390126459,
+   "unpacked": 390126459,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -3049,6 +3627,40 @@
    "sha1": "8ae9fd3cecd04760c753d0be513edbaef3e78824"
   },
   {
+   "engine": "mac107",
+   "language": "en-ZA",
+   "name": "Tessa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tessa",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/15/23/041-94851-A_LEX5BO5TJN/8scqm9kg0dl0rcxio73l62b4bi67a0b18d/MLV_en_ZA_tessa.pkg",
+   "bytes": 350989654,
+   "unpacked": 350989654,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-ZA",
+   "name": "Tessa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tessa",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/32/22/041-85078-A_1ORZ512NX7/xh0ujh5lev2q3m3azn4u7q5nb6v95xqwph/MLV_en_ZA_tessa.pkg",
+   "bytes": 350970935,
+   "unpacked": 350970935,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "en-ZA",
    "name": "Tessa",
@@ -3132,6 +3744,40 @@
    "bytes": 5294427,
    "unpacked": 6495232,
    "sha1": "f4876a8bbb34d34d217df1df027fa712015a2c1f"
+  },
+  {
+   "engine": "mac107",
+   "language": "en-scotland",
+   "name": "Fiona",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fiona",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/50/06/041-85034-A_VHA7CB93LV/nxko8gkmbz07hojfa7h8i61w1osxadgltf/MLV_en_scotland_fiona.pkg",
+   "bytes": 188744356,
+   "unpacked": 188744356,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "en-scotland",
+   "name": "Fiona",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Fiona",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/00/62/041-85077-A_B9M3DEKKLT/ps9wy2ej157yc7vm35h978p4ui4gig8f7s/MLV_en_scotland_fiona.pkg",
+   "bytes": 188746722,
+   "unpacked": 188746722,
+   "sha1": ""
   },
   {
    "engine": "ve2",
@@ -3336,6 +3982,74 @@
    "bytes": 817238,
    "unpacked": 1362944,
    "sha1": "a275b9c92ff31d39cc05a186aa1b689e8e426428"
+  },
+  {
+   "engine": "mac107",
+   "language": "es-ES",
+   "name": "Diego",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Diego",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/59/27/041-85058-A_WVW8ES3ZLP/2ob7tg1qwzkpyzkzezr794gg5959k25p5u/MLV_es_ES_diego.pkg",
+   "bytes": 181860560,
+   "unpacked": 181860560,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "es-ES",
+   "name": "Monica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Monica",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/55/49/041-84866-A_PACIXUHXV0/v66b4s14wbfhb5rx9ojej0gpq06pkyej8n/MLV_es_ES_monica.pkg",
+   "bytes": 354571550,
+   "unpacked": 354571550,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "es-ES",
+   "name": "Diego",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Diego",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/51/39/041-85080-A_YGDXHS9XDL/t1mc43klb7gqf50ukzossy2315uj4m1cis/MLV_es_ES_diego.pkg",
+   "bytes": 181845852,
+   "unpacked": 181845852,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "es-ES",
+   "name": "Monica",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Monica",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/32/44/041-85115-A_D7E1XPL7VT/p3r699hvn6q1bycl39d7au9wcv3aty326t/MLV_es_ES_monica.pkg",
+   "bytes": 354571618,
+   "unpacked": 354571618,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -3552,6 +4266,74 @@
    "bytes": 10805452,
    "unpacked": 14208000,
    "sha1": "457a67724187de6c9eb9a8eb843f0e0d6e3c754b"
+  },
+  {
+   "engine": "mac107",
+   "language": "es-MX",
+   "name": "Javier",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Javier",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/42/09/041-94854-A_TAHNLYGCZS/1wk1msuzvzyud3ofgpquoc05aqc2zi4qb5/MLV_es_MX_javier.pkg",
+   "bytes": 230873458,
+   "unpacked": 230873458,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "es-MX",
+   "name": "Paulina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paulina",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/42/46/041-85045-A_EYC83PFAKN/kfo7er0j47e5xsqw2lzkw263mrt7z3327f/MLV_es_MX_paulina.pkg",
+   "bytes": 341555102,
+   "unpacked": 341555102,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "es-MX",
+   "name": "Javier",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Javier",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/34/12/041-85120-A_ESMKGVPZ0I/j3ph59f75uy68etvggf4s2xt0npbx5ubr0/MLV_es_MX_javier.pkg",
+   "bytes": 230864965,
+   "unpacked": 230864965,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "es-MX",
+   "name": "Paulina",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paulina",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/41/60/041-85125-A_TPHYEJUE4J/5nxlkq8yd1w0qqi8ueo59ay79zrbfr31yz/MLV_es_MX_paulina.pkg",
+   "bytes": 341356389,
+   "unpacked": 341356389,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -3821,6 +4603,40 @@
    "sha1": "469a66af50a6b995a3d0ef31d51b196b38ebc6cd"
   },
   {
+   "engine": "mac107",
+   "language": "fi-FI",
+   "name": "Mikko",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Mikko",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/52/53/041-84855-A_S71ZHS0DB2/88lv34iuqcot5h8gqi1tbb55rdpxybj97b/MLV_fi_FI_mikko.pkg",
+   "bytes": 717875676,
+   "unpacked": 717875676,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "fi-FI",
+   "name": "Mikko",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Mikko",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/43/11/041-85133-A_HJJIMU6RBX/fdh5beeo1u8crid3vk6qfuae9xz4bgzojq/MLV_fi_FI_mikko.pkg",
+   "bytes": 718290439,
+   "unpacked": 718290439,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "fi-FI",
    "name": "Mikko",
@@ -3995,6 +4811,74 @@
    "bytes": 3973479,
    "unpacked": 5843968,
    "sha1": "82768532dfcc83582d8861c2f35e1b98d8d0313c"
+  },
+  {
+   "engine": "mac107",
+   "language": "fr-CA",
+   "name": "Felix",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Felix",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/49/42/041-84877-A_PD2MUYS956/2g6vrtpzhcgixtjk5k1xbv4htui654uzyp/MLV_fr_CA_felix.pkg",
+   "bytes": 269047836,
+   "unpacked": 269047836,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "fr-CA",
+   "name": "Julie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Julie",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/06/59/041-84857-A_OFVWOMO04M/ce5m28j13tz8y8r64y7lpg8mt1dsofrohv/MLV_fr_CA_julie.pkg",
+   "bytes": 170518987,
+   "unpacked": 170518987,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "fr-CA",
+   "name": "Felix",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Felix",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/52/61/041-85137-A_9I3GJN7GJQ/fmhnbif9bc2nqx9bm8uw1iy1bi9687dnp8/MLV_fr_CA_felix.pkg",
+   "bytes": 269214642,
+   "unpacked": 269214642,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "fr-CA",
+   "name": "Julie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Julie",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/44/57/041-85138-A_ZPRU1WK42Z/i69y0ih5jcs6dmgdebp8xw05m5j8i9zxbw/MLV_fr_CA_julie.pkg",
+   "bytes": 170484995,
+   "unpacked": 170484995,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -4211,6 +5095,108 @@
    "bytes": 8052039,
    "unpacked": 10787840,
    "sha1": "160298988bc93a1369f327f79349898feb79d271"
+  },
+  {
+   "engine": "mac107",
+   "language": "fr-FR",
+   "name": "Sebastien",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sebastien",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/25/37/041-85042-A_ILBC0TC8QW/6a0fbgv8endjjlcahvng02pf1d97fr6h8r/MLV_fr_FR_sebastien.pkg",
+   "bytes": 280320397,
+   "unpacked": 280320397,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "fr-FR",
+   "name": "Thomas",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Thomas",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/01/26/041-85038-A_3NNOX114QW/ap88bki7rc5q3b1jif056eae53rlbc03nq/MLV_fr_FR_thomas.pkg",
+   "bytes": 369055977,
+   "unpacked": 369055977,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "fr-FR",
+   "name": "Virginie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Virginie",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/46/04/041-85047-A_2NCTZ2U4TY/394ubi23ixdh2rnb4df43tbd3kdwmlwskf/MLV_fr_FR_virginie.pkg",
+   "bytes": 230304175,
+   "unpacked": 230304175,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "fr-FR",
+   "name": "Audrey",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Audrey",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/17/34/041-85246-A_0WOOR4SDWU/e40kz1iecvtadfswl8r7jchlayg0gwmvzd/MLV_fr_FR_audrey.pkg",
+   "bytes": 352611039,
+   "unpacked": 352611039,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "fr-FR",
+   "name": "Thomas",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Thomas",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/42/59/041-85136-A_AYMXJF47I6/wwqryb5bzqiedx4zcm7fi6khcte3b1b4s8/MLV_fr_FR_thomas.pkg",
+   "bytes": 371872527,
+   "unpacked": 371872527,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "fr-FR",
+   "name": "Virginie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Virginie",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/00/11/041-85140-A_NXYC19SEKO/rfh64jpnizfi1sa1y1d09m2is27jcrea3s/MLV_fr_FR_virginie.pkg",
+   "bytes": 232890243,
+   "unpacked": 232890243,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -4650,6 +5636,40 @@
    "sha1": "73b5ec06a9966d0bd8add78b6aec8ab516ea1cce"
   },
   {
+   "engine": "mac107",
+   "language": "hi-IN",
+   "name": "Lekha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lekha",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/01/56/041-85053-A_7DJF1I1S8S/8fwovm4byqfkbhl5a491tvl1vxjm5k5lmt/MLV_hi_IN_lekha.pkg",
+   "bytes": 249119095,
+   "unpacked": 249119095,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "hi-IN",
+   "name": "Lekha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Lekha",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/24/61/041-85139-A_Q9EFFRKAOC/fv3x9v40wz93knzbm6w7f977yljvfwxzpr/MLV_hi_IN_lekha.pkg",
+   "bytes": 251277334,
+   "unpacked": 251277334,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "hi-IN",
    "name": "Lekha",
@@ -4877,6 +5897,40 @@
    "sha1": "46ea5f961ade5d4946a9e80118f84cd7afe9e2ff"
   },
   {
+   "engine": "mac107",
+   "language": "hu-HU",
+   "name": "Eszter",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Eszter",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/61/50/041-85022-A_FEVQM0YLSW/30y4nut9wfdsdls49sikiycy6o82i4n9ig/MLV_hu_HU_eszter.pkg",
+   "bytes": 366041795,
+   "unpacked": 366041795,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "hu-HU",
+   "name": "Eszter",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Eszter",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/48/42/041-85145-A_NECWWVVFBS/m9z78uf8nnmbp0qw2xkjibo3wumixrqac3/MLV_hu_HU_eszter.pkg",
+   "bytes": 366028155,
+   "unpacked": 366028155,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "hu-HU",
    "name": "Eszter",
@@ -4979,6 +6033,40 @@
    "sha1": "96b5be8222a308de2cf26f0e2e409fe9d24e84e4"
   },
   {
+   "engine": "mac107",
+   "language": "id-ID",
+   "name": "Damayanti",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Damayanti",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/10/04/041-84876-A_INJ4E06JTN/lxif1nekcg3qiemz4aachyh9eda9csvy1b/MLV_id_ID_damayanti.pkg",
+   "bytes": 277151950,
+   "unpacked": 277151950,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "id-ID",
+   "name": "Damayanti",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Damayanti",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/04/50/041-85149-A_C7UHJXCU6V/3fy229lsbmokfieawsf9576xy9gyxjj779/MLV_id_ID_damayanti.pkg",
+   "bytes": 277159694,
+   "unpacked": 277159694,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "id-ID",
    "name": "Damayanti",
@@ -5062,6 +6150,74 @@
    "bytes": 777106,
    "unpacked": 1309696,
    "sha1": "525e425b6a224129228771ee17469b2169ec75a3"
+  },
+  {
+   "engine": "mac107",
+   "language": "it-IT",
+   "name": "Paolo",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paolo",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/37/53/041-85029-A_72R5CC3M89/fc93bgflqelyakwg7qoxrupvhquiyzgbfi/MLV_it_IT_paolo.pkg",
+   "bytes": 324498332,
+   "unpacked": 324498332,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "it-IT",
+   "name": "Silvia",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Silvia",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/17/17/041-85198-A_3XK97EMONV/ms2nlfsbm8ea11ag3sowj8gd2077wgzo7q/MLV_it_IT_silvia.pkg",
+   "bytes": 290348633,
+   "unpacked": 290348633,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "it-IT",
+   "name": "Alice",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alice",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/61/50/041-85245-A_XTMFGDFM30/0rubonpsgnow44tlvthm26lqsh6wr9r7z2/MLV_it_IT_alice.pkg",
+   "bytes": 264310781,
+   "unpacked": 264310781,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "it-IT",
+   "name": "Paolo",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paolo",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/62/10/041-85184-A_G6QQZU8CEG/xbheoye5obn08n9nefekpp1e9scqp0x76k/MLV_it_IT_paolo.pkg",
+   "bytes": 324487064,
+   "unpacked": 324487064,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -5363,6 +6519,40 @@
    "bytes": 10668820,
    "unpacked": 14048256,
    "sha1": "3e3a2b30d26297db0d3cb18e808353d1c82d604b"
+  },
+  {
+   "engine": "mac107",
+   "language": "ja-JP",
+   "name": "Kyoko",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kyoko",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/12/53/041-85090-A_MR9QSLH8KE/qd7950ukh0md64yvyz9b8krh34l1ph7naq/MLV_ja_JP_kyoko.pkg",
+   "bytes": 351318475,
+   "unpacked": 351318475,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "ja-JP",
+   "name": "Kyoko",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kyoko",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/00/20/041-85197-A_EYW50E8K8E/e8p6dc6upwntpw2gncapsjiexv12fu0tej/MLV_ja_JP_kyoko.pkg",
+   "bytes": 351360951,
+   "unpacked": 351360951,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -5675,6 +6865,74 @@
    "bytes": 1087809,
    "unpacked": 1850368,
    "sha1": "e61c47090cb0cf6b5549fbb9a9468ae4dc3614c1"
+  },
+  {
+   "engine": "mac107",
+   "language": "ko-KR",
+   "name": "Narae",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Narae",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/06/26/041-85035-A_TM9LA7ZJN5/rwcqo6kd2usw3oa30dp3idbhkw25lmfuc4/MLV_ko_KR_narae.pkg",
+   "bytes": 243322751,
+   "unpacked": 243322751,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "ko-KR",
+   "name": "Yuna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yuna",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/59/38/041-85030-A_JL170Q3DMF/rmbm8ntzbvnw3ab1tz9aej3ppo1xzo309n/MLV_ko_KR_yuna.pkg",
+   "bytes": 170956706,
+   "unpacked": 170956706,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "ko-KR",
+   "name": "Narae",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Narae",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/25/27/041-85199-A_MG4DDU1A4E/dcohhc2hyc7yp5ujv459upmcsl2z5ss58w/MLV_ko_KR_narae.pkg",
+   "bytes": 243334271,
+   "unpacked": 243334271,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "ko-KR",
+   "name": "Yuna",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yuna",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/37/28/041-85244-A_0301EJ59HR/7pcxk30i6r6t1z6f6kh3z9l7quife7sps3/MLV_ko_KR_yuna.pkg",
+   "bytes": 170985967,
+   "unpacked": 170985967,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -6074,6 +7332,40 @@
    "sha1": "8d9f65bced55a02786b0470682f8abeede0bf4aa"
   },
   {
+   "engine": "mac107",
+   "language": "nl-BE",
+   "name": "Ellen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ellen",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/35/21/041-85043-A_JEKQ4YU6TW/qyiihleqaairdtv4yzbzxutpjgrt50yxgu/MLV_nl_BE_ellen.pkg",
+   "bytes": 123179384,
+   "unpacked": 123179384,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "nl-BE",
+   "name": "Ellen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ellen",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/49/36/041-85200-A_RJ6R0GQ39M/etdp32zozaguufheohxy6q9dxjjmg84lzm/MLV_nl_BE_ellen.pkg",
+   "bytes": 123160586,
+   "unpacked": 123160586,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "nl-BE",
    "name": "Ellen",
@@ -6157,6 +7449,74 @@
    "bytes": 4490616,
    "unpacked": 5696512,
    "sha1": "d05f4e83404ed28ab4c98b9d45e5961be3596b9a"
+  },
+  {
+   "engine": "mac107",
+   "language": "nl-NL",
+   "name": "Claire",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Claire",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/18/35/041-85203-A_GTQ7R7L75C/mdo5m6ydxj9zbmv75fqg50719qitestk60/MLV_nl_NL_claire.pkg",
+   "bytes": 460376853,
+   "unpacked": 460376853,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "nl-NL",
+   "name": "Xander",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Xander",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/61/51/041-85040-A_LAM86FTOEI/d0389zepw2tg0m300wp4xxhn6xsgnh1kkd/MLV_nl_NL_xander.pkg",
+   "bytes": 419010014,
+   "unpacked": 419010014,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "nl-NL",
+   "name": "Claire",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Claire",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/02/15/041-85206-A_BET0GR6O7Y/dprhfiqhv68gw6aio0etnhxxegz4ujjt16/MLV_nl_NL_claire.pkg",
+   "bytes": 460388418,
+   "unpacked": 460388418,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "nl-NL",
+   "name": "Xander",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Xander",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/43/51/041-85208-A_43E0UDUX6O/x4fnml24j51js9x49kn1snr44rhpq2ckig/MLV_nl_NL_xander.pkg",
+   "bytes": 419004313,
+   "unpacked": 419004313,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -6301,6 +7661,40 @@
    "sha1": "f89ca7e6a68526a1db7788b7edd6d14f19d28e76"
   },
   {
+   "engine": "mac107",
+   "language": "no-NO",
+   "name": "Stine",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Stine",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/45/15/041-84865-A_P43PKVE1YN/79s1zpe6lx3r1ghrti33o03t9pub2ri2dt/MLV_no_NO_stine.pkg",
+   "bytes": 261854887,
+   "unpacked": 261854887,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "no-NO",
+   "name": "Stine",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Stine",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/19/06/041-85209-A_06NOM4OM44/a79x58zbnmymoj6xcxj3cmtzq8980xqe1e/MLV_no_NO_stine.pkg",
+   "bytes": 261843306,
+   "unpacked": 261843306,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "no-NO",
    "name": "Stine",
@@ -6373,6 +7767,40 @@
    "bytes": 40342067,
    "unpacked": 45559808,
    "sha1": "9bac70a3ba04a5b12c3fa81aa6fb4999dc6517c6"
+  },
+  {
+   "engine": "mac107",
+   "language": "pl-PL",
+   "name": "Agata",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Agata",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/07/17/041-85020-A_CKMXWM28G5/pd8v4u5bkl8bpz45o6sls54dhdw8vlborw/MLV_pl_PL_agata.pkg",
+   "bytes": 146902870,
+   "unpacked": 146902870,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "pl-PL",
+   "name": "Agata",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Agata",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/22/21/041-85210-A_8C294IHOKY/3cjyapizf5ltg1om9eytlyjbxyt1xmku5d/MLV_pl_PL_agata.pkg",
+   "bytes": 146879718,
+   "unpacked": 146879718,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -6574,6 +8002,40 @@
    "sha1": "a41cc14c211ea14275007f557dc7befb73b96aea"
   },
   {
+   "engine": "mac107",
+   "language": "pt-BR",
+   "name": "Raquel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Raquel",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/39/48/041-85024-A_H3XK3SSKWR/c6tv1igmc7xegzbqzouyhw7oad3qqtmaux/MLV_pt_BR_raquel.pkg",
+   "bytes": 127047190,
+   "unpacked": 127047190,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "pt-BR",
+   "name": "Raquel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Raquel",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/39/49/041-85215-A_23ILTO2ZH8/c0boam5m4dfhaalhdou7cwl0e3qk1irxyg/MLV_pt_BR_raquel.pkg",
+   "bytes": 127023886,
+   "unpacked": 127023886,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "pt-BR",
    "name": "Raquel",
@@ -6748,6 +8210,40 @@
    "bytes": 601744,
    "unpacked": 1129472,
    "sha1": "8680508a90477eecb41e26b63c947362abd71da2"
+  },
+  {
+   "engine": "mac107",
+   "language": "pt-PT",
+   "name": "Joana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Joana",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/50/37/041-85196-A_XHHYIGP9NA/ss2gn3uwdtm5iy8n6fatlb23i44lz3oej4/MLV_pt_PT_joana.pkg",
+   "bytes": 395985595,
+   "unpacked": 395985595,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "pt-PT",
+   "name": "Joana",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Joana",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/04/02/041-85214-A_5EW4G2QWFO/orevbxelvtu18xhhfvx7220ek0kpu237ll/MLV_pt_PT_joana.pkg",
+   "bytes": 395962697,
+   "unpacked": 395962697,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -6949,6 +8445,40 @@
    "sha1": "334e082235984ae8b326f86fe1b3050ce2cc649c"
   },
   {
+   "engine": "mac107",
+   "language": "ro-RO",
+   "name": "Simona",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Simona",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/41/22/041-85025-A_KBF2CO437L/x0ibxyvyfdsflugm93du9p7thmnr81ihpx/MLV_ro_RO_simona.pkg",
+   "bytes": 452713095,
+   "unpacked": 452713095,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "ro-RO",
+   "name": "Simona",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Simona",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/54/21/041-85218-A_G3W3CXCMB7/r8j8yfll49xdkb0jm0n2whr7ckgfbu7dnj/MLV_ro_RO_simona.pkg",
+   "bytes": 451976140,
+   "unpacked": 451976140,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "ro-RO",
    "name": "Simona",
@@ -7032,6 +8562,40 @@
    "bytes": 620485,
    "unpacked": 1088512,
    "sha1": "3b417998cac14464f17d66d69c8d6255ea0baeae"
+  },
+  {
+   "engine": "mac107",
+   "language": "ru-RU",
+   "name": "Milena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Milena",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/23/09/041-85188-A_TSKM9SL8LF/k7l6q2783hue2azseeub7dowbeaxjr73mp/MLV_ru_RU_milena.pkg",
+   "bytes": 416589003,
+   "unpacked": 416589003,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "ru-RU",
+   "name": "Milena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Milena",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/09/02/041-85220-A_HKFE8ZC5L7/2r9a0tf60650azdfd5cqxemff802hl71qo/MLV_ru_RU_milena.pkg",
+   "bytes": 416566983,
+   "unpacked": 416566983,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -7233,6 +8797,40 @@
    "sha1": "e34845d9677aea0379bbe79832c5ef3b718a9802"
   },
   {
+   "engine": "mac107",
+   "language": "sk-SK",
+   "name": "Laura",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Laura",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/56/47/041-84887-A_5ACVZNHGIU/j95zo5xy0agglldgzt3942olspoin6rpkv/MLV_sk_SK_laura.pkg",
+   "bytes": 253570875,
+   "unpacked": 253570875,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "sk-SK",
+   "name": "Laura",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Laura",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/28/41/041-85223-A_BFKGRT77TP/7rs7gu6rvgim0298te1w776kwj5k2ag73u/MLV_sk_SK_laura.pkg",
+   "bytes": 253048325,
+   "unpacked": 253048325,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "sk-SK",
    "name": "Laura",
@@ -7350,6 +8948,74 @@
    "bytes": 1005057,
    "unpacked": 1846272,
    "sha1": "3b8bd5cd328005af4dd67d293b60c9c964b62e13"
+  },
+  {
+   "engine": "mac107",
+   "language": "sv-SE",
+   "name": "Alva",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alva",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/48/29/041-85039-A_UL9ZILAACV/xiw2gj1agrrv943anhsqxvwtc9idtvcqhc/MLV_sv_SE_alva.pkg",
+   "bytes": 418736860,
+   "unpacked": 418736860,
+   "sha1": ""
+  },
+  {
+   "engine": "mac107",
+   "language": "sv-SE",
+   "name": "Oskar",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Oskar",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/28/22/041-84882-A_NKR2UCHL3X/lu1vk9gov61jgtpbs451s9htc11m9f40pz/MLV_sv_SE_oskar.pkg",
+   "bytes": 350907567,
+   "unpacked": 350907567,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "sv-SE",
+   "name": "Alva",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Alva",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/03/25/041-85228-A_DKKTECL3R5/d9lmpx24me1p2evlflxdi5escji9qt35lo/MLV_sv_SE_alva.pkg",
+   "bytes": 420423863,
+   "unpacked": 420423863,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "sv-SE",
+   "name": "Oskar",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Oskar",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/37/40/041-85232-A_JUDPE6SDFH/qz2743nfxcpsk6hwuaiito61mxvie8waxs/MLV_sv_SE_oskar.pkg",
+   "bytes": 352744105,
+   "unpacked": 352744105,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -7636,6 +9302,40 @@
    "sha1": "554203fccb097565f832b8a1e7a30a16b5a65515"
   },
   {
+   "engine": "mac107",
+   "language": "th-TH",
+   "name": "Narisa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Narisa",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/50/53/041-85032-A_G9EC2ASBKG/2n0klnt0uuxwxj7t70pkw10ynq8q5ikjy5/MLV_th_TH_narisa.pkg",
+   "bytes": 297549391,
+   "unpacked": 297549391,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "th-TH",
+   "name": "Narisa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Narisa",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/20/12/041-85235-A_PH3V232QUK/yhf0cpvlz23fsetwaeqvfbvwtxg8zws93w/MLV_th_TH_narisa.pkg",
+   "bytes": 297608451,
+   "unpacked": 297608451,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "th-TH",
    "name": "Narisa",
@@ -7776,6 +9476,40 @@
    "bytes": 1480640,
    "unpacked": 2178048,
    "sha1": "fe2c85d755d275213980b38c3983f7b8f594f54e"
+  },
+  {
+   "engine": "mac107",
+   "language": "tr-TR",
+   "name": "Aylin",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aylin",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/10/45/041-85105-A_4K5CCEIL8E/zq2pqn5gg8656dbifw5fwfsxt767yzpnlt/MLV_tr_TR_aylin.pkg",
+   "bytes": 198920935,
+   "unpacked": 198920935,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "tr-TR",
+   "name": "Aylin",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aylin",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/04/45/041-85241-A_QEC88ZDBL5/pi561dp441o7ez9y8peisizd5psrsekja2/MLV_tr_TR_aylin.pkg",
+   "bytes": 199419312,
+   "unpacked": 199419312,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -8003,6 +9737,40 @@
    "bytes": 24751714,
    "unpacked": 46279680,
    "sha1": "d4b76604597df69051dfc404fb3a12b23af9bc69"
+  },
+  {
+   "engine": "mac107",
+   "language": "zh-CN",
+   "name": "Ting-Ting",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ting-Ting",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/43/16/041-94865-A_EXDCJF6REI/z6x9o6h3ag10qrjyl7gmjqh6w0czl80z9b/MLV_zh_CN_tingting.pkg",
+   "bytes": 537117265,
+   "unpacked": 537117265,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "zh-CN",
+   "name": "Ting-Ting",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ting-Ting",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/54/12/041-85242-A_CALE15QUZS/fw02stn1gemdxj4k5r0eu4u0t3y2x39zgq/MLV_zh_CN_tingting.pkg",
+   "bytes": 537865450,
+   "unpacked": 537865450,
+   "sha1": ""
   },
   {
    "engine": "vauto",
@@ -8617,6 +10385,40 @@
    "sha1": "62cdaec8deca5a6c29d47aa1c10db3ed38ce9efd"
   },
   {
+   "engine": "mac107",
+   "language": "zh-HK",
+   "name": "Sin-Ji",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sin-Ji",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/37/57/041-85107-A_YKUGO0DOQH/sg2turchkxu8jr1nky0o832uols0zpkc6t/MLV_zh_HK_sinji.pkg",
+   "bytes": 275850364,
+   "unpacked": 275850364,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "zh-HK",
+   "name": "Sin-Ji",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sin-Ji",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/53/50/041-87942-A_JVNAT4F52Y/i7rfzxloqfnd21m0ozkkmjl0e3razu6sn1/MLV_zh_HK_sinji.pkg",
+   "bytes": 275864273,
+   "unpacked": 275864273,
+   "sha1": ""
+  },
+  {
    "engine": "vauto",
    "language": "zh-HK",
    "name": "Sin-Ji",
@@ -8768,6 +10570,40 @@
    "bytes": 46499563,
    "unpacked": 54164480,
    "sha1": "8c8d1394ffd4e1c5c8df265cc27c5bb84a195c7e"
+  },
+  {
+   "engine": "mac107",
+   "language": "zh-TW",
+   "name": "Ya-Ling",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ya-Ling",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/36/58/041-85098-A_37ERDG2QL2/b9cqxm1std42ih7sn97c88r5wyzx67hv2p/MLV_zh_TW_yaling.pkg",
+   "bytes": 377835715,
+   "unpacked": 377835715,
+   "sha1": ""
+  },
+  {
+   "engine": "mac108",
+   "language": "zh-TW",
+   "name": "Ya-Ling",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ya-Ling",
+     "model": "premium",
+     "footprint": "premium"
+    }
+   ],
+   "url": "https://swcdn.apple.com/content/downloads/17/25/041-87945-A_0YU02BMN0I/fwf5pbzfvc9zez4yydcje61hwmomcs1g7q/MLV_zh_TW_yaling.pkg",
+   "bytes": 377837183,
+   "unpacked": 377837183,
+   "sha1": ""
   },
   {
    "engine": "vauto",
