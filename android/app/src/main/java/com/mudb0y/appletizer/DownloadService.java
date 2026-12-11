@@ -293,16 +293,17 @@ public class DownloadService extends Service {
             if (off < 0) throw new IOException("the package has no Payload");
             skipFully(in, off);
             try (InputStream payload = new GZIPInputStream(new BoundedInput(in, len), 1 << 16)) {
-                extractCpioPcmWave(payload, tmp);
+                extractCpioPcmWave(payload, tmp, p.folders.length > 1);
             }
         }
-        if (!new File(tmp, "broker.hdr").isFile())
-            throw new IOException("the package has no broker header");
+        for (String f : p.folders)
+            if (!new File(new File(tmp, f), "broker.hdr").isFile())
+                throw new IOException("the pack has no broker header");
         VoiceStore.deleteTree(dest);
         if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
     }
 
-    private static void extractCpioPcmWave(InputStream s, File tmp) throws IOException {
+    private static void extractCpioPcmWave(InputStream s, File tmp, boolean paired) throws IOException {
         byte[] magic = new byte[6];
         while (true) {
             readFully(s, magic, 0, 6);
@@ -333,13 +334,17 @@ public class DownloadService extends Service {
             }
             if (name.equals("TRAILER!!!")) return;
             Matcher w = PKG_PCMWAVE.matcher(name);
-            if (w.find() && !w.group(1).endsWith("Compact")) {
-                BoundedInput member = new BoundedInput(s, size);
-                untarRot13(member, tmp);
-                member.drain();
-            } else {
-                skipFully(s, size);
+            if (w.find()) {
+                String voiceDir = w.group(1);
+                if (paired || !voiceDir.endsWith("Compact")) {
+                    BoundedInput member = new BoundedInput(s, size);
+                    untarRot13(member, paired ? new File(tmp, voiceDir) : tmp);
+                    member.drain();
+                    skipFully(s, pad);
+                    continue;
+                }
             }
+            skipFully(s, size);
             skipFully(s, pad);
         }
     }

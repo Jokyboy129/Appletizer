@@ -140,6 +140,31 @@ MAC_SUCATALOG = (
 MAC_ERAS = {"10.7": "mac107", "10.8": "mac108"}
 
 
+def mac_has_compact(url, name):
+    import bz2, struct, xml.etree.ElementTree as ET
+
+    req = urllib.request.Request(url, headers={"Range": "bytes=0-65535"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        buf = r.read()
+    _, hlen, _, toc_c, _, _ = struct.unpack(">4sHHQQI", buf[:28])
+    heap = hlen + toc_c
+    toc = zlib.decompress(buf[hlen:heap]).decode("utf-8")
+    root = ET.fromstring(toc)
+    for f in root.iter("file"):
+        if f.findtext("name") != "Bom":
+            continue
+        d = f.find("data")
+        off = heap + int(d.findtext("offset"))
+        length = int(d.findtext("length"))
+        if off + length > len(buf):
+            req = urllib.request.Request(url, headers={"Range": f"bytes=0-{off + length - 1}"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                buf = r.read()
+        bom = bz2.decompress(buf[off:off + length])
+        return f"{name}Compact.SpeechVoice".encode("utf-8") in bom
+    return False
+
+
 def mac_packs():
     import concurrent.futures
 
@@ -169,12 +194,20 @@ def mac_packs():
         name = f["NAME"]
         lang = f["LOCALE"].replace("_", "-")
         size = pkg["Size"]
+        url = pkg["URL"].replace("http://", "https://")
+        if mac_has_compact(url, name):
+            voices = [
+                {"folder": name, "name": name, "model": "premium", "footprint": "premium"},
+                {"folder": f"{name}Compact", "name": name, "model": "compact", "footprint": "compact"},
+            ]
+        else:
+            voices = [{"folder": "", "name": name, "model": "premium", "footprint": "premium"}]
         return {
             "engine": era,
             "language": lang,
             "name": name,
-            "voices": [{"folder": "", "name": name, "model": "premium", "footprint": "premium"}],
-            "url": pkg["URL"].replace("http://", "https://"),
+            "voices": voices,
+            "url": url,
             "bytes": size,
             "unpacked": size,
             "sha1": "",
