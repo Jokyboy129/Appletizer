@@ -68,14 +68,9 @@ public class VoicesActivity extends Activity {
     protected void onResume() {
         super.onResume();
         DownloadService.addListener(refresh);
-        boolean nowCrashed = CrashReports.count(this) > 0;
-        if (orderedLanguages.isEmpty() || nowCrashed != crashed) {
-            crashed = nowCrashed;
-            buildLanguageOrder();
-            fill();
-        } else {
-            updateVisibleRows();
-        }
+        crashed = CrashReports.count(this) > 0;
+        buildLanguageOrder();
+        fill();
     }
 
     @Override

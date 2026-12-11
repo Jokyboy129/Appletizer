@@ -41,7 +41,7 @@ public class LanguageVoicesActivity extends Activity {
     private VoiceAdapter adapter;
     private TextToSpeech tts;
     private volatile boolean ttsReady;
-    private final Runnable refresh = () -> runOnUiThread(this::updateVisibleRows);
+    private final Runnable refresh = () -> runOnUiThread(this::updateDownloadProgress);
 
     private static final class Row {
         final VoiceStore.Generation header;
@@ -88,11 +88,7 @@ public class LanguageVoicesActivity extends Activity {
     protected void onResume() {
         super.onResume();
         DownloadService.addListener(refresh);
-        if (rows.isEmpty()) {
-            rebuild();
-        } else {
-            updateVisibleRows();
-        }
+        rebuild();
     }
 
     @Override
@@ -131,17 +127,24 @@ public class LanguageVoicesActivity extends Activity {
         adapter.notifyDataSetChanged();
     }
 
-    private void updateVisibleRows() {
+    private void updateDownloadProgress() {
         if (list == null) return;
         VoiceStore.Voice def = store.best(language);
         for (int i = 0; i < list.getChildCount(); i++) {
-            View child = list.getChildAt(i);
-            Object tag = child.getTag();
-            if (child instanceof LinearLayout && tag instanceof VoiceHolder) {
-                VoiceHolder h = (VoiceHolder) tag;
-                if (h.voice != null) {
-                    bindVoiceView((LinearLayout) child, h, h.voice, def);
-                }
+            Object tag = list.getChildAt(i).getTag();
+            if (!(tag instanceof VoiceHolder)) continue;
+            VoiceHolder h = (VoiceHolder) tag;
+            VoiceStore.Voice v = h.voice;
+            if (v == null) continue;
+            boolean isInstalled = v.installed();
+            if (isInstalled != h.installed) {
+                rebuild();
+                return;
+            }
+            boolean isDefault = def != null && def.id().equals(v.id());
+            String newSub = statusLine(v, isDefault);
+            if (!newSub.contentEquals(h.sub.getText())) {
+                h.sub.setText(newSub);
             }
         }
     }
@@ -200,7 +203,7 @@ public class LanguageVoicesActivity extends Activity {
         if (v.installed()) {
             if (tts != null) tts.stop();
             store.setDefault(v);
-            updateVisibleRows();
+            rebuild();
             host.announceForAccessibility(getString(R.string.announced_selected, spokenTitle(v)));
             return;
         }
@@ -240,7 +243,7 @@ public class LanguageVoicesActivity extends Activity {
                 .setPositiveButton(R.string.remove_confirm_ok, (d, which) -> {
                     AppletizerTtsService.evict(p);
                     VoiceStore.deleteTree(store.packDir(p));
-                    updateVisibleRows();
+                    rebuild();
                     getWindow().getDecorView().announceForAccessibility(
                             getString(R.string.announced_removed, spokenTitle(v)));
                 })
@@ -379,29 +382,46 @@ public class LanguageVoicesActivity extends Activity {
 
                 h = new VoiceHolder(title, sub, badge);
                 root.setTag(h);
-                root.setOnClickListener(view -> {
-                    if (h.voice != null) onVoiceTap(view, h.voice);
-                });
-                root.setOnLongClickListener(view -> {
-                    if (h.voice != null) showContextMenu(h.voice);
-                    return true;
-                });
             }
 
-            bindVoiceView(root, h, row.voice, store.best(language));
+            VoiceStore.Voice v = row.voice;
+            VoiceStore.Voice def = store.best(language);
+            boolean isDefault = def != null && def.id().equals(v.id());
+            boolean isBusy = busy(v.pack);
+            boolean isInstalled = v.installed();
+            h.voice = v;
+            h.installed = isInstalled;
+            DownloadService.State state = v.pack == null ? null : DownloadService.state(v.pack);
+            boolean isFailed = state != null && state.phase == DownloadService.Phase.FAILED;
+
+            h.title.setText(rowTitle(v));
+            h.title.setTypeface(null, isDefault ? Typeface.BOLD : Typeface.NORMAL);
+            h.sub.setText(statusLine(v, isDefault));
+
+            if (isDefault && !isBusy) {
+                h.badge.setText("\u2713");
+                h.badge.setTextColor(Color.parseColor("#1B5E20"));
+            } else if (isBusy) {
+                h.badge.setText("\u2026");
+                h.badge.setTextColor(Color.DKGRAY);
+            } else if (!isInstalled) {
+                h.badge.setText("\u2193");
+                h.badge.setTextColor(Color.DKGRAY);
+            } else {
+                h.badge.setText("");
+            }
+
+            root.setSelected(isDefault);
+            root.setOnClickListener(view -> onVoiceTap(view, v));
+            root.setOnLongClickListener(view -> {
+                showContextMenu(v);
+                return true;
+            });
 
             root.setAccessibilityDelegate(new View.AccessibilityDelegate() {
                 @Override
                 public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
                     super.onInitializeAccessibilityNodeInfo(host, info);
-                    VoiceStore.Voice v = h.voice;
-                    if (v == null) return;
-                    VoiceStore.Voice def = store.best(language);
-                    boolean isDefault = def != null && def.id().equals(v.id());
-                    boolean isBusy = busy(v.pack);
-                    boolean isInstalled = v.installed();
-                    DownloadService.State state = v.pack == null ? null : DownloadService.state(v.pack);
-                    boolean isFailed = state != null && state.phase == DownloadService.Phase.FAILED;
                     info.setSelected(isDefault);
                     if (isInstalled && !isBusy) {
                         if (!isDefault) {
@@ -430,8 +450,6 @@ public class LanguageVoicesActivity extends Activity {
 
                 @Override
                 public boolean performAccessibilityAction(View host, int action, Bundle args) {
-                    VoiceStore.Voice v = h.voice;
-                    if (v == null) return super.performAccessibilityAction(host, action, args);
                     if (action == R.id.action_sample) {
                         hear(v);
                         return true;
@@ -466,54 +484,12 @@ public class LanguageVoicesActivity extends Activity {
         }
     }
 
-    private void bindVoiceView(LinearLayout root, VoiceHolder h, VoiceStore.Voice v, VoiceStore.Voice def) {
-        h.voice = v;
-        boolean isDefault = def != null && def.id().equals(v.id());
-        boolean isBusy = busy(v.pack);
-        boolean isInstalled = v.installed();
-
-        String newTitle = rowTitle(v);
-        if (!newTitle.contentEquals(h.title.getText())) {
-            h.title.setText(newTitle);
-        }
-        int wantStyle = isDefault ? Typeface.BOLD : Typeface.NORMAL;
-        if (h.title.getTypeface() == null || h.title.getTypeface().getStyle() != wantStyle) {
-            h.title.setTypeface(null, wantStyle);
-        }
-        String newSub = statusLine(v, isDefault);
-        if (!newSub.contentEquals(h.sub.getText())) {
-            h.sub.setText(newSub);
-        }
-
-        String wantBadge;
-        int wantColor;
-        if (isDefault && !isBusy) {
-            wantBadge = "\u2713";
-            wantColor = Color.parseColor("#1B5E20");
-        } else if (isBusy) {
-            wantBadge = "\u2026";
-            wantColor = Color.DKGRAY;
-        } else if (!isInstalled) {
-            wantBadge = "\u2193";
-            wantColor = Color.DKGRAY;
-        } else {
-            wantBadge = "";
-            wantColor = Color.DKGRAY;
-        }
-        if (!wantBadge.contentEquals(h.badge.getText())) {
-            h.badge.setText(wantBadge);
-        }
-        h.badge.setTextColor(wantColor);
-        if (root.isSelected() != isDefault) {
-            root.setSelected(isDefault);
-        }
-    }
-
     private static final class VoiceHolder {
         final TextView title;
         final TextView sub;
         final TextView badge;
         VoiceStore.Voice voice;
+        boolean installed;
 
         VoiceHolder(TextView title, TextView sub, TextView badge) {
             this.title = title;
