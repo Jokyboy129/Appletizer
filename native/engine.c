@@ -64,6 +64,16 @@ static int resolve(const data_class *dc, const char *name, char *out, size_t out
         snprintf(out, outlen, "%s/%s", dc->dirs[i], file);
         if (stat(out, &st) == 0) return 1;
     }
+    /* macOS Mavericks 5.2.3 voices omit _cfg3_ in uselect/synth filenames. */
+    char *cfg = strstr(file, "_cfg3_");
+    if (cfg) {
+        memmove(cfg + 1, cfg + 6, strlen(cfg + 6) + 1);
+        for (int i = 0; i < dc->ndirs; i++) {
+            struct stat st;
+            snprintf(out, outlen, "%s/%s", dc->dirs[i], file);
+            if (stat(out, &st) == 0) return 1;
+        }
+    }
     logf_("no file for resource %s (%s)", name, file);
     return 0;
 }

@@ -293,7 +293,7 @@ public class DownloadService extends Service {
             if (off < 0) throw new IOException("the package has no Payload");
             skipFully(in, off);
             try (InputStream payload = new GZIPInputStream(new BoundedInput(in, len), 1 << 16)) {
-                extractCpioPcmWave(payload, tmp);
+                extractCpioPcmWave(payload, tmp, p.folders.length > 1);
             }
         }
         boolean any = false;
@@ -304,7 +304,7 @@ public class DownloadService extends Service {
         if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
     }
 
-    private static void extractCpioPcmWave(InputStream s, File tmp) throws IOException {
+    private static void extractCpioPcmWave(InputStream s, File tmp, boolean splitCompact) throws IOException {
         byte[] magic = new byte[6];
         while (true) {
             readFully(s, magic, 0, 6);
@@ -335,9 +335,16 @@ public class DownloadService extends Service {
             }
             if (name.equals("TRAILER!!!")) return;
             Matcher w = PKG_PCMWAVE.matcher(name);
-            if (w.find() && !w.group(1).endsWith("Compact")) {
+            if (w.find() && (splitCompact || !w.group(1).endsWith("Compact"))) {
+                File outDir = tmp;
+                if (splitCompact) {
+                    String folder = w.group(1).endsWith("Compact") ? "compact" : "premium";
+                    outDir = new File(tmp, folder);
+                    if (!outDir.isDirectory() && !outDir.mkdirs())
+                        throw new IOException("cannot create " + outDir);
+                }
                 BoundedInput member = new BoundedInput(s, size);
-                untarRot13(member, tmp);
+                untarRot13(member, outDir);
                 member.drain();
             } else {
                 skipFully(s, size);

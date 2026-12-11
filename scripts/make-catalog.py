@@ -181,14 +181,20 @@ def mac_packs():
         name = f["NAME"]
         lang = f["LOCALE"].replace("_", "-")
         size = pkg["Size"]
+        voices = (
+            [
+                {"folder": "premium", "name": name, "model": "premium", "footprint": "premium"},
+                {"folder": "compact", "name": name, "model": "compact", "footprint": "compact"},
+            ]
+            if era == "mac109"
+            else [{"folder": "", "name": name, "model": "premium", "footprint": "premium"}]
+        )
         return {
             "engine": engine,
             "era": era,
             "language": lang,
             "name": name,
-            "voices": [
-                {"folder": "", "name": name, "model": "premium", "footprint": "premium"},
-            ],
+            "voices": voices,
             "url": pkg["URL"].replace("http://", "https://"),
             "bytes": size,
             "unpacked": size,
