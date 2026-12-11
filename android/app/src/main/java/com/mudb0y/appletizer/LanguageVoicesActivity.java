@@ -386,66 +386,68 @@ public class LanguageVoicesActivity extends Activity {
                     if (h.voice != null) showContextMenu(h.voice);
                     return true;
                 });
-                root.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-                    @Override
-                    public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
-                        super.onInitializeAccessibilityNodeInfo(host, info);
-                        VoiceStore.Voice v = h.voice;
-                        if (v == null) return;
-                        VoiceStore.Voice def = store.best(language);
-                        boolean isDefault = def != null && def.id().equals(v.id());
-                        boolean isBusy = busy(v.pack);
-                        boolean isInstalled = v.installed();
-                        DownloadService.State state = v.pack == null ? null : DownloadService.state(v.pack);
-                        boolean isFailed = state != null && state.phase == DownloadService.Phase.FAILED;
-                        info.setSelected(isDefault);
-                        if (isInstalled && !isBusy) {
-                            if (!isDefault) {
-                                info.addAction(new AccessibilityAction(
-                                        AccessibilityNodeInfo.ACTION_CLICK,
-                                        getString(R.string.a11y_action_select)));
-                            }
-                            info.addAction(new AccessibilityAction(
-                                    R.id.action_sample,
-                                    getString(R.string.action_sample)));
-                            if (v.pack != null) {
-                                info.addAction(new AccessibilityAction(
-                                        R.id.action_remove,
-                                        getString(R.string.action_remove)));
-                            }
-                        } else if (isBusy) {
-                            info.addAction(new AccessibilityAction(
-                                    R.id.action_cancel_download,
-                                    getString(R.string.action_cancel_download)));
-                        } else if (v.pack != null) {
-                            info.addAction(new AccessibilityAction(
-                                    AccessibilityNodeInfo.ACTION_CLICK,
-                                    getString(isFailed ? R.string.a11y_action_retry : R.string.a11y_action_download)));
-                        }
-                    }
-
-                    @Override
-                    public boolean performAccessibilityAction(View host, int action, Bundle args) {
-                        VoiceStore.Voice v = h.voice;
-                        if (v == null) return super.performAccessibilityAction(host, action, args);
-                        if (action == R.id.action_sample) {
-                            hear(v);
-                            return true;
-                        }
-                        if (action == R.id.action_remove) {
-                            confirmRemove(v);
-                            return true;
-                        }
-                        if (action == R.id.action_cancel_download) {
-                            cancelDownload(v.pack);
-                            return true;
-                        }
-                        return super.performAccessibilityAction(host, action, args);
-                    }
-                });
             }
 
             bindVoiceView(root, h, row.voice, store.best(language));
+
+            root.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    VoiceStore.Voice v = h.voice;
+                    if (v == null) return;
+                    VoiceStore.Voice def = store.best(language);
+                    boolean isDefault = def != null && def.id().equals(v.id());
+                    boolean isBusy = busy(v.pack);
+                    boolean isInstalled = v.installed();
+                    DownloadService.State state = v.pack == null ? null : DownloadService.state(v.pack);
+                    boolean isFailed = state != null && state.phase == DownloadService.Phase.FAILED;
+                    info.setSelected(isDefault);
+                    if (isInstalled && !isBusy) {
+                        if (!isDefault) {
+                            info.addAction(new AccessibilityAction(
+                                    AccessibilityNodeInfo.ACTION_CLICK,
+                                    getString(R.string.a11y_action_select)));
+                        }
+                        info.addAction(new AccessibilityAction(
+                                R.id.action_sample,
+                                getString(R.string.action_sample)));
+                        if (v.pack != null) {
+                            info.addAction(new AccessibilityAction(
+                                    R.id.action_remove,
+                                    getString(R.string.action_remove)));
+                        }
+                    } else if (isBusy) {
+                        info.addAction(new AccessibilityAction(
+                                R.id.action_cancel_download,
+                                getString(R.string.action_cancel_download)));
+                    } else if (v.pack != null) {
+                        info.addAction(new AccessibilityAction(
+                                AccessibilityNodeInfo.ACTION_CLICK,
+                                getString(isFailed ? R.string.a11y_action_retry : R.string.a11y_action_download)));
+                    }
+                }
+
+                @Override
+                public boolean performAccessibilityAction(View host, int action, Bundle args) {
+                    VoiceStore.Voice v = h.voice;
+                    if (v == null) return super.performAccessibilityAction(host, action, args);
+                    if (action == R.id.action_sample) {
+                        hear(v);
+                        return true;
+                    }
+                    if (action == R.id.action_remove) {
+                        confirmRemove(v);
+                        return true;
+                    }
+                    if (action == R.id.action_cancel_download) {
+                        cancelDownload(v.pack);
+                        return true;
+                    }
+                    return super.performAccessibilityAction(host, action, args);
+                }
+            });
+
             return root;
         }
 
