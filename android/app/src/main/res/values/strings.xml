@@ -4,6 +4,7 @@
     <string name="era_vmobile">iOS 3 and 4</string>
     <string name="era_mac107">macOS Lion</string>
     <string name="era_mac108">macOS Mountain Lion</string>
+    <string name="era_mac109">macOS Mavericks</string>
     <string name="era_vauto">iOS 5 and 6</string>
     <string name="era_ve131">iOS 7</string>
     <string name="era_ve151">iOS 9 to 15</string>

@@ -137,7 +137,8 @@ MAC_SUCATALOG = (
     "https://swscan.apple.com/content/catalogs/others/"
     "index-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog"
 )
-MAC_ERAS = {"10.7": "mac107", "10.8": "mac108"}
+MAC_DISPLAY = {"sinji": "Sin-Ji", "meijia": "Mei-Jia", "tingting": "Ting-Ting", "yaling": "Ya-Ling"}
+MAC_ERAS = {"10.7": "mac107", "10.8": "mac108", "10.9": "mac109"}
 
 
 def mac_has_compact(url, name):
@@ -178,19 +179,29 @@ def mac_packs():
             return None
         pkg = pkgs[0]
         fname = pkg["URL"].rsplit("/", 1)[1]
-        if not fname.startswith("MLV_"):
+        if not (fname.startswith("MLV_") or fname.startswith("MultiLingualVoice_")):
             return None
         dist_url = prod["Distributions"]["English"].replace("http://", "https://")
         with urllib.request.urlopen(dist_url, timeout=120) as r:
             dist = r.read().decode("utf-8", "replace")
         m_tag = re.search(r"<tag>(VOICEID:[^<]*;VERSION:[^<]*)</tag>", dist)
         mins = re.findall(r"compareVersions\(plistKeyValue, '([\d.]+)'\) &lt; 0", dist)
-        if not (m_tag and mins):
-            return None
+        if m_tag and mins:
+            f = dict(kv.split(":", 1) for kv in m_tag.group(1).split(";") if ":" in kv)
+        else:
+            m = re.match(r"MultiLingualVoice_([a-z]+)_([A-Za-z]+)_([a-z]+)\.pkg", fname)
+            vid = re.search(r"<tag>VOICEID:([^<]*premium[^<]*)</tag>", dist)
+            ver = re.search(r"compareVersions\(bundleKeyValue, '([\d.]+)'\)", dist)
+            mins = re.findall(r"ProductVersion, '([\d.]+)'\) &lt; 0", dist)[:1]
+            if not (m and vid and ver and mins):
+                return None
+            f = {
+                "NAME": MAC_DISPLAY.get(m.group(3), m.group(3).capitalize()),
+                "LOCALE": f"{m.group(1)}_{m.group(2)}",
+            }
         era = MAC_ERAS.get(mins[0])
         if not era:
             return None
-        f = dict(kv.split(":", 1) for kv in m_tag.group(1).split(";") if ":" in kv)
         name = f["NAME"]
         lang = f["LOCALE"].replace("_", "-")
         size = pkg["Size"]
@@ -220,7 +231,7 @@ def mac_packs():
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--merge-mac":
         out_path = sys.argv[2]
-        packs = [p for p in json.load(open(out_path))["packs"] if p.get("engine") not in ("mac107", "mac108")]
+        packs = [p for p in json.load(open(out_path))["packs"] if p.get("engine") not in ("mac107", "mac108", "mac109")]
         mac = mac_packs()
         packs.extend(mac)
         packs.sort(key=lambda p: (p["language"], p["engine"], p["name"],

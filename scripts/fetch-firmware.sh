@@ -173,6 +173,8 @@ if [ "$(file_hash "$fw/ios16/TextToSpeechMauiSupport")" != 6d918505998fbc7a59334
     place ios16
 fi
 
-if [ ! -f "$fw/mac107/.compacts" ] || [ ! -f "$fw/mac108/.compacts" ]; then
-    "$M2E_PYTHON" -I "$root/scripts/fetch-mac-compacts.py" "$fw" mac107 mac108
-fi
+for era in mac107 mac108 mac109; do
+    if [ ! -f "$fw/$era/.compacts" ]; then
+        "$M2E_PYTHON" -I "$root/scripts/fetch-mac-compacts.py" "$fw" "$era"
+    fi
+done

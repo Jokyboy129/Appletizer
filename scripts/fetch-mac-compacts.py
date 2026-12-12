@@ -230,7 +230,7 @@ def fetch(era, root, recipe):
 
 if __name__ == "__main__":
     fw = sys.argv[1]
-    eras = sys.argv[2:] or ["mac107", "mac108"]
+    eras = sys.argv[2:] or ["mac107", "mac108", "mac109"]
     recipe = json.load(open(os.path.join(os.path.dirname(__file__), "MacCompacts.json")))
     for era in eras:
         fetch(era, fw, recipe)

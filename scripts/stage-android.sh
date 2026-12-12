@@ -29,16 +29,21 @@ done
 (cd "$assets/kona" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/kona/index.txt"
 echo "stage-android: kona: $(wc -l < "$assets/kona/index.txt") built-in voices"
 
-for era in mac107 mac108; do
+for era in mac107 mac108 mac109; do
     mkdir -p "$assets/$era/common"
     for dir in "$fw/$era"/*Compact/; do
         name=$(basename "$dir")
         cp -r "$dir" "$assets/$era/$name"
     done
-    cp "$fw/ios6/TTSResources/common/lid.dat" "$assets/$era/common/"
-    cp "$fw/ios6/TTSResources/common/synth_med_fxd_bet2f22.dat" "$assets/$era/common/"
-    if [ "$era" = mac108 ]; then
+    if [ "$era" = mac109 ]; then
+        cp "$fw/ios7/TTSResources/common/lid.dat" "$assets/$era/common/"
         cp "$fw/ios7/TTSResources/common/synth_med_fxd_bet3f22.dat" "$assets/$era/common/"
+    else
+        cp "$fw/ios6/TTSResources/common/lid.dat" "$assets/$era/common/"
+        cp "$fw/ios6/TTSResources/common/synth_med_fxd_bet2f22.dat" "$assets/$era/common/"
+        if [ "$era" = mac108 ]; then
+            cp "$fw/ios7/TTSResources/common/synth_med_fxd_bet3f22.dat" "$assets/$era/common/"
+        fi
     fi
     (cd "$assets/$era" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/$era/index.txt"
     echo "stage-android: $era: $(wc -l < "$assets/$era/index.txt") built-in voices"

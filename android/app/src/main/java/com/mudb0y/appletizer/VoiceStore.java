@@ -50,12 +50,13 @@ final class VoiceStore {
     static final Generation VE151 = new Generation("ve151", "libve151.so", "ios15", R.string.era_ve151);
     static final Generation VE131 = new Generation("ve131", "libve131.so", "ios7", R.string.era_ve131);
     /** The 32-bit iOS 3 to 6 engines, run inside an emulator by their bridge libraries. */
+    static final Generation MAC109 = new Generation("mac109", "libve151.so", "mac109", R.string.era_mac109);
     static final Generation VAUTO = new Generation("vauto", "libvauto.so", "ios6", R.string.era_vauto);
     static final Generation MAC108 = new Generation("mac108", "libvauto.so", "mac108", R.string.era_mac108);
     static final Generation MAC107 = new Generation("mac107", "libvauto.so", "mac107", R.string.era_mac107);
     static final Generation VMOBILE = new Generation("vmobile", "libvmobile.so", "ios4", R.string.era_vmobile);
     /** Newest first, which is also the order voices are listed in. */
-    static final List<Generation> GENERATIONS = Arrays.asList(VE2, KONA, VE151, VE131, VAUTO, MAC108, MAC107, VMOBILE);
+    static final List<Generation> GENERATIONS = Arrays.asList(VE2, KONA, VE151, VE131, MAC109, VAUTO, MAC108, MAC107, VMOBILE);
 
     static Generation generation(String id) {
         for (Generation g : GENERATIONS)
@@ -100,7 +101,7 @@ final class VoiceStore {
         }
 
         String engine() {
-            return gen.library;
+            return gen == MAC109 && "compact".equals(footprint) ? "libve131.so" : gen.library;
         }
 
         boolean installed() {
@@ -230,7 +231,7 @@ final class VoiceStore {
                     String lang;
                     if (g == KONA) {
                         lang = brokerTag(xml, "langietf");
-                    } else if (g == MAC107 || g == MAC108) {
+                    } else if (g == MAC107 || g == MAC108 || g == MAC109) {
                         lang = readAsset("voices/" + g.id + "/" + folder + "/locale").trim();
                     } else {
                         lang = folder;
