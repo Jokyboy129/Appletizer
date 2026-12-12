@@ -48,6 +48,7 @@ final class VoiceStore {
     static final Generation VE2 = new Generation("ve2", "libve2.so", "ios16", R.string.era_ve2);
     static final Generation KONA = new Generation("kona", "libeci.so", "eloquence", R.string.era_kona);
     static final Generation VE151 = new Generation("ve151", "libve151.so", "ios15", R.string.era_ve151);
+    static final Generation MAC1011 = new Generation("mac1011", "libve151.so", "mac1011", R.string.era_mac1011);
     static final Generation VE131 = new Generation("ve131", "libve131.so", "ios7", R.string.era_ve131);
     /** The 32-bit iOS 3 to 6 engines, run inside an emulator by their bridge libraries. */
     static final Generation MAC109 = new Generation("mac109", "libve151.so", "mac109", R.string.era_mac109);
@@ -56,7 +57,7 @@ final class VoiceStore {
     static final Generation MAC107 = new Generation("mac107", "libvauto.so", "mac107", R.string.era_mac107);
     static final Generation VMOBILE = new Generation("vmobile", "libvmobile.so", "ios4", R.string.era_vmobile);
     /** Newest first, which is also the order voices are listed in. */
-    static final List<Generation> GENERATIONS = Arrays.asList(VE2, KONA, VE151, VE131, MAC109, VAUTO, MAC108, MAC107, VMOBILE);
+    static final List<Generation> GENERATIONS = Arrays.asList(VE2, KONA, VE151, MAC1011, VE131, MAC109, VAUTO, MAC108, MAC107, VMOBILE);
 
     static Generation generation(String id) {
         for (Generation g : GENERATIONS)
@@ -289,7 +290,7 @@ final class VoiceStore {
     }
 
     File commonDir(Generation g) {
-        return new File(root, g.id + "/common");
+        return new File(root, (g == MAC1011 ? VE151 : g).id + "/common");
     }
 
     File packDir(Pack p) {
@@ -406,7 +407,8 @@ final class VoiceStore {
 
     /** Puts a voice's files where the engine reads them; built-in ones come out of the APK once per install. */
     synchronized void prepare(Voice v) throws IOException {
-        String commonAsset = "voices/" + v.gen.id + "/common";
+        Generation cg = v.gen == MAC1011 ? VE151 : v.gen;
+        String commonAsset = "voices/" + cg.id + "/common";
         String[] commonFiles = app.getAssets().list(commonAsset);
         if (commonFiles != null && commonFiles.length > 0)
             copyAssetDir(commonAsset, commonDir(v.gen));

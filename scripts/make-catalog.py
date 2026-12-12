@@ -133,12 +133,14 @@ def maui_packs(assets):
 
 FOOTPRINT_ORDER = {"premium": 0, "enhanced": 1, "compact": 2}
 
-MAC_SUCATALOG = (
+MAC_SUCATALOGS = (
     "https://swscan.apple.com/content/catalogs/others/"
-    "index-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog"
+    "index-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog",
+    "https://swscan.apple.com/content/catalogs/others/"
+    "index-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog",
 )
 MAC_DISPLAY = {"sinji": "Sin-Ji", "meijia": "Mei-Jia", "tingting": "Ting-Ting", "yaling": "Ya-Ling"}
-MAC_ERAS = {"10.7": "mac107", "10.8": "mac108", "10.9": "mac109"}
+MAC_ERAS = {"10.7": "mac107", "10.8": "mac108", "10.9": "mac109", "10.11": "mac1011"}
 
 
 def mac_has_compact(url, name):
@@ -169,8 +171,10 @@ def mac_has_compact(url, name):
 def mac_packs():
     import concurrent.futures
 
-    with urllib.request.urlopen(MAC_SUCATALOG, timeout=120) as r:
-        prods = plistlib.loads(r.read()).get("Products", {})
+    prods = {}
+    for cat_url in MAC_SUCATALOGS:
+        with urllib.request.urlopen(cat_url, timeout=120) as r:
+            prods.update(plistlib.loads(r.read()).get("Products", {}))
 
     def describe(item):
         _, prod = item
@@ -213,25 +217,36 @@ def mac_packs():
             ]
         else:
             voices = [{"folder": "", "name": name, "model": "premium", "footprint": "premium"}]
-        return {
-            "engine": era,
-            "language": lang,
-            "name": name,
-            "voices": voices,
-            "url": url,
-            "bytes": size,
-            "unpacked": size,
-            "sha1": "",
-        }
+        return (
+            prod.get("PostDate"),
+            {
+                "engine": era,
+                "language": lang,
+                "name": name,
+                "voices": voices,
+                "url": url,
+                "bytes": size,
+                "unpacked": size,
+                "sha1": "",
+            },
+        )
 
     with concurrent.futures.ThreadPoolExecutor(16) as ex:
-        return [p for p in ex.map(describe, prods.items()) if p]
+        latest = {}
+        for item in ex.map(describe, prods.items()):
+            if not item:
+                continue
+            date, pack = item
+            key = (pack["engine"], pack["language"], pack["name"])
+            if key not in latest or (date and (not latest[key][0] or date > latest[key][0])):
+                latest[key] = (date, pack)
+        return [pack for _, pack in latest.values()]
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--merge-mac":
         out_path = sys.argv[2]
-        packs = [p for p in json.load(open(out_path))["packs"] if p.get("engine") not in ("mac107", "mac108", "mac109")]
+        packs = [p for p in json.load(open(out_path))["packs"] if p.get("engine") not in MAC_ERAS.values()]
         mac = mac_packs()
         packs.extend(mac)
         packs.sort(key=lambda p: (p["language"], p["engine"], p["name"],
