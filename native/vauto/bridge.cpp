@@ -37,9 +37,9 @@ using u64 = std::uint64_t;
 // The guest's page, which is also dynarmic's page-table granularity.
 constexpr u32 PAGE = 0x1000;
 constexpr u32 STACK = 0x40000000, STACK_SIZE = 0x100000;
-constexpr u32 HEAP = 0x50000000, HEAP_SIZE = 0x10000000;
+constexpr u32 TRAMP = 0x41000000, TRAMP_SIZE = 0x10000;
+constexpr u32 HEAP = 0x50000000, HEAP_SIZE = 0x40000000;
 constexpr u32 FILES = 0x10000000, FILES_END = 0x40000000;
-constexpr u32 TRAMP = 0x7f000000, TRAMP_SIZE = 0x10000;
 constexpr u32 SVC_STOP = 0xffffff;
 
 constexpr u32 E_NOTFOUND = 0x80000014;
@@ -113,19 +113,36 @@ public:
     void wr32(u32 g, u32 v) { std::memcpy(mem + g, &v, 4); }
     const char *str(u32 g) { return reinterpret_cast<const char *>(mem + g); }
 
-    // ---- heap: size classes over a bump region --------------------------
+    // ---- heap: power-of-2 size classes over a lazily committed bump region --
     u32 heap_top = HEAP;
+    u32 heap_committed = HEAP;
     std::map<u32, std::vector<u32>> free_lists;
 
+    static u32 size_class(u32 n) {
+        if (n <= 256) return align(n ? n : 1, 16);
+        u32 s = 256;
+        while (s < n && s < 0x40000000u) s <<= 1;
+        return s < n ? align(n, 16) : s;
+    }
+    bool ensure_heap(u64 end) {
+        if (end > u64(HEAP) + HEAP_SIZE) return false;
+        if (end <= heap_committed) return true;
+        u32 want = static_cast<u32>(end);
+        u32 target = std::min<u32>(HEAP + HEAP_SIZE, align(want, 0x1000000u));
+        if (!commit(heap_committed, target - heap_committed)) return false;
+        heap_committed = target;
+        return true;
+    }
+
     u32 alloc(u32 n) {
-        u32 size = align(n ? n : 1, 16);
+        u32 size = size_class(n);
         auto &fl = free_lists[size];
         u32 block;
         if (!fl.empty()) {
             block = fl.back();
             fl.pop_back();
         } else {
-            if (heap_top + 16 + size > HEAP + HEAP_SIZE) return 0;
+            if (!ensure_heap(u64(heap_top) + 16 + size)) return 0;
             block = heap_top;
             heap_top += 16 + size;
         }
@@ -145,6 +162,12 @@ public:
         if (!p) return alloc(n);
         u32 old = rd32(p - 16);
         if (n <= old) return p;
+        u32 size = size_class(n);
+        if (p + old == heap_top && ensure_heap(u64(p) + size)) {
+            heap_top = p + size;
+            wr32(p - 16, size);
+            return p;
+        }
         u32 q = alloc(n);
         if (q) {
             std::memcpy(mem + q, mem + p, old);
@@ -839,8 +862,7 @@ extern "C" atzb *atzb_open(const char *voice_dir, const char *common_dir, atz_vo
     b->voice_dir = voice_dir;
     b->common_dir = common_dir ? common_dir : voice_dir;
     Guest &G = b->g;
-    if (!G.ok() || !G.commit(STACK, STACK_SIZE) || !G.commit(HEAP, HEAP_SIZE) ||
-        !G.commit(TRAMP, TRAMP_SIZE)) {
+    if (!G.ok() || !G.commit(STACK, STACK_SIZE) || !G.commit(TRAMP, TRAMP_SIZE)) {
         snprintf(err, errlen, "cannot reserve the engine's address space");
         return nullptr;
     }
