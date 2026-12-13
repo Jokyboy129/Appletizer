@@ -106,7 +106,7 @@ int main(int argc, char **argv) {
     sigaction(SIGBUS, &sa, NULL);
     sigaction(SIGILL, &sa, NULL);
     const char *engine = "libve151.so", *voice = NULL, *common = NULL, *out = "out.wav", *text = NULL;
-    int rate = 100, pitch = 100, verbose = 0;
+    int rate = 100, pitch = 100, verbose = 0, use_rules = 1;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-e") && i + 1 < argc) engine = argv[++i];
         else if (!strcmp(argv[i], "-v") && i + 1 < argc) voice = argv[++i];
@@ -114,6 +114,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-o") && i + 1 < argc) out = argv[++i];
         else if (!strcmp(argv[i], "-r") && i + 1 < argc) rate = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-p") && i + 1 < argc) pitch = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-D")) use_rules = 0;
         else if (!strcmp(argv[i], "-V")) verbose = 1;
         else text = argv[i];
     }
@@ -125,7 +126,7 @@ int main(int argc, char **argv) {
     char err[512] = "";
     struct timespec t0;
     clock_gettime(CLOCK_MONOTONIC, &t0);
-    atz_engine *e = atz_open(engine, voice, common, err, sizeof err);
+    atz_engine *e = atz_open(engine, voice, common, use_rules, err, sizeof err);
     if (!e) {
         fprintf(stderr, "vesay: %s\n", err);
         return 1;

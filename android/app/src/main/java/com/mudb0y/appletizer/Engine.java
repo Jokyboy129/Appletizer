@@ -24,9 +24,9 @@ final class Engine implements AutoCloseable {
     private volatile long handle;
 
     /** library is the converted engine to run the voice on, by file name. */
-    Engine(String library, File voiceDir, File commonDir) throws IOException {
+    Engine(String library, File voiceDir, File commonDir, boolean useRules) throws IOException {
         String[] info = new String[4];
-        handle = open(library, voiceDir.getPath(), commonDir.getPath(), info);
+        handle = open(library, voiceDir.getPath(), commonDir.getPath(), useRules, info);
         voice = info[0];
         language = info[1];
         model = info[2];
@@ -52,7 +52,8 @@ final class Engine implements AutoCloseable {
         }
     }
 
-    private static native long open(String library, String voiceDir, String commonDir, String[] info)
+    private static native long open(String library, String voiceDir, String commonDir,
+                                    boolean useRules, String[] info)
             throws IOException;
 
     private static native int speak(long handle, String text, int rate, int pitch, Sink sink);

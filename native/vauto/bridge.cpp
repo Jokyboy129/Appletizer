@@ -372,9 +372,11 @@ struct atzb {
     atz_word_cb on_word = nullptr;
     void *user = nullptr;
     std::atomic<bool> stopping{false};
+    bool skip_user_rules = false;
 
     std::string path_for(const char *name) {
         std::string f = resolve_name(name);
+        if (skip_user_rules && f.find("user_rules") != std::string::npos) return "";
         for (const std::string &d : {voice_dir, common_dir}) {
             std::string p = d + "/" + f;
             struct stat st;
@@ -855,8 +857,8 @@ std::string find_rules_dir(const std::string &common_dir, const std::string &lan
 }
 }  // namespace
 
-extern "C" atzb *atzb_open(const char *voice_dir, const char *common_dir, atz_voice_info *info,
-                           atz_log_cb log, char *err, size_t errlen) {
+extern "C" atzb *atzb_open(const char *voice_dir, const char *common_dir, int use_rules,
+                           atz_voice_info *info, atz_log_cb log, char *err, size_t errlen) {
     auto b = std::make_unique<atzb>();
     b->g.log = log;
     b->voice_dir = voice_dir;
@@ -899,6 +901,24 @@ extern "C" atzb *atzb_open(const char *voice_dir, const char *common_dir, atz_vo
     snprintf(info->model, sizeof info->model, "%s", model.c_str());
     info->sample_rate = rate;
 
+    std::string langietf = tag(hdr, "langietf");
+    for (char &c : langietf) if (c == '_') c = '-';
+    if (langietf.empty()) {
+        std::string langcode = tag(hdr, "langcode");
+        if (const char *mapped = langcode.empty() ? nullptr : langcode_to_ietf(langcode))
+            langietf = mapped;
+    }
+    std::string rules_dir;
+    if (use_rules && !langietf.empty()) {
+        rules_dir = find_rules_dir(b->common_dir, langietf);
+        if (!rules_dir.empty()) {
+            struct stat st;
+            std::string upath = rules_dir + "/user.rules";
+            if (stat(upath.c_str(), &st) == 0 && st.st_size > 0)
+                b->skip_user_rules = true;
+        }
+    }
+
     u32 install = b->platform_tables();
     u32 broker = G.alloc(static_cast<u32>(hdr.size()) + 1);
     std::memcpy(G.host(broker), hdr.c_str(), hdr.size() + 1);
@@ -925,24 +945,14 @@ extern "C" atzb *atzb_open(const char *voice_dir, const char *common_dir, atz_vo
         if (rc) G.logf("setting voice model %s: %#x", model.c_str(), rc);
     }
 
-    std::string langietf = tag(hdr, "langietf");
-    for (char &c : langietf) if (c == '_') c = '-';
-    if (langietf.empty()) {
-        std::string langcode = tag(hdr, "langcode");
-        if (const char *mapped = langcode.empty() ? nullptr : langcode_to_ietf(langcode))
-            langietf = mapped;
-    }
     bool loaded_rules = false;
-    if (!langietf.empty()) {
-        std::string rules_dir = find_rules_dir(b->common_dir, langietf);
-        if (!rules_dir.empty()) {
-            b->load_resource_path(rules_dir + "/userdct.dat", "application/edct-bin-dictionary");
-            b->load_resource_path(rules_dir + "/override.rules", "application/x-vocalizer-rettt+text");
-            loaded_rules = b->load_resource_path(rules_dir + "/user.rules", "application/x-vocalizer-rettt+text");
-            if (model.find("bet2") != std::string::npos || model.find("bet3") != std::string::npos ||
-                model.find("bet4") != std::string::npos) {
-                b->load_resource_path(rules_dir + "/compact.rules", "application/x-vocalizer-rettt+text");
-            }
+    if (use_rules && !rules_dir.empty()) {
+        b->load_resource_path(rules_dir + "/userdct.dat", "application/edct-bin-dictionary");
+        b->load_resource_path(rules_dir + "/override.rules", "application/x-vocalizer-rettt+text");
+        loaded_rules = b->load_resource_path(rules_dir + "/user.rules", "application/x-vocalizer-rettt+text");
+        if (model.find("bet2") != std::string::npos || model.find("bet3") != std::string::npos ||
+            model.find("bet4") != std::string::npos) {
+            b->load_resource_path(rules_dir + "/compact.rules", "application/x-vocalizer-rettt+text");
         }
     }
     if (!loaded_rules)

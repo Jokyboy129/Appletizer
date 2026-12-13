@@ -421,6 +421,17 @@ final class VoiceStore {
         }
     }
 
+    private static final String PREF_APPLE_RULES = "use_apple_rules";
+
+    boolean useAppleRules() {
+        return defaults.getBoolean(PREF_APPLE_RULES, true);
+    }
+
+    void setUseAppleRules(boolean enabled) {
+        defaults.edit().putBoolean(PREF_APPLE_RULES, enabled).apply();
+        AppletizerTtsService.evictAll();
+    }
+
     /** Puts a voice's files where the engine reads them; built-in ones come out of the APK once per install. */
     synchronized void prepare(Voice v) throws IOException {
         Generation cg = v.gen == MAC1011 ? VE151 : v.gen;
@@ -429,7 +440,7 @@ final class VoiceStore {
         if (commonFiles != null && commonFiles.length > 0)
             copyAssetDir(commonAsset, commonDir(v.gen));
         if (v.pack == null) copyAssetDir("voices/" + v.gen.id + "/" + v.assetFolder, v.dir);
-        if (v.gen != KONA) {
+        if (v.gen != KONA && (v.gen == VE2 || useAppleRules())) {
             String rulesLang = rulesLanguage(v);
             if (rulesLang != null && !rulesLang.isEmpty()) {
                 String rulesAsset = "voices/ve2/rules/" + rulesLang;

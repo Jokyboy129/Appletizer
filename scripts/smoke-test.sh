@@ -51,6 +51,22 @@ for pair in "libvmobile.so:$fw/ios4/TTSResources" "libvauto.so:$fw/ios6/TTSResou
     [ "${tn:-0}" -gt 0 ] || { echo "smoke-test: $engine de-DE Tidal: $tlog" >&2; failed=1; }
 done
 
+# Verify macOS Mavericks (mac109) AnnaCompact suppresses legacy user_rules.dat when iOS 16 rules are active,
+# and also works cleanly with -D (shared rules disabled).
+if [ -d "$fw/mac109/AnnaCompact" ]; then
+    for flag in "" "-D"; do
+        mlog=$(LD_LIBRARY_PATH=$AARCH64_LIBCXX qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+            $flag -e "$build/libve131.so" -v "$fw/mac109/AnnaCompact" -c "$fw/ios7/TTSResources/common" \
+            -o "$out/out.wav" "Audible und Tidal." 2>&1) || true
+        if echo "$mlog" | grep -q "loading .* failed"; then
+            echo "smoke-test: mac109 AnnaCompact ($flag) rules failed: $mlog" >&2
+            failed=1
+        fi
+        mn=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$mlog")
+        [ "${mn:-0}" -gt 0 ] || { echo "smoke-test: mac109 AnnaCompact ($flag): $mlog" >&2; failed=1; }
+    done
+fi
+
 # Verify VE 2 (libve2.so) on both a compact voice and a multi-threaded enhanced voice.
 for spec in "en-US::compact" "de-DE:Viktor:enhanced"; do
     ve2_url=$("$M2E_PYTHON" -I -c '

@@ -14,8 +14,8 @@ extern "C" {
 
 typedef struct atzb atzb;
 
-atzb *atzb_open(const char *voice_dir, const char *common_dir, atz_voice_info *info,
-                atz_log_cb log, char *err, size_t errlen);
+atzb *atzb_open(const char *voice_dir, const char *common_dir, int use_rules,
+                atz_voice_info *info, atz_log_cb log, char *err, size_t errlen);
 int atzb_set_prosody(atzb *b, int rate, int pitch);
 /* text is already free of surrogates and non-empty. */
 uint32_t atzb_speak(atzb *b, const uint16_t *text, size_t len,

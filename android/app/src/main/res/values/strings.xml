@@ -62,4 +62,6 @@
     <string name="crash_report_heading">Report</string>
     <string name="crash_preparing">Preparing the report.</string>
     <string name="crash_subject">Appletizer crash report</string>
+    <string name="apple_rules_title">Apple pronunciation dictionaries</string>
+    <string name="apple_rules_summary">Use iOS 16 pronunciation rules on older voices</string>
 </resources>

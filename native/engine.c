@@ -42,6 +42,7 @@ static void logf_(const char *fmt, ...) {
 typedef struct {
     const char *dirs[2];
     int ndirs;
+    int skip_user_rules;
 } data_class;
 
 /*
@@ -60,6 +61,7 @@ static int resolve(const data_class *dc, const char *name, char *out, size_t out
     }
     file[n] = 0;
     if (!dot) strcat(file, ".dat");
+    if (dc->skip_user_rules && strstr(file, "user_rules")) return 0;
     for (int i = 0; i < dc->ndirs; i++) {
         struct stat st;
         snprintf(out, outlen, "%s/%s", dc->dirs[i], file);
@@ -891,7 +893,7 @@ fail:
 }
 
 atz_engine *atz_open(const char *engine, const char *voice_dir, const char *common_dir,
-                     char *err, size_t errlen) {
+                     int use_rules, char *err, size_t errlen) {
     const ve_api *ve = load_api(engine, err, errlen);
     if (!ve) return NULL;
     if (ve->is_eci) return open_eci(ve, voice_dir, common_dir, err, errlen);
@@ -899,7 +901,7 @@ atz_engine *atz_open(const char *engine, const char *voice_dir, const char *comm
     if (!e) return NULL;
     e->ve = ve;
     if (ve->bridge_open) {
-        e->bridge = ve->bridge_open(voice_dir, common_dir, &e->info, log_fn, err, errlen);
+        e->bridge = ve->bridge_open(voice_dir, common_dir, use_rules, &e->info, log_fn, err, errlen);
         if (!e->bridge) {
             free(e);
             return NULL;
@@ -939,6 +941,24 @@ atz_engine *atz_open(const char *engine, const char *voice_dir, const char *comm
     if (!e->info.language[0] || !e->info.voice[0] || !e->info.sample_rate) {
         snprintf(err, errlen, "%s lacks language, voice or frequencyhz", path);
         goto fail;
+    }
+
+    char langietf[32];
+    tag(e->broker, "langietf", langietf, sizeof langietf);
+    for (char *p = langietf; *p; p++) if (*p == '_') *p = '-';
+    if (!langietf[0]) {
+        char langcode[16];
+        tag(e->broker, "langcode", langcode, sizeof langcode);
+        const char *mapped = langcode[0] ? langcode_to_ietf(langcode) : NULL;
+        if (mapped) snprintf(langietf, sizeof langietf, "%s", mapped);
+    }
+    char rules_dir[1024] = "";
+    if (use_rules && langietf[0] && find_rules_dir(e->common_dir, langietf, rules_dir, sizeof rules_dir)) {
+        char upath[1088];
+        struct stat st;
+        snprintf(upath, sizeof upath, "%s/user.rules", rules_dir);
+        if (stat(upath, &st) == 0 && st.st_size > 0)
+            e->dc.skip_user_rules = 1;
     }
 
     ve_err r;
@@ -1012,18 +1032,8 @@ atz_engine *atz_open(const char *engine, const char *voice_dir, const char *comm
     load_resource(e, "vocalizer-override-rules.dat", "application/x-vocalizer-rettt+text");
     load_resource(e, "vocalizer-user-rules.dat", "application/x-vocalizer-rettt+text");
 
-    char langietf[32];
-    tag(e->broker, "langietf", langietf, sizeof langietf);
-    for (char *p = langietf; *p; p++) if (*p == '_') *p = '-';
-    if (!langietf[0]) {
-        char langcode[16];
-        tag(e->broker, "langcode", langcode, sizeof langcode);
-        const char *mapped = langcode[0] ? langcode_to_ietf(langcode) : NULL;
-        if (mapped) snprintf(langietf, sizeof langietf, "%s", mapped);
-    }
     int loaded_rules = 0;
-    char rules_dir[1024];
-    if (langietf[0] && find_rules_dir(e->common_dir, langietf, rules_dir, sizeof rules_dir)) {
+    if (use_rules && rules_dir[0]) {
         char rpath[1088];
         snprintf(rpath, sizeof rpath, "%s/userdct.dat", rules_dir);
         load_resource_path(e, rpath, "application/edct-bin-dictionary");

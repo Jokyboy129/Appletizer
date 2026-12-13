@@ -48,6 +48,21 @@ public class AppletizerTtsService extends TextToSpeechService {
         super.onDestroy();
     }
 
+    /** Closes all idle cached engines (e.g. after toggling pronunciation dictionaries). */
+    static void evictAll() {
+        AppletizerTtsService svc = active;
+        if (svc == null) return;
+        synchronized (svc.engines) {
+            Iterator<Map.Entry<String, Engine>> it = svc.engines.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, Engine> entry = it.next();
+                if (entry.getValue() == svc.speaking) continue;
+                entry.getValue().close();
+                it.remove();
+            }
+        }
+    }
+
     /** Closes any cached engine handles belonging to a pack that was just removed. */
     static void evict(VoiceStore.Pack pack) {
         AppletizerTtsService svc = active;
@@ -60,7 +75,7 @@ public class AppletizerTtsService extends TextToSpeechService {
                 for (int i = 0; i < pack.names.length; i++) {
                     String id = pack.language + "-" + pack.names[i].toLowerCase(java.util.Locale.ROOT)
                             + "-" + pack.footprints[i] + "-" + pack.gen.tag;
-                    if (id.equals(entry.getKey())) {
+                    if (id.equals(entry.getKey()) || (id + ":r").equals(entry.getKey())) {
                         entry.getValue().close();
                         it.remove();
                         break;
@@ -195,8 +210,10 @@ public class AppletizerTtsService extends TextToSpeechService {
     }
 
     private Engine engine(VoiceStore.Voice v) throws IOException {
+        boolean useRules = v.gen == VoiceStore.VE2 || store.useAppleRules();
+        String key = v.id() + (useRules ? ":r" : "");
         synchronized (engines) {
-            Engine e = engines.get(v.id());
+            Engine e = engines.get(key);
             if (e != null) return e;
             // libeci.so keeps process-global thread state, so close any idle KONA
             // engine before opening another to avoid pthread_join crashes.
@@ -205,15 +222,15 @@ public class AppletizerTtsService extends TextToSpeechService {
                 while (kit.hasNext()) {
                     Map.Entry<String, Engine> entry = kit.next();
                     if (entry.getValue() == speaking) continue;
-                    if (entry.getKey().endsWith("-" + VoiceStore.KONA.tag)) {
+                    if (entry.getKey().contains("-" + VoiceStore.KONA.tag)) {
                         entry.getValue().close();
                         kit.remove();
                     }
                 }
             }
             store.prepare(v);
-            e = new Engine(v.engine(), v.dir, store.commonDir(v.gen));
-            engines.put(v.id(), e);
+            e = new Engine(v.engine(), v.dir, store.commonDir(v.gen), useRules);
+            engines.put(key, e);
             Iterator<Map.Entry<String, Engine>> it = engines.entrySet().iterator();
             while (engines.size() > CACHED_ENGINES && it.hasNext()) {
                 Map.Entry<String, Engine> old = it.next();

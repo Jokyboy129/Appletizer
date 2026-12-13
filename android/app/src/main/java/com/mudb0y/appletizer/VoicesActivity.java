@@ -19,6 +19,7 @@ import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ListView;
+import android.widget.Switch;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ public class VoicesActivity extends Activity {
     private final List<String> orderedLanguages = new ArrayList<>();
     private ListView list;
     private LanguageAdapter adapter;
+    private Switch rulesSwitch;
     private final Runnable refresh = () -> runOnUiThread(this::updateVisibleRows);
     /** Read once per visit, not on every download tick. */
     private boolean crashed;
@@ -50,6 +52,37 @@ public class VoicesActivity extends Activity {
         int pad = dp(8);
         list.setPadding(pad, pad, pad, pad);
         list.setClipToPadding(false);
+
+        FrameLayout header = new FrameLayout(this);
+        int h = dp(4);
+        int v = dp(3);
+        header.setPadding(h, v, h, v);
+
+        rulesSwitch = new Switch(this);
+        rulesSwitch.setAllCaps(false);
+        rulesSwitch.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        rulesSwitch.setMinHeight(dp(58));
+        int bh = dp(16);
+        int bv = dp(12);
+        rulesSwitch.setPadding(bh, bv, bh, bv);
+        rulesSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        rulesSwitch.setSwitchPadding(dp(12));
+        rulesSwitch.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        String rulesTitle = getString(R.string.apple_rules_title);
+        String rulesSummary = getString(R.string.apple_rules_summary);
+        SpannableStringBuilder rulesLabel = new SpannableStringBuilder();
+        rulesLabel.append(rulesTitle);
+        rulesLabel.setSpan(new StyleSpan(Typeface.BOLD), 0, rulesTitle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int subStart = rulesLabel.length();
+        rulesLabel.append('\n').append(rulesSummary);
+        rulesLabel.setSpan(new RelativeSizeSpan(0.84f), subStart, rulesLabel.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        rulesSwitch.setText(rulesLabel);
+        rulesSwitch.setChecked(store.useAppleRules());
+        rulesSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> store.setUseAppleRules(isChecked));
+        header.addView(rulesSwitch);
+        list.addHeaderView(header, null, false);
 
         adapter = new LanguageAdapter();
         list.setAdapter(adapter);
@@ -69,6 +102,9 @@ public class VoicesActivity extends Activity {
         super.onResume();
         DownloadService.addListener(refresh);
         crashed = CrashReports.count(this) > 0;
+        if (rulesSwitch != null && rulesSwitch.isChecked() != store.useAppleRules()) {
+            rulesSwitch.setChecked(store.useAppleRules());
+        }
         buildLanguageOrder();
         fill();
     }
