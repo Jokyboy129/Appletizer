@@ -13,6 +13,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#include <strings.h>
 #include <fcntl.h>
 #include <functional>
 #include <map>
@@ -365,6 +366,7 @@ struct atzb {
     u32 platform_tables();
     u32 params(const std::vector<std::pair<u32, std::string>> &strings,
                const std::vector<std::pair<u32, u16>> &values);
+    bool load_resource_path(const std::string &path, const char *mime);
 };
 
 void atzb::install_libc(const std::string &name, u32 slot) {
@@ -744,6 +746,47 @@ u32 atzb::params(const std::vector<std::pair<u32, std::string>> &strings,
     return a;
 }
 
+bool atzb::load_resource_path(const std::string &path, const char *mime) {
+    auto it = api.find("ttsResourceLoad");
+    if (it == api.end()) return false;
+    FILE *f = fopen(path.c_str(), "rb");
+    if (!f) return false;
+    fseek(f, 0, SEEK_END);
+    long n = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (n <= 0) { fclose(f); return false; }
+    u32 len = static_cast<u32>(n);
+    u32 g_data = g.alloc(len);
+    u32 g_mime = g.alloc(static_cast<u32>(std::strlen(mime)) + 1);
+    u32 g_res = g.zalloc(8);
+    if (!g_data || !g_mime || !g_res) {
+        fclose(f);
+        if (g_data) g.release(g_data);
+        if (g_mime) g.release(g_mime);
+        if (g_res) g.release(g_res);
+        return false;
+    }
+    size_t got = fread(g.host(g_data), 1, len, f);
+    fclose(f);
+    if (got != len) {
+        g.release(g_data);
+        g.release(g_mime);
+        g.release(g_res);
+        return false;
+    }
+    std::memcpy(g.host(g_mime), mime, std::strlen(mime) + 1);
+    u32 rc = g.call(it->second, {instance[0], instance[1], g_mime, len}, {g_data, g_res});
+    g.release(g_mime);
+    g.release(g_res);
+    if (rc || !g.error.empty()) {
+        g.logf("loading %s failed: %#x %s", path.c_str(), rc, g.error.c_str());
+        g.release(g_data);
+        g.error.clear();
+        return false;
+    }
+    return true;
+}
+
 namespace {
 std::string tag(const std::string &xml, const char *name) {
     std::string open = std::string("<") + name + ">", close = std::string("</") + name + ">";
@@ -752,6 +795,40 @@ std::string tag(const std::string &xml, const char *name) {
     a += open.size();
     size_t b = xml.find(close, a);
     return b == std::string::npos ? "" : xml.substr(a, b - a);
+}
+
+const char *langcode_to_ietf(const std::string &code) {
+    static const struct { const char *code; const char *ietf; } map[] = {
+        { "ARW", "ar-001" }, { "CAH", "zh-HK" }, { "CZC", "cs-CZ" },
+        { "DAD", "da-DK" }, { "DUB", "nl-BE" }, { "DUN", "nl-NL" },
+        { "ENA", "en-AU" }, { "ENE", "en-IE" }, { "ENG", "en-GB" },
+        { "ENI", "en-IN" }, { "ENU", "en-US" }, { "ENZ", "en-ZA" },
+        { "FIF", "fi-FI" }, { "FRC", "fr-CA" }, { "FRF", "fr-FR" },
+        { "GED", "de-DE" }, { "GRG", "el-GR" }, { "HEI", "he-IL" },
+        { "HII", "hi-IN" }, { "HUH", "hu-HU" }, { "IDI", "id-ID" },
+        { "ITI", "it-IT" }, { "JPJ", "ja-JP" }, { "KOK", "ko-KR" },
+        { "MNC", "zh-CN" }, { "MNT", "zh-TW" }, { "NON", "nb-NO" },
+        { "PLP", "pl-PL" }, { "PTB", "pt-BR" }, { "PTP", "pt-PT" },
+        { "ROR", "ro-RO" }, { "RUR", "ru-RU" }, { "SKS", "sk-SK" },
+        { "SPE", "es-ES" }, { "SPM", "es-MX" }, { "SWS", "sv-SE" },
+        { "THT", "th-TH" }, { "TRT", "tr-TR" },
+    };
+    for (const auto &e : map)
+        if (strcasecmp(code.c_str(), e.code) == 0) return e.ietf;
+    return nullptr;
+}
+
+std::string find_rules_dir(const std::string &common_dir, const std::string &lang) {
+    const std::string candidates[] = {
+        common_dir + "/../rules/" + lang,
+        common_dir + "/../../ve2/rules/" + lang,
+        common_dir + "/../../../ios16/TTSResources/rules/" + lang,
+    };
+    for (const auto &c : candidates) {
+        struct stat st;
+        if (stat(c.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) return c;
+    }
+    return "";
 }
 }  // namespace
 
@@ -825,6 +902,29 @@ extern "C" atzb *atzb_open(const char *voice_dir, const char *common_dir, atz_vo
         rc = G.call(b->api["ttsSetParamList"], {b->instance[0], b->instance[1], b->params({{19, model}}, {}), 1});
         if (rc) G.logf("setting voice model %s: %#x", model.c_str(), rc);
     }
+
+    std::string langietf = tag(hdr, "langietf");
+    for (char &c : langietf) if (c == '_') c = '-';
+    if (langietf.empty()) {
+        std::string langcode = tag(hdr, "langcode");
+        if (const char *mapped = langcode.empty() ? nullptr : langcode_to_ietf(langcode))
+            langietf = mapped;
+    }
+    bool loaded_rules = false;
+    if (!langietf.empty()) {
+        std::string rules_dir = find_rules_dir(b->common_dir, langietf);
+        if (!rules_dir.empty()) {
+            b->load_resource_path(rules_dir + "/userdct.dat", "application/edct-bin-dictionary");
+            b->load_resource_path(rules_dir + "/override.rules", "application/x-vocalizer-rettt+text");
+            loaded_rules = b->load_resource_path(rules_dir + "/user.rules", "application/x-vocalizer-rettt+text");
+            if (model.find("bet2") != std::string::npos || model.find("bet3") != std::string::npos ||
+                model.find("bet4") != std::string::npos) {
+                b->load_resource_path(rules_dir + "/compact.rules", "application/x-vocalizer-rettt+text");
+            }
+        }
+    }
+    if (!loaded_rules)
+        b->load_resource_path(b->voice_dir + "/user_rules.txt", "application/x-vocalizer-rettt+text");
 
     b->pcm = G.alloc(PCM_BYTES);
     b->marks = G.zalloc(MARK_SIZE * MAX_MARKS);

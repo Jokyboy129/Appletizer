@@ -157,6 +157,9 @@ final class VoiceStore {
     /** When only a language is asked for, the variant iOS itself would pick. */
     private static final Map<String, String> PREFERRED = new HashMap<>();
 
+    /** Nuance 3-letter langcode to iOS 16 rules folder name, for generations without langietf. */
+    private static final Map<String, String> LANGCODE_TO_RULES = new HashMap<>();
+
     static {
         PREFERRED.put("eng", "en-US");
         PREFERRED.put("spa", "es-ES");
@@ -164,6 +167,19 @@ final class VoiceStore {
         PREFERRED.put("por", "pt-BR");
         PREFERRED.put("zho", "zh-CN");
         PREFERRED.put("nld", "nl-NL");
+        String[][] codes = {
+            {"ARW", "ar-001"}, {"CAH", "zh-HK"}, {"CZC", "cs-CZ"}, {"DAD", "da-DK"},
+            {"DUB", "nl-BE"}, {"DUN", "nl-NL"}, {"ENA", "en-AU"}, {"ENE", "en-IE"},
+            {"ENG", "en-GB"}, {"ENI", "en-IN"}, {"ENU", "en-US"}, {"ENZ", "en-ZA"},
+            {"FIF", "fi-FI"}, {"FRC", "fr-CA"}, {"FRF", "fr-FR"}, {"GED", "de-DE"},
+            {"GRG", "el-GR"}, {"HEI", "he-IL"}, {"HII", "hi-IN"}, {"HUH", "hu-HU"},
+            {"IDI", "id-ID"}, {"ITI", "it-IT"}, {"JPJ", "ja-JP"}, {"KOK", "ko-KR"},
+            {"MNC", "zh-CN"}, {"MNT", "zh-TW"}, {"NON", "nb-NO"}, {"PLP", "pl-PL"},
+            {"PTB", "pt-BR"}, {"PTP", "pt-PT"}, {"ROR", "ro-RO"}, {"RUR", "ru-RU"},
+            {"SKS", "sk-SK"}, {"SPE", "es-ES"}, {"SPM", "es-MX"}, {"SWS", "sv-SE"},
+            {"THT", "th-TH"}, {"TRT", "tr-TR"},
+        };
+        for (String[] pair : codes) LANGCODE_TO_RULES.put(pair[0], pair[1]);
     }
 
     private static VoiceStore instance;
@@ -412,13 +428,31 @@ final class VoiceStore {
         String[] commonFiles = app.getAssets().list(commonAsset);
         if (commonFiles != null && commonFiles.length > 0)
             copyAssetDir(commonAsset, commonDir(v.gen));
-        if (v.gen == VE2) {
-            String rulesAsset = "voices/ve2/rules/" + v.language;
-            String[] ruleFiles = app.getAssets().list(rulesAsset);
-            if (ruleFiles != null && ruleFiles.length > 0)
-                copyAssetDir(rulesAsset, new File(root, "ve2/rules/" + v.language));
-        }
         if (v.pack == null) copyAssetDir("voices/" + v.gen.id + "/" + v.assetFolder, v.dir);
+        if (v.gen != KONA) {
+            String rulesLang = rulesLanguage(v);
+            if (rulesLang != null && !rulesLang.isEmpty()) {
+                String rulesAsset = "voices/ve2/rules/" + rulesLang;
+                String[] ruleFiles = app.getAssets().list(rulesAsset);
+                if (ruleFiles != null && ruleFiles.length > 0)
+                    copyAssetDir(rulesAsset, new File(root, "ve2/rules/" + rulesLang));
+            }
+        }
+    }
+
+    private String rulesLanguage(Voice v) {
+        try {
+            String xml = readFile(new File(v.dir, "broker.hdr"));
+            String ietf = brokerTag(xml, "langietf").replace('_', '-');
+            if (!ietf.isEmpty()) return ietf;
+            String code = brokerTag(xml, "langcode").toUpperCase(Locale.ROOT);
+            String mapped = LANGCODE_TO_RULES.get(code);
+            if (mapped != null) return mapped;
+        } catch (IOException ignored) {
+        }
+        if ("ar-SA".equals(v.language)) return "ar-001";
+        if ("no-NO".equals(v.language)) return "nb-NO";
+        return v.language;
     }
 
     private void copyAssetDir(String asset, File dest) throws IOException {

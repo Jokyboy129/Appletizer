@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <time.h>
@@ -598,7 +599,7 @@ out:
 
 /* ---- engine ------------------------------------------------------------------ */
 
-#define MAX_RES_BUFS 8
+#define MAX_RES_BUFS 16
 
 struct atz_engine {
     const ve_api *ve;
@@ -752,11 +753,11 @@ static int tag_int(const char *xml, const char *name, int def) {
     return buf[0] ? atoi(buf) : def;
 }
 
-static void load_resource_path(atz_engine *e, const char *path, const char *mime) {
-    if (e->n_res_bufs >= MAX_RES_BUFS) return;
+static int load_resource_path(atz_engine *e, const char *path, const char *mime) {
+    if (e->n_res_bufs >= MAX_RES_BUFS) return 0;
     size_t len = 0;
     char *data = read_file(path, &len);
-    if (!data || !len) { free(data); return; }
+    if (!data || !len) { free(data); return 0; }
     ve_handle h;
     ve_err r = e->ve->is_ve2
         ? e->ve->ve2_load_resource(e->instance, mime, len, data, &h)
@@ -764,15 +765,51 @@ static void load_resource_path(atz_engine *e, const char *path, const char *mime
     if (r) {
         logf_("loading %s failed: %#x", path, r);
         free(data);
-        return;
+        return 0;
     }
     e->res_bufs[e->n_res_bufs++] = data;
+    return 1;
 }
 
-static void load_resource(atz_engine *e, const char *file, const char *mime) {
+static int load_resource(atz_engine *e, const char *file, const char *mime) {
     char path[1024];
     snprintf(path, sizeof path, "%s/%s", e->voice_dir, file);
-    load_resource_path(e, path, mime);
+    return load_resource_path(e, path, mime);
+}
+
+static const char *langcode_to_ietf(const char *code) {
+    static const struct { const char *code; const char *ietf; } map[] = {
+        { "ARW", "ar-001" }, { "CAH", "zh-HK" }, { "CZC", "cs-CZ" },
+        { "DAD", "da-DK" }, { "DUB", "nl-BE" }, { "DUN", "nl-NL" },
+        { "ENA", "en-AU" }, { "ENE", "en-IE" }, { "ENG", "en-GB" },
+        { "ENI", "en-IN" }, { "ENU", "en-US" }, { "ENZ", "en-ZA" },
+        { "FIF", "fi-FI" }, { "FRC", "fr-CA" }, { "FRF", "fr-FR" },
+        { "GED", "de-DE" }, { "GRG", "el-GR" }, { "HEI", "he-IL" },
+        { "HII", "hi-IN" }, { "HUH", "hu-HU" }, { "IDI", "id-ID" },
+        { "ITI", "it-IT" }, { "JPJ", "ja-JP" }, { "KOK", "ko-KR" },
+        { "MNC", "zh-CN" }, { "MNT", "zh-TW" }, { "NON", "nb-NO" },
+        { "PLP", "pl-PL" }, { "PTB", "pt-BR" }, { "PTP", "pt-PT" },
+        { "ROR", "ro-RO" }, { "RUR", "ru-RU" }, { "SKS", "sk-SK" },
+        { "SPE", "es-ES" }, { "SPM", "es-MX" }, { "SWS", "sv-SE" },
+        { "THT", "th-TH" }, { "TRT", "tr-TR" },
+    };
+    for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
+        if (strcasecmp(code, map[i].code) == 0) return map[i].ietf;
+    return NULL;
+}
+
+static int find_rules_dir(const char *common_dir, const char *lang, char *out, size_t outlen) {
+    static const char *fmts[] = {
+        "%s/../rules/%s",
+        "%s/../../ve2/rules/%s",
+        "%s/../../../ios16/TTSResources/rules/%s",
+    };
+    struct stat st;
+    for (size_t i = 0; i < sizeof fmts / sizeof fmts[0]; i++) {
+        snprintf(out, outlen, fmts[i], common_dir, lang);
+        if (stat(out, &st) == 0 && S_ISDIR(st.st_mode)) return 1;
+    }
+    return 0;
 }
 
 static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char *common_dir,
@@ -970,26 +1007,37 @@ atz_engine *atz_open(const char *engine, const char *voice_dir, const char *comm
         }
     }
 
-    load_resource(e, "user_rules.txt", "application/x-vocalizer-rettt+text");
     load_resource(e, "apdb.dat", "application/x-vocalizer-activeprompt-db;mode=automatic");
-    if (ve->is_ve2) {
-        char langietf[32];
-        tag(e->broker, "langietf", langietf, sizeof langietf);
-        for (char *p = langietf; *p; p++) if (*p == '_') *p = '-';
-        if (langietf[0]) {
-            char rpath[1024];
-            snprintf(rpath, sizeof rpath, "%s/../rules/%s/userdct.dat", e->common_dir, langietf);
-            load_resource_path(e, rpath, "application/edct-bin-dictionary");
-            snprintf(rpath, sizeof rpath, "%s/../rules/%s/override.rules", e->common_dir, langietf);
+    load_resource(e, "vocalizer-user-dict.dat", "application/edct-bin-dictionary");
+    load_resource(e, "vocalizer-override-rules.dat", "application/x-vocalizer-rettt+text");
+    load_resource(e, "vocalizer-user-rules.dat", "application/x-vocalizer-rettt+text");
+
+    char langietf[32];
+    tag(e->broker, "langietf", langietf, sizeof langietf);
+    for (char *p = langietf; *p; p++) if (*p == '_') *p = '-';
+    if (!langietf[0]) {
+        char langcode[16];
+        tag(e->broker, "langcode", langcode, sizeof langcode);
+        const char *mapped = langcode[0] ? langcode_to_ietf(langcode) : NULL;
+        if (mapped) snprintf(langietf, sizeof langietf, "%s", mapped);
+    }
+    int loaded_rules = 0;
+    char rules_dir[1024];
+    if (langietf[0] && find_rules_dir(e->common_dir, langietf, rules_dir, sizeof rules_dir)) {
+        char rpath[1088];
+        snprintf(rpath, sizeof rpath, "%s/userdct.dat", rules_dir);
+        load_resource_path(e, rpath, "application/edct-bin-dictionary");
+        snprintf(rpath, sizeof rpath, "%s/override.rules", rules_dir);
+        load_resource_path(e, rpath, "application/x-vocalizer-rettt+text");
+        snprintf(rpath, sizeof rpath, "%s/user.rules", rules_dir);
+        loaded_rules = load_resource_path(e, rpath, "application/x-vocalizer-rettt+text");
+        if (strstr(e->info.model, "bet2") || strstr(e->info.model, "bet3") || strstr(e->info.model, "bet4")) {
+            snprintf(rpath, sizeof rpath, "%s/compact.rules", rules_dir);
             load_resource_path(e, rpath, "application/x-vocalizer-rettt+text");
-            snprintf(rpath, sizeof rpath, "%s/../rules/%s/user.rules", e->common_dir, langietf);
-            load_resource_path(e, rpath, "application/x-vocalizer-rettt+text");
-            if (strstr(e->info.model, "bet2") || strstr(e->info.model, "bet3") || strstr(e->info.model, "bet4")) {
-                snprintf(rpath, sizeof rpath, "%s/../rules/%s/compact.rules", e->common_dir, langietf);
-                load_resource_path(e, rpath, "application/x-vocalizer-rettt+text");
-            }
         }
     }
+    if (!loaded_rules)
+        load_resource(e, "user_rules.txt", "application/x-vocalizer-rettt+text");
 
     ve_outdevice dev = { e, ve->is_ve2 ? notify_ve2 : notify };
     r = e->ve->set_out_device(e->instance, &dev);

@@ -120,7 +120,8 @@ bridge libvauto.so "$fw/ios6/voiced"
 # iOS 3 and 4: Vocalizer for Mobile, stripped; its entry points were found by
 # the API's own log strings and the "SLCs" handle magic.
 bridge libvmobile.so "$fw/ios4/voiced" ttsInitialize=0xc9618 ttsOpen=0xc90f0 \
-    ttsSetParamList=0xca98c ttsSetOutDevice=0xc83b0 ttsProcessText2Speech=0xca738 ttsStop=0xc86f8
+    ttsSetParamList=0xca98c ttsSetOutDevice=0xc83b0 ttsProcessText2Speech=0xca738 \
+    ttsResourceLoad=0xca85c ttsStop=0xc86f8
 
 if [ "$target" = linux-arm64 ]; then
     cc -O2 -Wall -Wextra -o "$out/host/vesay" "$root/native/vesay.c" "$root/native/engine.c" \

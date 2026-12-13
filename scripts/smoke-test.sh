@@ -42,6 +42,13 @@ for pair in "libvmobile.so:$fw/ios4/TTSResources" "libvauto.so:$fw/ios6/TTSResou
         echo "smoke-test: $engine: emoji text failed" >&2
         failed=1
     fi
+    tlog=$(vesay "$engine" "$tts" de-DE "Tidal ist eine Musik-App.") || true
+    if echo "$tlog" | grep -q "loading .* failed"; then
+        echo "smoke-test: $engine de-DE rules failed: $tlog" >&2
+        failed=1
+    fi
+    tn=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$tlog")
+    [ "${tn:-0}" -gt 0 ] || { echo "smoke-test: $engine de-DE Tidal: $tlog" >&2; failed=1; }
 done
 
 # Verify VE 2 (libve2.so) on both a compact voice and a multi-threaded enhanced voice.
