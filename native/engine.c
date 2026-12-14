@@ -457,6 +457,7 @@ typedef struct {
     int (*eci_clear_input)(void *);
     void *(*eci_new_dict)(void *);
     int (*eci_load_dict)(void *, void *, int, const char *);
+    int (*eci_update_dict)(void *, void *, int, const char *, const char *);
     int (*eci_set_dict)(void *, void *);
     void (*eci_delete_dict)(void *, void *);
     /* Apple MacinTalk (MacinTalk 3 / Pro / MEOW) C API + shim helpers. */
@@ -616,6 +617,7 @@ static const ve_api *load_api(const char *path, char *err, size_t errlen) {
         SYM(eci_clear_input, "eciClearInput")
         *(void **)&a.eci_new_dict = dlsym(dl, "eciNewDict");
         *(void **)&a.eci_load_dict = dlsym(dl, "eciLoadDict");
+        *(void **)&a.eci_update_dict = dlsym(dl, "eciUpdateDict");
         *(void **)&a.eci_set_dict = dlsym(dl, "eciSetDict");
         *(void **)&a.eci_delete_dict = dlsym(dl, "eciDeleteDict");
         eci_init_ini(&a, path);
@@ -929,16 +931,26 @@ static atz_engine *open_eci(const ve_api *ve, const char *voice_dir, const char 
     e->eci_base_speed = speed;
     e->eci_base_pitch = pitchbase;
 
-    if (langietf[0] && ve->eci_new_dict && ve->eci_load_dict && ve->eci_set_dict) {
+    if (langietf[0] && ve->eci_new_dict && ve->eci_update_dict && ve->eci_set_dict) {
         static const char *vols[3] = { "main", "root", "abbrv" };
         void *dict = NULL;
         for (int v = 0; v < 3; v++) {
-            struct stat st;
             snprintf(path, sizeof path, "%s/%s_%s.kdict", e->common_dir, langietf, vols[v]);
-            if (stat(path, &st) == 0) {
-                if (!dict) dict = ve->eci_new_dict(e->eci);
-                if (dict) ve->eci_load_dict(e->eci, dict, v, path);
+            FILE *kf = fopen(path, "r");
+            if (!kf) continue;
+            if (!dict) dict = ve->eci_new_dict(e->eci);
+            char line[512];
+            while (dict && fgets(line, sizeof line, kf)) {
+                size_t l = strlen(line);
+                while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = 0;
+                char *tab = strchr(line, '\t');
+                if (!tab || tab == line) continue;
+                *tab = 0;
+                char *val = tab + 1;
+                for (char *q = val; *q; q++) if (*q == '\t') *q = ' ';
+                if (*val) ve->eci_update_dict(e->eci, dict, v, line, val);
             }
+            fclose(kf);
         }
         if (dict) {
             ve->eci_set_dict(e->eci, dict);

@@ -41,6 +41,7 @@ public class LanguageVoicesActivity extends Activity {
     private VoiceAdapter adapter;
     private TextToSpeech tts;
     private volatile boolean ttsReady;
+    private VoiceStore.Voice pendingSample;
     private final Runnable refresh = () -> runOnUiThread(this::updateDownloadProgress);
 
     private static final class Row {
@@ -80,8 +81,24 @@ public class LanguageVoicesActivity extends Activity {
         list.setAdapter(adapter);
         setContentView(list);
 
-        tts = new TextToSpeech(this, status -> ttsReady = (status == TextToSpeech.SUCCESS), getPackageName());
+        initTts();
         rebuild();
+    }
+
+    private void initTts() {
+        ttsReady = false;
+        tts = new TextToSpeech(this, status -> {
+            ttsReady = (status == TextToSpeech.SUCCESS);
+            if (ttsReady) {
+                runOnUiThread(() -> {
+                    VoiceStore.Voice pending = pendingSample;
+                    pendingSample = null;
+                    if (pending != null && !isFinishing() && !isDestroyed()) {
+                        hear(pending, false);
+                    }
+                });
+            }
+        }, getPackageName());
     }
 
     @Override
@@ -94,6 +111,7 @@ public class LanguageVoicesActivity extends Activity {
     @Override
     protected void onPause() {
         DownloadService.removeListener(refresh);
+        pendingSample = null;
         if (tts != null) tts.stop();
         super.onPause();
     }
@@ -215,11 +233,24 @@ public class LanguageVoicesActivity extends Activity {
     }
 
     private void hear(VoiceStore.Voice v) {
-        if (!ttsReady || tts == null || !v.installed()) return;
-        tts.setLanguage(v.locale());
+        hear(v, true);
+    }
+
+    private void hear(VoiceStore.Voice v, boolean allowRetry) {
+        if (!v.installed()) return;
+        if (!ttsReady || tts == null) {
+            pendingSample = v;
+            return;
+        }
+        int lr = tts.setLanguage(v.locale());
         Bundle params = new Bundle();
         params.putString(AppletizerTtsService.EXTRA_SAMPLE_VOICE, v.id());
-        tts.speak(v.sampleText(), TextToSpeech.QUEUE_FLUSH, params, "sample-" + v.id());
+        int sr = tts.speak(v.sampleText(), TextToSpeech.QUEUE_FLUSH, params, "sample-" + v.id());
+        if ((lr == TextToSpeech.ERROR || sr == TextToSpeech.ERROR) && allowRetry) {
+            pendingSample = v;
+            tts.shutdown();
+            initTts();
+        }
     }
 
     private void cancelDownload(VoiceStore.Pack p) {

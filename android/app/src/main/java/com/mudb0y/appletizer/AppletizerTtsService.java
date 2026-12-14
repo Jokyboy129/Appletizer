@@ -204,15 +204,7 @@ public class AppletizerTtsService extends TextToSpeechService {
 
     @Override
     public int onLoadVoice(String name) {
-        VoiceStore.Voice v = store.find(name);
-        if (v == null) return TextToSpeech.ERROR;
-        try {
-            engine(v);
-            return TextToSpeech.SUCCESS;
-        } catch (IOException e) {
-            Log.w(TAG, "loading " + name, e);
-            return TextToSpeech.ERROR;
-        }
+        return store.find(name) != null ? TextToSpeech.SUCCESS : TextToSpeech.ERROR;
     }
 
     @Override
