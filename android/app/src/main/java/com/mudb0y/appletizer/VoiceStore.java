@@ -509,27 +509,24 @@ final class VoiceStore {
     }
 
     /**
-     * Stages shared Vocalizer resources into a Gryphon voice directory:
-     * 1. lid.dat so fe/fe_lid activates bilingual language switching (e.g. English in German).
-     * 2. Apple's iOS 16 pronunciation dictionary and rules (when enabled), registered via
-     *    broker.hdr <RESOURCES> since libsiritjni.so does not call ve_ttsResourceLoad().
+     * Stages Apple's iOS 16 pronunciation dictionary and rules (when enabled) into a
+     * Gryphon voice directory via broker.hdr <RESOURCES>, since libsiritjni.so does
+     * not call ve_ttsResourceLoad().
+     *
+     * Note: lid.dat must NOT be placed in Gryphon voice directories — enabling fe/fe_lid
+     * inside libsiritts.so triggers a 1088-byte Scudo heap-header corruption crash
+     * during bilingual synthesis.
      */
     private void prepareGryphon(Voice v) throws IOException {
         File lidDest = new File(v.dir, "lid.dat");
+        if (lidDest.isFile()) {
+            //noinspection ResultOfMethodCallIgnored
+            lidDest.delete();
+        }
         File lidStamp = new File(v.dir, ".lid.build");
-        if (!lidDest.isFile() || lidDest.length() == 0
-                || !lidStamp.isFile() || !build.equals(readFileOrEmpty(lidStamp))) {
-            String[] lidCandidates = {
-                "voices/ve151/common/lid.dat",
-                "voices/ve2/common/lid.dat",
-                "voices/ve131/common/lid.dat",
-            };
-            for (String asset : lidCandidates) {
-                if (copyAssetFileIfPresent(asset, lidDest)) {
-                    writeStringAtomic(lidStamp, build);
-                    break;
-                }
-            }
+        if (lidStamp.isFile()) {
+            //noinspection ResultOfMethodCallIgnored
+            lidStamp.delete();
         }
 
         File broker = new File(v.dir, "broker.hdr");
@@ -610,22 +607,6 @@ final class VoiceStore {
                     + xml.substring(closeHeader);
         }
         return xml;
-    }
-
-    private boolean copyAssetFileIfPresent(String asset, File dest) {
-        File tmp = new File(dest.getPath() + ".tmp");
-        try (InputStream in = app.getAssets().open(asset);
-             OutputStream out = new FileOutputStream(tmp)) {
-            byte[] buf = new byte[1 << 16];
-            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-        } catch (IOException e) {
-            //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
-            return false;
-        }
-        //noinspection ResultOfMethodCallIgnored
-        dest.delete();
-        return tmp.renameTo(dest);
     }
 
     private static boolean syncFile(File src, File dest, boolean force) throws IOException {
