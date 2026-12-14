@@ -115,7 +115,10 @@ if [ "$(file_hash "$fw/ios16/TextToSpeechMauiSupport")" != 6d918505998fbc7a59334
    [ "$(tree_hash "$fw/ios16/TTSResources/common")" != 754ea71b19e794a920abdcef44b6f02c2dd3eb7cd6ddbc932abb64fe4bffe34c ] ||
    [ ! -s "$fw/ios16/TTSResources/rules/de-DE/user.rules" ] ||
    [ "$(file_hash "$fw/ios16/kona/eci.dylib")" != fc1e73dada638454a3c3b3fc425af32a0c814152c3df3eb3873acaecc3d2029a ] ||
-   [ ! -s "$fw/ios16/kona/voices/en-US_Reed/broker.hdr" ]; then
+   [ ! -s "$fw/ios16/kona/voices/en-US_Reed/broker.hdr" ] ||
+   [ "$(file_hash "$fw/ios16/macintalk/MacinTalk")" != 6a8f7223a885d3c4a53bc3776537734a26854b207bdce4a48962a973fdce4cd7 ] ||
+   [ "$(file_hash "$fw/ios16/macintalk/SpeechDictionary")" != e5ce8032c94e69c3db7cad3660672e8cfe610612ab0eecac6ce7c4da06af3436 ] ||
+   [ ! -s "$fw/ios16/macintalk/voices/en-US_Fred/broker.hdr" ]; then
     echo "fetch-firmware: downloading iOS 16.7.16"
     ipsw16=https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77006/1158E502-D76D-4226-AA06-ED5E30CD1111/iPhone10,3,iPhone10,6_16.7.16_20H392_Restore.ipsw
     rootfs "$ipsw16" 087-86593-047.dmg
@@ -123,7 +126,7 @@ if [ "$(file_hash "$fw/ios16/TextToSpeechMauiSupport")" != 6d918505998fbc7a59334
     rm "$tmp/rootfs.dmg"
     "$M2E_PYTHON" -I "$root/scripts/decmpfs.py" "$tmp/x"
     dsc=$tmp/x/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64
-    mkdir -p "$tmp/raw" "$tmp/out/kona"
+    mkdir -p "$tmp/raw" "$tmp/out/kona" "$tmp/out/macintalk"
     "${IPSW:-ipsw}" dyld extract "$dsc" TextToSpeechMauiSupport --output "$tmp/raw"
     "${IPSW:-ipsw}" dyld extract --slide "$dsc" TextToSpeechMauiSupport --output "$tmp/out"
     [ "$(file_hash "$tmp/out/TextToSpeechMauiSupport")" = 6d918505998fbc7a593347ee3274cb2faf0de6ab686fcbc17da37d6c7e9438b0 ] ||
@@ -131,6 +134,19 @@ if [ "$(file_hash "$fw/ios16/TextToSpeechMauiSupport")" != 6d918505998fbc7a59334
     "$M2E_PYTHON" -I "$root/scripts/dsc-extract.py" \
         "$tmp/raw/TextToSpeechMauiSupport" "$tmp/out/TextToSpeechMauiSupport" \
         "$dsc" "$tmp/out/dsc-meta.json"
+    # Extract MacinTalk + SpeechDictionary from the same shared cache.
+    for pair in \
+        MacinTalk:6a8f7223a885d3c4a53bc3776537734a26854b207bdce4a48962a973fdce4cd7 \
+        SpeechDictionary:e5ce8032c94e69c3db7cad3660672e8cfe610612ab0eecac6ce7c4da06af3436; do
+        mname=${pair%%:*} mhash=${pair#*:}
+        "${IPSW:-ipsw}" dyld extract "$dsc" "$mname" --output "$tmp/raw"
+        "${IPSW:-ipsw}" dyld extract --slide "$dsc" "$mname" --output "$tmp/out/macintalk"
+        [ "$(file_hash "$tmp/out/macintalk/$mname")" = "$mhash" ] ||
+            { echo "fetch-firmware: iOS 16.7.16 $mname does not match the pinned hash" >&2; exit 1; }
+        "$M2E_PYTHON" -I "$root/scripts/dsc-extract.py" \
+            "$tmp/raw/$mname" "$tmp/out/macintalk/$mname" \
+            "$dsc" "$tmp/out/macintalk/${mname}-meta.json"
+    done
     # Extract ETI Eloquence (Kona) engine and all 10 language dylibs from the same shared cache.
     for pair in \
         eci:fc1e73dada638454a3c3b3fc425af32a0c814152c3df3eb3873acaecc3d2029a \
@@ -157,10 +173,14 @@ if [ "$(file_hash "$fw/ios16/TextToSpeechMauiSupport")" != 6d918505998fbc7a59334
     rootfs "$ipsw16" 087-86698-044.dmg
     maui=System/Library/PrivateFrameworks/TextToSpeechMauiSupport.framework
     kona=System/Library/PrivateFrameworks/TextToSpeechKonaSupport.framework
+    sdict=System/Library/PrivateFrameworks/SpeechDictionary.framework
     7zz x -y -bso0 -bsp0 -o"$tmp/x" "$tmp/rootfs.dmg" \
         "$maui/TTSResources/common/*" \
         "$maui/TTSResources/*/pronunciation_rules" \
         "$maui/TTSResources/*/*/Contents/userdct_*.dat" \
+        "$maui/TTSResources/en-US/*/Info.plist" \
+        "$maui/TTSResources/en-US/*/Contents/VoiceBundle/*" \
+        "$sdict/*" \
         "$kona/KonaVoicePresets.plist" \
         "$kona/Dictionaries/*" 2> /dev/null || true
     rm "$tmp/rootfs.dmg"

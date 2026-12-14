@@ -142,5 +142,39 @@ if ! LD_LIBRARY_PATH="$build:$AARCH64_LIBCXX" qemu-aarch64 -L "$AARCH64_SYSROOT"
     failed=1
 fi
 
+# Verify MacinTalk (libmacintalk.so): built-in MT3 (Fred, Zarvox, Bells) + downloadable Pro (Agnes) + MEOW AAC (Vicki).
+for mv in en-US_Fred en-US_Zarvox en-US_Bells en-US_Whisper; do
+    log=$(LD_LIBRARY_PATH="$build:$AARCH64_LIBCXX:$AARCH64_FAAD2_LIB" qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+        -e "$build/libmacintalk.so" -v "$fw/ios16/macintalk/voices/$mv" -c "$fw/ios16/macintalk/voices/common" \
+        -o "$out/out.wav" "Hello from MacinTalk 1, 2, 3." 2>&1) || true
+    n=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$log")
+    if [ "${n:-0}" -gt 0 ]; then
+        voices=$((voices + 1))
+        echo "smoke-test: libmacintalk.so $mv: $log"
+    else
+        echo "smoke-test: libmacintalk.so $mv: $log" >&2
+        failed=1
+    fi
+done
+mt_cdn="https://updates.cdn-apple.com/2025/mobileassets/082-62626/B1B8CB34-7558-406C-9AE6-85D29312E72B/com_apple_MobileAsset_TTSAXResourceModelAssets"
+for pair in "Agnes:c4682b1a5c02f50384e16f7d0e512d399051b5a4.zip" "Vicki:93ba97a72e82c9eb2f4526fe1f41fe996545c9b6.zip"; do
+    mname=${pair%%:*} mzip=${pair#*:}
+    rm -rf "$out/mt_$mname" "$out/mt_$mname.zip"
+    mkdir -p "$out/mt_$mname"
+    curl -fsSL "$mt_cdn/$mzip" -o "$out/mt_$mname.zip"
+    7zz x -y -bso0 -bsp0 -o"$out/mt_$mname" "$out/mt_$mname.zip"
+    log=$(LD_LIBRARY_PATH="$build:$AARCH64_LIBCXX:$AARCH64_FAAD2_LIB" qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+        -e "$build/libmacintalk.so" -v "$out/mt_$mname/AssetData" -c "$fw/ios16/macintalk/voices/common" \
+        -o "$out/out.wav" "Testing $mname on MacinTalk." 2>&1) || true
+    n=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$log")
+    if [ "${n:-0}" -gt 0 ]; then
+        voices=$((voices + 1))
+        echo "smoke-test: libmacintalk.so $mname: $log"
+    else
+        echo "smoke-test: libmacintalk.so $mname: $log" >&2
+        failed=1
+    fi
+done
+
 [ "$failed" = 0 ] || exit 1
-echo "smoke-test: $voices voices spoke on six engines, empty and emoji text ok"
+echo "smoke-test: $voices voices spoke on seven engines, empty and emoji text ok"

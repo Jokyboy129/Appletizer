@@ -128,6 +128,71 @@ def main():
             f.write(hdr)
     print(f"unpack-ios16: staged {len(presets)} Eloquence voice presets")
 
+    # 3. MacinTalk: SpeechDictionary resources + all 19 built-in MacinTalk 3 voices
+    sdict_fw = os.path.join(
+        xroot,
+        "System/Library/PrivateFrameworks/SpeechDictionary.framework",
+    )
+    mt_voices = os.path.join(out, "macintalk", "voices")
+    mt_common = os.path.join(mt_voices, "common")
+    os.makedirs(mt_common, exist_ok=True)
+    if os.path.isdir(sdict_fw):
+        for fn in sorted(os.listdir(sdict_fw)):
+            src = os.path.join(sdict_fw, fn)
+            if os.path.isfile(src):
+                shutil.copy2(src, os.path.join(mt_common, fn))
+
+    # Classic vs iOS 16 friendly display names for renamed/spaced MacinTalk 3 voices.
+    MT_DISPLAY = {
+        "BadNews":    "Bad News",
+        "GoodNews":   "Good News",
+        "Deranged":   "Wobble (Deranged)",
+        "Hysterical": "Jester (Hysterical)",
+        "Princess":   "Superstar (Princess)",
+    }
+    en_us_dir = os.path.join(maui_tts, "en-US")
+    n_mt = 0
+    if os.path.isdir(en_us_dir):
+        for entry in sorted(os.listdir(en_us_dir)):
+            vb_res = os.path.join(
+                en_us_dir, entry, "Contents", "VoiceBundle", "Contents", "Resources"
+            )
+            vd = os.path.join(vb_res, "VoiceDescription")
+            if not os.path.isfile(vd):
+                continue
+            display = MT_DISPLAY.get(entry, entry)
+            gender = "neutral"
+            outer_plist = os.path.join(en_us_dir, entry, "Info.plist")
+            if os.path.isfile(outer_plist):
+                try:
+                    with open(outer_plist, "rb") as f:
+                        opl = plistlib.load(f)
+                    mp = opl.get("MobileAssetProperties", {})
+                    if mp.get("Gender"):
+                        gender = str(mp["Gender"]).lower()
+                except Exception:
+                    pass
+            vdir = os.path.join(mt_voices, f"en-US_{entry}")
+            res_dst = os.path.join(vdir, "Resources")
+            os.makedirs(res_dst, exist_ok=True)
+            for fn in sorted(os.listdir(vb_res)):
+                src = os.path.join(vb_res, fn)
+                if os.path.isfile(src):
+                    shutil.copy2(src, os.path.join(res_dst, fn))
+            hdr = (
+                "<macintalk>\n"
+                "  <langietf>en-US</langietf>\n"
+                "  <language>American English</language>\n"
+                f"  <voice>{display}</voice>\n"
+                f"  <gender>{gender}</gender>\n"
+                "  <frequencyhz>22050</frequencyhz>\n"
+                "</macintalk>\n"
+            )
+            with open(os.path.join(vdir, "broker.hdr"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(hdr)
+            n_mt += 1
+    print(f"unpack-ios16: staged {n_mt} MacinTalk voices")
+
 
 if __name__ == "__main__":
     main()

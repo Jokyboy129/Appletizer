@@ -61,6 +61,58 @@ for klang in enu eng esp esm fra frc deu ita ptb fin; do
         --dsc-meta "$fw/ios16/kona/${klang}-meta.json" "${cxx[@]}"
 done
 
+# MacinTalk (MacinTalk 3 + Pro + MEOW/Alex) from iOS 16.7.16:
+# Darwin shim (+ FAAD2 AAC decoder for Vicki/Alex), SpeechDictionary, and MacinTalk.
+mt_cxx=("${cxx[@]}")
+case $target in
+linux-arm64)
+    if [ -n "${AARCH64_LIBCXX_DEV:-}" ] && [ -d "$AARCH64_LIBCXX_DEV/include/c++/v1" ]; then
+        "${HOST_CLANGXX:-clang++}" --target=aarch64-unknown-linux-gnu -std=c++17 -O2 -fPIC -fvisibility=hidden \
+            -Wall -Wextra -nostdinc++ \
+            -isystem "$AARCH64_LIBCXX_DEV/include/c++/v1" \
+            -isystem "$AARCH64_SYSROOT_DEV/include" \
+            -D_LIBCPP_DISABLE_VISIBILITY_ANNOTATIONS -D_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT \
+            -c "$root/native/applestring.cpp" -o "$out/applestring-linux.o"
+        mt_cxx+=(--extra-object "$out/applestring-linux.o")
+    fi
+    echo "build-engine: building libmacintalk_shim.so for $target"
+    $cc -std=c11 -O2 -fPIC -shared -Wall -Wextra -DHAVE_FAAD2 \
+        -I"$AARCH64_FAAD2_INC" "$root/native/macintalk_shim.c" \
+        -L"$AARCH64_FAAD2_LIB" -lfaad -Wl,-rpath,"$AARCH64_FAAD2_LIB" \
+        -Wl,-soname,libmacintalk_shim.so -Wl,-z,max-page-size=16384 \
+        -lpthread -lm -ldl -o "$libs/libmacintalk_shim.so"
+    ;;
+android-arm64)
+    faad=$root/work/build/faad2-android
+    cm=$ANDROID_HOME/cmake/3.22.1/bin
+    if [ "$(cat "$faad/.source" 2> /dev/null)" != "$FAAD2_SRC" ]; then
+        echo "build-engine: building faad2 for $target"
+        rm -rf "$faad"
+        { "$cm/cmake" -S "$FAAD2_SRC" -B "$faad" -G Ninja -DCMAKE_MAKE_PROGRAM="$cm/ninja" \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=26 \
+              -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+              -DFAAD_BUILD_CLI=OFF &&
+          "$cm/cmake" --build "$faad" --target faad -j"$(nproc)"; } > "$out/faad2.log" 2>&1 ||
+            { tail -20 "$out/faad2.log" >&2; exit 1; }
+        echo "$FAAD2_SRC" > "$faad/.source"
+    fi
+    faad_a=$(find "$faad" -name 'libfaad.a' | head -1)
+    echo "build-engine: building libmacintalk_shim.so for $target"
+    "$ndk_bin/aarch64-linux-android26-clang" -std=c11 -O2 -fPIC -shared -Wall -Wextra -DHAVE_FAAD2 \
+        -I"$FAAD2_SRC/include" "$root/native/macintalk_shim.c" "$faad_a" \
+        -Wl,--exclude-libs,ALL -Wl,-soname,libmacintalk_shim.so -Wl,-z,max-page-size=16384 -Wl,-s \
+        -lm -ldl -o "$libs/libmacintalk_shim.so"
+    ;;
+esac
+convert libspeechdict.so "$fw/ios16/macintalk/SpeechDictionary" \
+    --dsc-meta "$fw/ios16/macintalk/SpeechDictionary-meta.json" \
+    --darwin-abi --extra-lib "$libs/libmacintalk_shim.so" "${mt_cxx[@]}"
+convert libmacintalk.so "$fw/ios16/macintalk/MacinTalk" \
+    --dsc-meta "$fw/ios16/macintalk/MacinTalk-meta.json" \
+    --darwin-abi --extra-lib "$libs/libmacintalk_shim.so" \
+    --extra-lib "$libs/libspeechdict.so" "${mt_cxx[@]}"
+
 if [ "$target" = linux-arm64 ]; then
     $cc -O2 -Wall -Wextra -o "$out/vesay" "$root/native/vesay.c" "$root/native/engine.c" \
         -Wl,-rpath,'$ORIGIN' -ldl -lpthread

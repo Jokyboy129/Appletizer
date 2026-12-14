@@ -22,14 +22,20 @@
 #include <climits>
 #include <cstdio>
 #include <cstdlib>
+#include <deque>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #if !defined(_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT) || !defined(_LIBCPP_DISABLE_VISIBILITY_ANNOTATIONS)
 #error "build with -D_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT -D_LIBCPP_DISABLE_VISIBILITY_ANNOTATIONS"
 #endif
 
 template class std::basic_string<char>;
+
+struct SLToken;
+template class std::deque<SLToken *>;
+template class std::vector<const void *>;
 
 std::logic_error::logic_error(const std::string &s) : logic_error(s.c_str()) {}
 std::runtime_error::runtime_error(const std::string &s) : runtime_error(s.c_str()) {}

@@ -279,7 +279,7 @@ def main():
         for s in slid_b.segments if s.name != "__LINKEDIT"
     ]
     ext_data_slots = []
-    for segname in ("__DATA_CONST", "__DATA"):
+    for segname in ("__DATA_CONST", "__DATA", "__DATA_DIRTY"):
         raw_seg = raw_b.get_segment(segname)
         slid_seg = slid_b.get_segment(segname)
         if not raw_seg or not slid_seg:

@@ -54,7 +54,7 @@ android {
     // custom macho2elf LOAD segments that llvm-strip must not rewrite).
     packaging {
         jniLibs {
-            keepDebugSymbols += listOf("**/libsiritts.so", "**/libsiritjni.so")
+            keepDebugSymbols += listOf("**/libsiritts.so", "**/libsiritjni.so", "**/libmacintalk.so", "**/libspeechdict.so")
         }
     }
 

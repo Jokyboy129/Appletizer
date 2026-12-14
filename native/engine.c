@@ -450,6 +450,25 @@ typedef struct {
     int (*eci_load_dict)(void *, void *, int, const char *);
     int (*eci_set_dict)(void *, void *);
     void (*eci_delete_dict)(void *, void *);
+    /* Apple MacinTalk (MacinTalk 3 / Pro / MEOW) C API + shim helpers. */
+    int is_macintalk;
+    int32_t (*mt_open)(void **chan);
+    int32_t (*mt_close)(void *chan);
+    int32_t (*mt_use_voice)(void *chan, const void *spec, void *bundle);
+    int32_t (*mt_speak)(void *chan, const void *cfstr, const void *opts);
+    int32_t (*mt_stop)(void *chan, uintptr_t where);
+    int32_t (*mt_set_prop)(void *chan, const void *prop, const void *val);
+    int32_t (*mt_copy_prop)(void *chan, const void *prop, const void **out);
+    void (*mt_set_dict_dir)(const char *dir);
+    void *(*mt_create_bundle)(const char *dir, const char *ident);
+    void *(*mt_create_str_u16)(const uint16_t *chars, size_t len);
+    void *(*mt_create_str_u8)(const char *s);
+    void *(*mt_create_num_i64)(int64_t v);
+    void *(*mt_create_num_f32)(float v);
+    int (*mt_get_num_f32)(const void *num, float *out);
+    void (*mt_release)(const void *obj);
+    void *(*mt_create_sink)(void (*on_pcm)(void *, const int16_t *, size_t), void *user, int *out_sr);
+    void (*mt_destroy_sink)(void *sink);
     /* Set instead of the above for an engine run inside an emulator. */
     __typeof__(atzb_open) *bridge_open;
     __typeof__(atzb_set_prosody) *bridge_prosody;
@@ -515,7 +534,7 @@ static void eci_init_ini(const ve_api *a, const char *lib_path) {
     logf_("eci: warning: eciGetAvailableLanguages returned 0 in all modes (dir %s)", dir);
 }
 
-#define MAX_LIBS 8
+#define MAX_LIBS 16
 static ve_api libs[MAX_LIBS];
 static int nlibs;
 static pthread_mutex_t libs_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -548,6 +567,26 @@ static const ve_api *load_api(const char *path, char *err, size_t errlen) {
         SYM(bridge_speak, "atzb_speak")
         SYM(bridge_stop, "atzb_stop")
         SYM(bridge_close, "atzb_close")
+        goto loaded;
+    }
+    if ((*(void **)&a.mt_open = dlsym(dl, "SEOpenSpeechChannel"))) {
+        a.is_macintalk = 1;
+        SYM(mt_close, "SECloseSpeechChannel")
+        SYM(mt_use_voice, "SEUseVoice")
+        SYM(mt_speak, "SESpeakCFString")
+        SYM(mt_stop, "SEStopSpeechAt")
+        SYM(mt_set_prop, "SESetSpeechProperty")
+        SYM(mt_copy_prop, "SECopySpeechProperty")
+        SYM(mt_set_dict_dir, "atz_mt_set_dict_dir")
+        SYM(mt_create_bundle, "atz_mt_create_bundle")
+        SYM(mt_create_str_u16, "atz_mt_create_string_utf16")
+        SYM(mt_create_str_u8, "atz_mt_create_string_utf8")
+        SYM(mt_create_num_i64, "atz_mt_create_num_i64")
+        SYM(mt_create_num_f32, "atz_mt_create_num_f32")
+        SYM(mt_get_num_f32, "atz_mt_get_num_f32")
+        SYM(mt_release, "atz_mt_release")
+        SYM(mt_create_sink, "atz_mt_create_sink")
+        SYM(mt_destroy_sink, "atz_mt_destroy_sink")
         goto loaded;
     }
     if ((*(void **)&a.eci_new_ex = dlsym(dl, "eciNewEx"))) {
@@ -611,6 +650,16 @@ struct atz_engine {
     int eci_base_speed;
     int eci_base_pitch;
     int16_t eci_pcm[2048];
+    /* MacinTalk channel state */
+    void *mt_chan;
+    void *mt_bundle;
+    void *mt_sink;
+    float mt_base_rate;
+    float mt_base_pitch;
+    pthread_mutex_t mt_mu;
+    pthread_cond_t mt_cv;
+    int mt_done;
+    uint32_t mt_samples_emitted;
     data_class dc;
     char *voice_dir, *common_dir;
     char *broker;              /* broker.hdr text handed to the engine */
@@ -892,10 +941,174 @@ fail:
     return NULL;
 }
 
+static void mt_pcm_cb(void *user, const int16_t *pcm, size_t nframes) {
+    atz_engine *e = user;
+    if (!e || e->stopping || !nframes) return;
+    e->mt_samples_emitted += (uint32_t)nframes;
+    if (e->on_pcm && e->on_pcm(e->user, pcm, nframes)) {
+        e->stopping = 1;
+        e->ve->mt_stop(e->mt_chan, 0);
+    }
+}
+
+static void mt_done_cb(void *chan, intptr_t refcon) {
+    (void)chan;
+    atz_engine *e = (atz_engine *)refcon;
+    if (!e) return;
+    pthread_mutex_lock(&e->mt_mu);
+    e->mt_done = 1;
+    pthread_cond_broadcast(&e->mt_cv);
+    pthread_mutex_unlock(&e->mt_mu);
+}
+
+static void mt_word_cb(void *chan, intptr_t refcon, const void *cfstr, intptr_t loc, intptr_t len) {
+    (void)chan; (void)cfstr;
+    atz_engine *e = (atz_engine *)refcon;
+    if (!e || e->stopping || !e->on_word) return;
+    if (loc >= 0 && len > 0)
+        e->on_word(e->user, (uint32_t)loc, (uint32_t)(loc + len), e->mt_samples_emitted);
+}
+
+static int mt_set_prop_i64(const ve_api *ve, void *chan, const char *key, int64_t val) {
+    void *k = ve->mt_create_str_u8(key);
+    void *v = ve->mt_create_num_i64(val);
+    int32_t r = ve->mt_set_prop(chan, k, v);
+    ve->mt_release(v);
+    ve->mt_release(k);
+    return r;
+}
+
+static int mt_set_prop_f32(const ve_api *ve, void *chan, const char *key, float val) {
+    void *k = ve->mt_create_str_u8(key);
+    void *v = ve->mt_create_num_f32(val);
+    int32_t r = ve->mt_set_prop(chan, k, v);
+    ve->mt_release(v);
+    ve->mt_release(k);
+    return r;
+}
+
+static int mt_get_prop_f32(const ve_api *ve, void *chan, const char *key, float *out) {
+    void *k = ve->mt_create_str_u8(key);
+    const void *v = NULL;
+    int32_t r = ve->mt_copy_prop(chan, k, &v);
+    ve->mt_release(k);
+    if (r != 0 || !v) return 0;
+    int ok = ve->mt_get_num_f32(v, out);
+    ve->mt_release(v);
+    return ok;
+}
+
+static uint32_t read_be32(const uint8_t *p) {
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
+}
+
+static atz_engine *open_macintalk(const ve_api *ve, const char *voice_dir, const char *common_dir,
+                                  char *err, size_t errlen) {
+    atz_engine *e = calloc(1, sizeof *e);
+    if (!e) return NULL;
+    e->ve = ve;
+    e->voice_dir = strdup(voice_dir);
+    e->common_dir = strdup(common_dir ? common_dir : voice_dir);
+    pthread_mutex_init(&e->mt_mu, NULL);
+    pthread_cond_init(&e->mt_cv, NULL);
+
+    /* Locate VoiceDescription to extract VoiceSpec (creator, id) + default name. */
+    static const char *vd_fmts[] = {
+        "%s/Resources/VoiceDescription",
+        "%s/Contents/Resources/VoiceDescription",
+        "%s/Contents/VoiceBundle/Contents/Resources/VoiceDescription",
+        "%s/VoiceDescription",
+    };
+    char vd_path[1024] = "";
+    char *vd_data = NULL;
+    size_t vd_len = 0;
+    for (size_t i = 0; i < sizeof vd_fmts / sizeof vd_fmts[0]; i++) {
+        snprintf(vd_path, sizeof vd_path, vd_fmts[i], voice_dir);
+        vd_data = read_file(vd_path, &vd_len);
+        if (vd_data && vd_len >= 32) break;
+        free(vd_data);
+        vd_data = NULL;
+    }
+    if (!vd_data) {
+        snprintf(err, errlen, "macintalk: no VoiceDescription in %s", voice_dir);
+        goto fail;
+    }
+    struct { uint32_t creator; uint32_t id; } spec;
+    spec.creator = read_be32((const uint8_t *)vd_data + 4);
+    spec.id = read_be32((const uint8_t *)vd_data + 8);
+    uint8_t plen = (uint8_t)vd_data[16];
+    if (plen > sizeof e->info.voice - 1) plen = sizeof e->info.voice - 1;
+    if ((size_t)(17 + plen) <= vd_len && plen > 0) {
+        memcpy(e->info.voice, vd_data + 17, plen);
+        e->info.voice[plen] = 0;
+    } else {
+        snprintf(e->info.voice, sizeof e->info.voice, "MacinTalk");
+    }
+    free(vd_data);
+
+    snprintf(e->info.language, sizeof e->info.language, "en-US");
+    snprintf(e->info.model, sizeof e->info.model, "macintalk");
+    e->info.sample_rate = 22050;
+
+    /* Optional broker.hdr overrides voice display name if present. */
+    char hdr_path[1024];
+    snprintf(hdr_path, sizeof hdr_path, "%s/broker.hdr", voice_dir);
+    char *xml = read_file(hdr_path, NULL);
+    if (xml) {
+        char tmp[64];
+        tag(xml, "voice", tmp, sizeof tmp);
+        if (tmp[0]) snprintf(e->info.voice, sizeof e->info.voice, "%s", tmp);
+        tag(xml, "language", tmp, sizeof tmp);
+        if (tmp[0]) snprintf(e->info.language, sizeof e->info.language, "%s", tmp);
+        free(xml);
+    }
+
+    /* SpeechDictionary directory must be configured before SEOpenSpeechChannel. */
+    ve->mt_set_dict_dir(e->common_dir);
+
+    int32_t r = ve->mt_open(&e->mt_chan);
+    if (r != 0 || !e->mt_chan) {
+        snprintf(err, errlen, "SEOpenSpeechChannel failed: %d", r);
+        goto fail;
+    }
+    e->mt_bundle = ve->mt_create_bundle(voice_dir, e->info.voice);
+    r = ve->mt_use_voice(e->mt_chan, &spec, e->mt_bundle);
+    if (r != 0) {
+        snprintf(err, errlen, "SEUseVoice(%s, %#x/%u) failed: %d",
+                 e->info.voice, spec.creator, spec.id, r);
+        goto fail;
+    }
+
+    e->mt_base_rate = 180.0f;
+    e->mt_base_pitch = 46.0f;
+    float fval = 0.0f;
+    if (mt_get_prop_f32(ve, e->mt_chan, "rate", &fval) && fval > 10.0f) e->mt_base_rate = fval;
+    if (mt_get_prop_f32(ve, e->mt_chan, "pbas", &fval) && fval > 5.0f)  e->mt_base_pitch = fval;
+
+    e->mt_sink = ve->mt_create_sink(mt_pcm_cb, e, &e->info.sample_rate);
+    mt_set_prop_i64(ve, e->mt_chan, "refc", (int64_t)(uintptr_t)e);
+    mt_set_prop_i64(ve, e->mt_chan, "sdcb", (int64_t)(uintptr_t)mt_done_cb);
+    mt_set_prop_i64(ve, e->mt_chan, "wccb", (int64_t)(uintptr_t)mt_word_cb);
+    mt_set_prop_i64(ve, e->mt_chan, "opax", (int64_t)(uintptr_t)e->mt_sink);
+
+    return e;
+fail:
+    if (e->mt_chan) ve->mt_close(e->mt_chan);
+    if (e->mt_sink) ve->mt_destroy_sink(e->mt_sink);
+    if (e->mt_bundle) ve->mt_release(e->mt_bundle);
+    pthread_cond_destroy(&e->mt_cv);
+    pthread_mutex_destroy(&e->mt_mu);
+    free(e->voice_dir);
+    free(e->common_dir);
+    free(e);
+    return NULL;
+}
+
 atz_engine *atz_open(const char *engine, const char *voice_dir, const char *common_dir,
                      int use_rules, char *err, size_t errlen) {
     const ve_api *ve = load_api(engine, err, errlen);
     if (!ve) return NULL;
+    if (ve->is_macintalk) return open_macintalk(ve, voice_dir, common_dir, err, errlen);
     if (ve->is_eci) return open_eci(ve, voice_dir, common_dir, err, errlen);
     atz_engine *e = calloc(1, sizeof *e);
     if (!e) return NULL;
@@ -1078,6 +1291,19 @@ static uint16_t clamp(int v, int lo, int hi) { return (uint16_t)(v < lo ? lo : v
 // drives them into clipping, and Android scales the stream volume itself.
 int atz_set_prosody(atz_engine *e, int rate, int pitch) {
     if (e->bridge) return e->ve->bridge_prosody(e->bridge, rate, pitch);
+    if (e->mt_chan) {
+        int r = rate < 50 ? 50 : rate > 400 ? 400 : rate;
+        int p = pitch < 50 ? 50 : pitch > 200 ? 200 : pitch;
+        float wpm = e->mt_base_rate * ((float)r / 100.0f);
+        if (wpm < 60.0f) wpm = 60.0f; else if (wpm > 800.0f) wpm = 800.0f;
+        float pf = (float)p / 100.0f;
+        float semi = pf >= 1.0f ? (pf - 1.0f) * 12.0f : (pf - 1.0f) * 24.0f;
+        float pbas = e->mt_base_pitch + semi;
+        if (pbas < 12.0f) pbas = 12.0f; else if (pbas > 108.0f) pbas = 108.0f;
+        mt_set_prop_f32(e->ve, e->mt_chan, "rate", wpm);
+        mt_set_prop_f32(e->ve, e->mt_chan, "pbas", pbas);
+        return 0;
+    }
     if (e->eci) {
         int r = rate < 50 ? 50 : rate > 400 ? 400 : rate;
         int p = pitch < 50 ? 50 : pitch > 200 ? 200 : pitch;
@@ -1134,6 +1360,43 @@ uint32_t atz_speak(atz_engine *e, const uint16_t *text, size_t len,
     // UTF-16 surrogate, so one emoji would silence the sentence around it.
     // Blanking surrogates keeps the indices that word marks refer to.
     if (!len) return 0;
+    if (e->mt_chan) {
+        uint16_t *clean = malloc(len * sizeof *clean);
+        if (!clean) return VE_E_NOMEM;
+        for (size_t i = 0; i < len; i++)
+            clean[i] = text[i] >= 0xD800 && text[i] <= 0xDFFF ? ' ' : text[i];
+        void *cfstr = e->ve->mt_create_str_u16(clean, len);
+        free(clean);
+        if (!cfstr) return VE_E_NOMEM;
+        pthread_mutex_lock(&e->mt_mu);
+        e->mt_done = 0;
+        e->mt_samples_emitted = 0;
+        e->on_pcm = on_pcm;
+        e->on_word = on_word;
+        e->user = user;
+        e->stopping = 0;
+        pthread_mutex_unlock(&e->mt_mu);
+        int32_t r = e->ve->mt_speak(e->mt_chan, cfstr, NULL);
+        if (r == 0) {
+            pthread_mutex_lock(&e->mt_mu);
+            while (!e->mt_done && !e->stopping)
+                pthread_cond_wait(&e->mt_cv, &e->mt_mu);
+            if (!e->mt_done && e->stopping) {
+                struct timespec ts;
+                clock_gettime(CLOCK_REALTIME, &ts);
+                ts.tv_nsec += 500000000L;
+                if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
+                while (!e->mt_done) {
+                    if (pthread_cond_timedwait(&e->mt_cv, &e->mt_mu, &ts) == ETIMEDOUT) break;
+                }
+            }
+            pthread_mutex_unlock(&e->mt_mu);
+        }
+        e->ve->mt_release(cfstr);
+        e->on_pcm = NULL;
+        e->on_word = NULL;
+        return r < 0 ? (uint32_t)(-r) : 0;
+    }
     if (e->eci) {
         char *latin1 = utf16_to_eci(text, len);
         if (!latin1) return VE_E_NOMEM;
@@ -1188,6 +1451,13 @@ void atz_stop(atz_engine *e) {
         return;
     }
     e->stopping = 1;
+    if (e->mt_chan) {
+        e->ve->mt_stop(e->mt_chan, 0);
+        pthread_mutex_lock(&e->mt_mu);
+        pthread_cond_broadcast(&e->mt_cv);
+        pthread_mutex_unlock(&e->mt_mu);
+        return;
+    }
     if (e->eci) {
         e->ve->eci_stop(e->eci);
         return;
@@ -1199,6 +1469,19 @@ void atz_close(atz_engine *e) {
     if (!e) return;
     if (e->bridge) {
         e->ve->bridge_close(e->bridge);
+        free(e);
+        return;
+    }
+    if (e->mt_chan) {
+        e->stopping = 1;
+        e->ve->mt_close(e->mt_chan);
+        e->mt_chan = NULL;
+        if (e->mt_sink) e->ve->mt_destroy_sink(e->mt_sink);
+        if (e->mt_bundle) e->ve->mt_release(e->mt_bundle);
+        pthread_cond_destroy(&e->mt_cv);
+        pthread_mutex_destroy(&e->mt_mu);
+        free(e->voice_dir);
+        free(e->common_dir);
         free(e);
         return;
     }

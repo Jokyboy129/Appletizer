@@ -155,12 +155,12 @@ public class LanguageVoicesActivity extends Activity {
     }
 
     private String rowTitle(VoiceStore.Voice v) {
-        if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON) return v.name;
+        if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON || v.gen == VoiceStore.MACINTALK) return v.name;
         return getString(R.string.voice_name_footprint, v.name, getString(VoicesActivity.footprintLabel(v.footprint)));
     }
 
     private String spokenTitle(VoiceStore.Voice v) {
-        if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON) {
+        if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON || v.gen == VoiceStore.MACINTALK) {
             return getString(R.string.voice_title_kona, v.name, getString(v.gen.era));
         }
         return getString(R.string.voice_title, v.name, getString(v.gen.era),

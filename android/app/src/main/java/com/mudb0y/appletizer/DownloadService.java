@@ -157,6 +157,7 @@ public class DownloadService extends Service {
                     throw new IOException("checksum mismatch, the download was damaged");
             }
             if (p.gen == VoiceStore.GRYPHON) installGryphon(p, archive);
+            else if (p.gen == VoiceStore.MACINTALK) installMacinTalk(p, archive);
             else if (p.url.endsWith(".pkg")) installPkg(p, archive);
             else install(p, archive);
             //noinspection ResultOfMethodCallIgnored
@@ -320,6 +321,56 @@ public class DownloadService extends Service {
             GryphonEngine.forgetSafety(this, VoiceStore.Voice.voiceId(
                     p.language, p.names[i], p.footprints[i], p.gen));
         }
+    }
+
+    /**
+     * Apple MacinTalk Pro / MEOW (Agnes, Bruce, Victoria, Vicki, Alex) packs:
+     * extract AssetData/Contents/Resources/* (VoiceDescription, PCMWave, optional PitchCoeffs.plist)
+     * and write broker.hdr so VoiceStore and engine.c recognize the voice.
+     */
+    private void installMacinTalk(VoiceStore.Pack p, File zip) throws IOException {
+        File dest = store.packDir(p);
+        File tmp = new File(dest.getPath() + ".tmp");
+        VoiceStore.deleteTree(tmp);
+        if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
+        String tmpCanonical = tmp.getCanonicalPath();
+        try (ZipInputStream z = new ZipInputStream(new FileInputStream(zip))) {
+            byte[] buf = new byte[1 << 16];
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                if (e.isDirectory()) continue;
+                String name = e.getName();
+                int idx = name.indexOf("AssetData/Contents/");
+                if (idx < 0) continue;
+                String rel = name.substring(idx + "AssetData/Contents/".length());
+                if (rel.isEmpty() || rel.endsWith("/") || rel.contains("..")) continue;
+                File outFile = new File(tmp, rel);
+                if (!outFile.getCanonicalPath().startsWith(tmpCanonical + File.separator)) {
+                    throw new IOException("the pack has a bad path");
+                }
+                File parent = outFile.getParentFile();
+                if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
+                    throw new IOException("cannot create " + parent);
+                }
+                try (OutputStream out = new FileOutputStream(outFile)) {
+                    for (int n; (n = z.read(buf)) > 0; ) out.write(buf, 0, n);
+                }
+            }
+        }
+        File vd = new File(tmp, "Resources/VoiceDescription");
+        if (!vd.isFile() || vd.length() < 32) {
+            VoiceStore.deleteTree(tmp);
+            throw new IOException("the MacinTalk pack is missing VoiceDescription");
+        }
+        String hdr = "<macintalk>\n"
+                + "  <langietf>" + p.language + "</langietf>\n"
+                + "  <language>American English</language>\n"
+                + "  <voice>" + p.name + "</voice>\n"
+                + "  <frequencyhz>22050</frequencyhz>\n"
+                + "</macintalk>\n";
+        VoiceStore.writeStringAtomic(new File(tmp, "broker.hdr"), hdr);
+        AppletizerTtsService.evict(this, p);
+        VoiceStore.deleteTree(dest);
+        if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp + " to " + dest);
     }
 
     /** Adds missing senttype codebook keys to phbk JSON so Hebrew and Thai Gryphon voices don't crash. */

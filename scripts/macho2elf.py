@@ -125,9 +125,38 @@ SKIPPED_SECTIONS = {("__TEXT", "__eh_frame")}
 # that names the symbol and aborts if it is ever called. TRAPPED maps each such
 # Linux-side name to its trap stub.
 AVAILABLE_SYMBOLS = None
+EXTRA_LIB_SYMBOLS = set()
+DARWIN_ABI_SHIMS = False
 TRAPPED = {}
 TRAP_PREFIX = "m2e_trap_"
 SKIP_INITIALIZERS = False
+
+# Optional Darwin ABI wrappers (--darwin-abi) supplied by an --extra-lib
+# (libmacintalk_shim.so): translates Darwin struct stat (144 B, st_size@96),
+# static PTHREAD_MUTEX/COND_INITIALIZER sentinels, PTHREAD_MUTEX_RECURSIVE=2,
+# ETIMEDOUT=60, Darwin fcntl cmds >= 40, and mlock/munlock.
+DARWIN_ABI_RENAMES = {
+    "stat":                      "m2e_darwin_stat",
+    "fstat":                     "m2e_darwin_fstat",
+    "lstat":                     "m2e_darwin_lstat",
+    "fcntl":                     "m2e_darwin_fcntl",
+    "mlock":                     "m2e_darwin_mlock",
+    "munlock":                   "m2e_darwin_munlock",
+    "pthread_mutex_init":        "m2e_darwin_pthread_mutex_init",
+    "pthread_mutex_destroy":     "m2e_darwin_pthread_mutex_destroy",
+    "pthread_mutex_lock":        "m2e_darwin_pthread_mutex_lock",
+    "pthread_mutex_trylock":     "m2e_darwin_pthread_mutex_trylock",
+    "pthread_mutex_unlock":      "m2e_darwin_pthread_mutex_unlock",
+    "pthread_mutexattr_init":    "m2e_darwin_pthread_mutexattr_init",
+    "pthread_mutexattr_settype": "m2e_darwin_pthread_mutexattr_settype",
+    "pthread_cond_init":         "m2e_darwin_pthread_cond_init",
+    "pthread_cond_destroy":      "m2e_darwin_pthread_cond_destroy",
+    "pthread_cond_wait":         "m2e_darwin_pthread_cond_wait",
+    "pthread_cond_timedwait":    "m2e_darwin_pthread_cond_timedwait",
+    "pthread_cond_signal":       "m2e_darwin_pthread_cond_signal",
+    "pthread_cond_broadcast":    "m2e_darwin_pthread_cond_broadcast",
+    "pthread_once":              "m2e_darwin_pthread_once",
+}
 
 # Bionic (Android libc) differs from glibc for a few accessors; these override
 # DARWIN_TO_LINUX on android-* targets. Bionic exposes the errno slot as
@@ -369,6 +398,8 @@ def _trap_if_missing(name: str) -> str:
 
 def _rename_import(macho_name: str, target: str = None) -> str:
     stripped = strip_underscore(macho_name)
+    if DARWIN_ABI_SHIMS and stripped in DARWIN_ABI_RENAMES:
+        return DARWIN_ABI_RENAMES[stripped]
     if target and target.endswith("arm64") and stripped in VARIADIC_SHIMS:
         return VARIADIC_SHIMS[stripped]
     if target and target.endswith("arm64") and stripped in ARM64_DARWIN_SHIMS:
@@ -388,7 +419,7 @@ def _rename_import(macho_name: str, target: str = None) -> str:
         # the NDK the standard one, so an engine that imports std::string
         # functions needs them from an --extra-object built with Apple's
         # layout (native/applestring.cpp).
-        if "St3__1" in stripped:
+        if "St3__1" in stripped and stripped not in EXTRA_LIB_SYMBOLS:
             return stripped.replace("St3__1", "St6__ndk1")
     return DARWIN_TO_LINUX.get(stripped, stripped)
 
@@ -1702,8 +1733,10 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
     index = SectionIndex(binary)
     macho_to_elf = macho_label_map()
     events_by_section = {}
-    for segname in ("__DATA_CONST", "__DATA"):
+    for segname in ("__DATA_CONST", "__DATA", "__DATA_DIRTY"):
         seg = binary.get_segment(segname)
+        if not seg:
+            continue
         for sec in seg.sections:
             if sec.name in ("__got", "__bss"):
                 continue
@@ -1899,13 +1932,20 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
 
     Path(asm_path).write_text("\n".join(asm_lines))
 
-    # 8. Emit link.lds with separate dataconst PT_LOAD to avoid zero-padding the 71 MB DSC gap.
+    # 8. Emit link.lds with separate PT_LOADs per Mach-O segment to avoid zero-padding multi-MB DSC gaps.
     placements = []
     for seg, sect, elf_name, _, _ in SECTION_LAYOUT:
         key = (seg, sect)
         if key not in sections or sections[key]["size"] == 0:
             continue
-        phdr = "text" if seg == "__TEXT" else ("dataconst" if seg == "__DATA_CONST" else "rwdata")
+        if seg == "__TEXT":
+            phdr = "text"
+        elif seg == "__DATA_CONST":
+            phdr = "dataconst"
+        elif seg == "__DATA_DIRTY":
+            phdr = "rwdirty"
+        else:
+            phdr = "rwdata"
         placements.append((sections[key]["vaddr"] - image_base, sections[key]["size"], elf_name, phdr, False))
     placements.append((cstubs_va - image_base, len(island_linux) * 12, ".m2e_cstubs", "text", False))
     placements.append((got_sec.virtual_address - image_base, got_sec.size, ".m2e_got", "dataconst", False))
@@ -1914,20 +1954,33 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
     for seg, sect, elf_name in NOBITS_LAYOUT:
         nb_va, nb_sz = get_section_vaddr(binary, seg, sect)
         if nb_sz:
-            placements.append((nb_va - image_base, nb_sz, elf_name, "rwdata", True))
+            phdr = "rwdirty" if seg == "__DATA_DIRTY" else "rwdata"
+            placements.append((nb_va - image_base, nb_sz, elf_name, phdr, True))
     placements.sort(key=lambda p: p[0])
+
+    # Emit PT_LOADs in strictly ascending VA order (only declaring those used).
+    seen_phdrs = []
+    for _, _, _, phdr, _ in placements:
+        if phdr not in seen_phdrs:
+            seen_phdrs.append(phdr)
+    phdr_lines = ["    phdrs     PT_PHDR       PHDRS;"]
+    for ph in seen_phdrs:
+        if ph == "text":
+            phdr_lines.append("    text      PT_LOAD       FILEHDR PHDRS FLAGS(5);")
+        else:
+            phdr_lines.append(f"    {ph:<9} PT_LOAD       FLAGS(6);")
+    phdr_lines += [
+        "    auxdata   PT_LOAD       FLAGS(6);",
+        "    auxtext   PT_LOAD       FLAGS(5);",
+        "    dynamic   PT_DYNAMIC    FLAGS(6);",
+        "    gnustack  PT_GNU_STACK  FLAGS(6);",
+    ]
 
     lds = [
         f"OUTPUT_FORMAT({arch_cfg['elf_format']})",
         f"OUTPUT_ARCH({arch_cfg['elf_arch']})",
         "PHDRS {",
-        "    phdrs     PT_PHDR       PHDRS;",
-        "    text      PT_LOAD       FILEHDR PHDRS FLAGS(5);",
-        "    dataconst PT_LOAD       FLAGS(6);",
-        "    rwdata    PT_LOAD       FLAGS(6);",
-        "    auxtext   PT_LOAD       FLAGS(5);",
-        "    dynamic   PT_DYNAMIC    FLAGS(6);",
-        "    gnustack  PT_GNU_STACK  FLAGS(6);",
+        *phdr_lines,
         "}",
         "SECTIONS {",
         "    . = 0;",
@@ -1943,25 +1996,25 @@ def emit_dsc_image(binary, input_path, dsc_meta_path, target, arch_cfg,
     dyn_base = (max_end + 0xFFFF) & ~0xFFFF
     lds += [
         f"    . = {dyn_base:#x};",
-        "    .m2e_stub_slots     : { KEEP(*(.m2e_stub_slots)) } :rwdata",
-        "    .dynsym             : { *(.dynsym) } :rwdata",
-        "    .dynstr             : { *(.dynstr) } :rwdata",
-        "    .hash               : { *(.hash) } :rwdata",
-        "    .gnu.hash           : { *(.gnu.hash) } :rwdata",
-        "    .gnu.version        : { *(.gnu.version) } :rwdata",
-        "    .gnu.version_r      : { *(.gnu.version_r) } :rwdata",
-        "    .rela.dyn           : { *(.rela.dyn) } :rwdata",
-        "    .rela.plt           : { *(.rela.plt) } :rwdata",
-        "    .dynamic            : { *(.dynamic) } :rwdata :dynamic",
-        "    .note.gnu.build-id  : { *(.note.gnu.build-id) } :rwdata",
-        "    .got                : { *(.got) } :rwdata",
-        "    .got.plt            : { *(.got.plt) } :rwdata",
-        "    .data               : { *(.data) *(.data.*) } :rwdata",
-        "    .data.rel.ro        : { *(.data.rel.ro) *(.data.rel.ro.*) } :rwdata",
-        "    .init_array         : { KEEP(*(.init_array)) KEEP(*(.init_array.*)) } :rwdata",
-        "    .eh_frame           : { *(.eh_frame) } :rwdata",
-        "    .eh_frame_hdr       : { *(.eh_frame_hdr) } :rwdata",
-        "    .bss                : { *(.bss) *(.bss.*) *(COMMON) } :rwdata",
+        "    .m2e_stub_slots     : { KEEP(*(.m2e_stub_slots)) } :auxdata",
+        "    .dynsym             : { *(.dynsym) } :auxdata",
+        "    .dynstr             : { *(.dynstr) } :auxdata",
+        "    .hash               : { *(.hash) } :auxdata",
+        "    .gnu.hash           : { *(.gnu.hash) } :auxdata",
+        "    .gnu.version        : { *(.gnu.version) } :auxdata",
+        "    .gnu.version_r      : { *(.gnu.version_r) } :auxdata",
+        "    .rela.dyn           : { *(.rela.dyn) } :auxdata",
+        "    .rela.plt           : { *(.rela.plt) } :auxdata",
+        "    .dynamic            : { *(.dynamic) } :auxdata :dynamic",
+        "    .note.gnu.build-id  : { *(.note.gnu.build-id) } :auxdata",
+        "    .got                : { *(.got) } :auxdata",
+        "    .got.plt            : { *(.got.plt) } :auxdata",
+        "    .data               : { *(.data) *(.data.*) } :auxdata",
+        "    .data.rel.ro        : { *(.data.rel.ro) *(.data.rel.ro.*) } :auxdata",
+        "    .init_array         : { KEEP(*(.init_array)) KEEP(*(.init_array.*)) } :auxdata",
+        "    .eh_frame           : { *(.eh_frame) } :auxdata",
+        "    .eh_frame_hdr       : { *(.eh_frame_hdr) } :auxdata",
+        "    .bss                : { *(.bss) *(.bss.*) *(COMMON) } :auxdata",
         "    . = ALIGN(0x100000);",
         "    . = . + 0x100000;",
         "    .plt                : { *(.plt) } :auxtext",
@@ -2116,6 +2169,12 @@ def main():
     ap.add_argument("--extra-object", action="append", default=[], metavar="OBJ",
                     help="Additional object or archive to link in; repeatable. "
                          "Used to supply --substitute implementations.")
+    ap.add_argument("--extra-lib", action="append", default=[], metavar="LIB",
+                    help="Additional target shared library to link against (DT_NEEDED) "
+                         "and treat as available for --trap-missing; repeatable.")
+    ap.add_argument("--darwin-abi", action="store_true",
+                    help="Redirect stat/fstat/lstat, pthread_mutex/cond, fcntl, and "
+                         "mlock/munlock to m2e_darwin_* wrappers provided by an --extra-lib.")
     ap.add_argument("--trap-missing", action="store_true",
                     help="Bind every import the target's libraries do not export "
                          "to a stub that names it and aborts, instead of leaving "
@@ -2181,8 +2240,23 @@ def main():
     print(f"[macho2elf] target:   {target}")
     cc = args.cc or arch_cfg["gcc"]
 
-    global SKIP_INITIALIZERS, AVAILABLE_SYMBOLS
+    global SKIP_INITIALIZERS, AVAILABLE_SYMBOLS, EXTRA_LIB_SYMBOLS, DARWIN_ABI_SHIMS
     SKIP_INITIALIZERS = args.skip_initializers
+    DARWIN_ABI_SHIMS = args.darwin_abi
+    EXTRA_LIB_SYMBOLS = set()
+    for lib_path in args.extra_lib:
+        elf = lief.ELF.parse(str(Path(lib_path).resolve()))
+        if elf is not None:
+            for s in elf.exported_symbols:
+                if s.name:
+                    EXTRA_LIB_SYMBOLS.add(s.name)
+    extra_obj_syms = set()
+    for obj_path in args.extra_object:
+        elf = lief.ELF.parse(str(Path(obj_path).resolve()))
+        if elf is not None:
+            for s in elf.symbols:
+                if s.name and not s.imported and s.shndx != 0:
+                    extra_obj_syms.add(s.name)
     for line in extend_section_layout(binary):
         print(f"[macho2elf] generic section: {line}")
     if args.trap_missing:
@@ -2194,12 +2268,13 @@ def main():
                   f"through {cc} -print-file-name; cannot tell what the target "
                   f"provides.", file=sys.stderr)
             sys.exit(1)
-        AVAILABLE_SYMBOLS = exported | stub_provided_symbols(target)
+        AVAILABLE_SYMBOLS = exported | stub_provided_symbols(target) | EXTRA_LIB_SYMBOLS | extra_obj_syms
         # The unwinder is never a direct dependency: Android links it
         # statically (-lunwind), and on Linux it arrives behind libc++abi.
         if target.startswith("android") or not args.no_cxx_runtime:
             AVAILABLE_SYMBOLS.add("_Unwind_Resume")
-        print(f"[macho2elf] trap-missing: {len(exported)} target exports from {len(libs_read)} libraries")
+        print(f"[macho2elf] trap-missing: {len(exported)} target exports from {len(libs_read)} libraries"
+              f" (+{len(EXTRA_LIB_SYMBOLS)} extra-lib, +{len(extra_obj_syms)} extra-obj)")
 
     sections = extract_sections(binary, sections_dir)
     print(f"[macho2elf] extracted {sum(1 for v in sections.values() if v['file']):d} non-empty sections")
@@ -2302,6 +2377,13 @@ def main():
         else:
             link_libs.append(lib)
 
+    extra_lib_args = []
+    if args.extra_lib:
+        extra_lib_args.append("-Wl,--no-as-needed")
+        for lib_path in args.extra_lib:
+            extra_lib_args.append(str(Path(lib_path).resolve()))
+        extra_lib_args.append("-Wl,--as-needed")
+
     link_cmd = [
         cc, "-shared", "-fPIC", "-nostdlib",
         f"-Wl,-soname,{output_path.name}",
@@ -2311,6 +2393,7 @@ def main():
         "-T", str(lds_path),
         str(stub_o), str(stubs_o),
         *[str(Path(o).resolve()) for o in args.extra_object],
+        *extra_lib_args,
         *link_libs,
         "-o", str(output_path),
     ]

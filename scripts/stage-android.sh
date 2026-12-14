@@ -29,6 +29,14 @@ done
 (cd "$assets/kona" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/kona/index.txt"
 echo "stage-android: kona: $(wc -l < "$assets/kona/index.txt") built-in voices"
 
+mkdir -p "$assets/macintalk"
+for dir in "$fw/ios16/macintalk/voices"/*/; do
+    name=$(basename "$dir")
+    cp -r "$dir" "$assets/macintalk/$name"
+done
+(cd "$assets/macintalk" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/macintalk/index.txt"
+echo "stage-android: macintalk: $(wc -l < "$assets/macintalk/index.txt") built-in voices"
+
 for era in mac107 mac108 mac109; do
     mkdir -p "$assets/$era/common"
     for dir in "$fw/$era"/*Compact/; do

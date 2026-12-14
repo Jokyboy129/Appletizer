@@ -54,6 +54,7 @@
       # The iOS 10 engine needs a C++ runtime on the Linux test bench; the
       # native aarch64 build comes from the binary cache, unlike a cross one.
       aarch64LibCxx = nixpkgs.legacyPackages.aarch64-linux.llvmPackages.libcxx;
+      aarch64Faad2 = nixpkgs.legacyPackages.aarch64-linux.faad2;
 
       # dynarmic runs the 32-bit iOS 5/6 engine. Its cross builds want the
       # dependencies it bundles, which nixpkgs' copy of its source leaves out,
@@ -101,6 +102,7 @@
             cross.stdenv.cc
             pkgs.qemu-user
             pkgs.llvmPackages.llvm
+            pkgs.llvmPackages.clang-unwrapped
             pkgs.whisper-cpp
             pkgs._7zz
             ipsw
@@ -118,7 +120,13 @@
           GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${sdk}/build-tools/${buildToolsVersion}/aapt2";
           # Cross glibc's loader and libraries, for qemu-aarch64 -L.
           AARCH64_SYSROOT = "${cross.stdenv.cc.libc}";
-          AARCH64_LIBCXX = "${aarch64LibCxx}/lib";
+          AARCH64_SYSROOT_DEV = "${pkgs.lib.getDev cross.stdenv.cc.libc}";
+          AARCH64_LIBCXX = "${pkgs.lib.getLib aarch64LibCxx}/lib";
+          AARCH64_LIBCXX_DEV = "${pkgs.lib.getDev aarch64LibCxx}";
+          HOST_CLANGXX = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang++";
+          AARCH64_FAAD2_LIB = "${pkgs.lib.getLib aarch64Faad2}/lib";
+          AARCH64_FAAD2_INC = "${pkgs.lib.getDev aarch64Faad2}/include";
+          FAAD2_SRC = "${pkgs.faad2.src}";
           # APFS images from iOS 10.3 on keep many files LZFSE/LZBITMAP-compressed.
           LIBLZFSE = "${pkgs.lzfse}/lib/liblzfse.so";
           LIBZBITMAP = "${libzbitmap}/lib/libzbitmap.so";
