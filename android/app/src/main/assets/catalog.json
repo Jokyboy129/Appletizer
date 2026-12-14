@@ -1,6 +1,1436 @@
 {
  "packs": [
   {
+   "engine": "gryphon",
+   "language": "ar-SA",
+   "name": "Samer",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Samer",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-58961/40C3FEDC-EBE9-4963-B9F3-DDA355720B7B/com_apple_MobileAsset_VoiceServices_GryphonVoice/082590db2d5a970289edecd7aa33190555d875c7.zip",
+   "bytes": 452713720,
+   "unpacked": 452713720,
+   "sha1": "6181b9494f32394dca799beafa00934785dc99ad",
+   "gryphonId": "samer",
+   "routeLang": "Arabic",
+   "routeVoice": "Maged",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ar-SA",
+   "name": "Soha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Soha",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-58961/40C3FEDC-EBE9-4963-B9F3-DDA355720B7B/com_apple_MobileAsset_VoiceServices_GryphonVoice/f2ac90cd9f1670318162a1ea7f074054a60844fe.zip",
+   "bytes": 431487859,
+   "unpacked": 431487859,
+   "sha1": "147f06e1aece0b38b6ed65538cf19935341ff02e",
+   "gryphonId": "soha",
+   "routeLang": "Arabic",
+   "routeVoice": "Maged",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "da-DK",
+   "name": "Else",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Else",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/db3c0a2cc574d95720143430a75e11ebd0ad0dab.zip",
+   "bytes": 448546913,
+   "unpacked": 448546913,
+   "sha1": "3952c5463689be8c01a912246c3ab8b28122f545",
+   "gryphonId": "else",
+   "routeLang": "Danish",
+   "routeVoice": "Sara",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "da-DK",
+   "name": "Jens",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jens",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/14c688c1051d4d14aaf856393f2bfaa514723a60.zip",
+   "bytes": 444064749,
+   "unpacked": 444064749,
+   "sha1": "811bed95c27c44793ca31349315713f43e3ddb9a",
+   "gryphonId": "jens",
+   "routeLang": "Danish",
+   "routeVoice": "Sara",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "de-DE",
+   "name": "Helena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Helena",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/090d3df48a3e66d234214e0a594152dd2c722202.zip",
+   "bytes": 372070083,
+   "unpacked": 372070083,
+   "sha1": "044b2167bff9f790e945f7a023cca580f47be7e3",
+   "gryphonId": "helena",
+   "routeLang": "German",
+   "routeVoice": "Helena",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "de-DE",
+   "name": "Martin",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Martin",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/7bf482e60f7e9409b320f04552322a0f8bfdfa0e.zip",
+   "bytes": 369221352,
+   "unpacked": 369221352,
+   "sha1": "426757214d4fcd9e0b0dd51b3a5115d8edcdda89",
+   "gryphonId": "martin",
+   "routeLang": "German",
+   "routeVoice": "Helena",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "de-DE",
+   "name": "Voice C",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Voice C",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-71069/F1E2AA5C-0FFF-46C3-804F-2A2EE547A71D/com_apple_MobileAsset_VoiceServices_GryphonVoice/c0094ab186f9e71853959415b30117a9baf462dc.zip",
+   "bytes": 214675787,
+   "unpacked": 214675787,
+   "sha1": "46e2a001ca3691f195042710c933bc88adbf2375",
+   "gryphonId": "de-DE-C",
+   "routeLang": "German",
+   "routeVoice": "Helena",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "de-DE",
+   "name": "Voice D",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Voice D",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-71069/F1E2AA5C-0FFF-46C3-804F-2A2EE547A71D/com_apple_MobileAsset_VoiceServices_GryphonVoice/0500a0827bbc8d2a2dad7c2e2b6a17c750555f27.zip",
+   "bytes": 216794889,
+   "unpacked": 216794889,
+   "sha1": "dd45017ff2adbe15e518ca5e0cfd9068592976d1",
+   "gryphonId": "de-DE-D",
+   "routeLang": "German",
+   "routeVoice": "Helena",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-AU",
+   "name": "Catherine",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Catherine",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/03d8a0d5a87122e8abbf47a9600a51ccc1e6b88c.zip",
+   "bytes": 400521085,
+   "unpacked": 400521085,
+   "sha1": "9f8c77ebfb087dddd5298ced7d1a4e4d8dd47dd7",
+   "gryphonId": "catherine",
+   "routeLang": "Australian English",
+   "routeVoice": "Catherine",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-AU",
+   "name": "Gordon",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Gordon",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/cff8cb2dc7689fa1dd213adb9a60e25a588847f6.zip",
+   "bytes": 333546949,
+   "unpacked": 333546949,
+   "sha1": "b1e252909644bfaeab6f9078f5d02c3a61b9d01f",
+   "gryphonId": "gordon",
+   "routeLang": "Australian English",
+   "routeVoice": "Catherine",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-GB",
+   "name": "Arthur",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Arthur",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/f63afda709ccb9b1d18b885d488e157fc33f6007.zip",
+   "bytes": 293758479,
+   "unpacked": 293758479,
+   "sha1": "70547a6a3e355c6674e3ea6b53971b75dd80e601",
+   "gryphonId": "arthur",
+   "routeLang": "British English",
+   "routeVoice": "Martha",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-GB",
+   "name": "Martha",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Martha",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/bd9719d4416722c4ab14ca515ce080f7221c8ab9.zip",
+   "bytes": 350215426,
+   "unpacked": 350215426,
+   "sha1": "e54ae38475dcabbef7d250f87f6f3361d058d73c",
+   "gryphonId": "martha",
+   "routeLang": "British English",
+   "routeVoice": "Martha",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-GB",
+   "name": "Voice C",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Voice C",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-71069/F1E2AA5C-0FFF-46C3-804F-2A2EE547A71D/com_apple_MobileAsset_VoiceServices_GryphonVoice/f8a71ffb67158f9532798a6c35ce7e0ba79c8cf5.zip",
+   "bytes": 493604726,
+   "unpacked": 493604726,
+   "sha1": "4583358af4a8bc8c402d41d3c5624b6fe7340426",
+   "gryphonId": "en-GB-C",
+   "routeLang": "British English",
+   "routeVoice": "Martha",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-GB",
+   "name": "Voice D",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Voice D",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-71069/F1E2AA5C-0FFF-46C3-804F-2A2EE547A71D/com_apple_MobileAsset_VoiceServices_GryphonVoice/eb65281527cb15cb146c8fb559c4e60fc7cb2106.zip",
+   "bytes": 481498893,
+   "unpacked": 481498893,
+   "sha1": "589be84f07e05576ee322011a6c44073f9a5b538",
+   "gryphonId": "en-GB-D",
+   "routeLang": "British English",
+   "routeVoice": "Martha",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-IE",
+   "name": "Aidan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aidan",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/a3bcee36271dc7881f5beede0821d8943f8432ef.zip",
+   "bytes": 472871505,
+   "unpacked": 472871505,
+   "sha1": "69fc0b3e459e7ff4520358616edd6feadc8dd50c",
+   "gryphonId": "aidan",
+   "routeLang": "Irish English",
+   "routeVoice": "Moira",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-IE",
+   "name": "Maeve",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Maeve",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/eb7dca2dac0193d2e70e4e6bcb9892d533be9d45.zip",
+   "bytes": 422272535,
+   "unpacked": 422272535,
+   "sha1": "b98919287f1567c92a918d1bd0c96804ac35bcc4",
+   "gryphonId": "maeve",
+   "routeLang": "Irish English",
+   "routeVoice": "Moira",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-US",
+   "name": "Aaron",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aaron",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/44576a8a1046b582ab97b555e2899cb639224402.zip",
+   "bytes": 274455692,
+   "unpacked": 274455692,
+   "sha1": "e5c80a41c46e6a7d400696b70d233dedac36503e",
+   "gryphonId": "aaron",
+   "routeLang": "American English",
+   "routeVoice": "nicky",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-US",
+   "name": "Damon",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Damon",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2021/mobileassets/071-09925/DADF3F99-7C57-4F2D-BEAD-DFACEE163476/com_apple_MobileAsset_VoiceServices_GryphonVoice/a2ce1fe63c8b606e264befd7222509650b569e10.zip",
+   "bytes": 467411090,
+   "unpacked": 467411090,
+   "sha1": "404c4d01884acb7800b2b7a59f65e386628c525f",
+   "gryphonId": "damon",
+   "routeLang": "American English",
+   "routeVoice": "nicky",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-US",
+   "name": "Nicky",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nicky",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios10.0/031-70467-2016008009-DA9BB2D8-5DA9-11E6-BAD8-7311474FE3CA/com_apple_MobileAsset_VoiceServices_GryphonVoice/72a7ecc22292e9dcbd2a9d60e9cdfff5651a58c8.zip",
+   "bytes": 357277719,
+   "unpacked": 357277719,
+   "sha1": "b56aeebea3c25c75e8b642d39062aa1a8a51595d",
+   "gryphonId": "nicky",
+   "routeLang": "American English",
+   "routeVoice": "nicky",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-US",
+   "name": "Nora",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nora",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/assets/091-86664-20180605-707250CE-6388-11E8-A54D-64A0C9749B3B/com_apple_MobileAsset_VoiceServices_GryphonVoice/93dc7f8d005b0d79a9e9260aa18befb24b7ace07.zip",
+   "bytes": 444923691,
+   "unpacked": 444923691,
+   "sha1": "192c78d235052538770b519351ed6c1b336bc0b4",
+   "gryphonId": "nora",
+   "routeLang": "American English",
+   "routeVoice": "nicky",
+   "promptSafe": true,
+   "deletePhrs": true
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-US",
+   "name": "Quinn",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Quinn",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2022/mobileassets/071-95472/E5EAE8DF-E5DB-4B19-B379-92F2F4442853/com_apple_MobileAsset_VoiceServices_GryphonVoice/3fdd9c08b895464090ae3ccda14903745d9dee5d.zip",
+   "bytes": 361485886,
+   "unpacked": 361485886,
+   "sha1": "4e107770e44edd5df4349826100a82895017f193",
+   "gryphonId": "quinn",
+   "routeLang": "American English",
+   "routeVoice": "nicky",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-US",
+   "name": "Simone",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Simone",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2021/mobileassets/071-09925/DADF3F99-7C57-4F2D-BEAD-DFACEE163476/com_apple_MobileAsset_VoiceServices_GryphonVoice/ab6b40b2af8ebcbdfb03f475780cc289b70d4fd5.zip",
+   "bytes": 471665198,
+   "unpacked": 471665198,
+   "sha1": "bd94c8ea630fcab750f68f0ca4586f42655d8d70",
+   "gryphonId": "simone",
+   "routeLang": "American English",
+   "routeVoice": "nicky",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-ZA",
+   "name": "Leona",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Leona",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/f05e1da224a7972f99c4fdcca65ec25cfcdd0356.zip",
+   "bytes": 391980048,
+   "unpacked": 391980048,
+   "sha1": "12c3c4c5d4613a038aa16c190f0b7b2fdacdb234",
+   "gryphonId": "leona",
+   "routeLang": "South African English",
+   "routeVoice": "Tessa",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "en-ZA",
+   "name": "Xander",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Xander",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/a773fe21054baa3154b2bd1834765a0ef9bba672.zip",
+   "bytes": 407692347,
+   "unpacked": 407692347,
+   "sha1": "e8b262490a5ff766ccb7aa07c204e19a90757c1e",
+   "gryphonId": "xander",
+   "routeLang": "South African English",
+   "routeVoice": "Tessa",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "es-ES",
+   "name": "Luisa",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Luisa",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/cf68e26975e0bbb08546b9729fcf213aade803ef.zip",
+   "bytes": 433957450,
+   "unpacked": 433957450,
+   "sha1": "87e0818f00fd9bfcd2829e1cc4c543cb36e2259c",
+   "gryphonId": "luisa",
+   "routeLang": "Spanish",
+   "routeVoice": "Monica",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "es-ES",
+   "name": "Vincent",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Vincent",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/ff2d0c6214a5e329794f0077100d4cf43faec3a9.zip",
+   "bytes": 493423461,
+   "unpacked": 493423461,
+   "sha1": "5b764748fe75999ba29fb76ac386884b3428efe5",
+   "gryphonId": "vincent",
+   "routeLang": "Spanish",
+   "routeVoice": "Monica",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "es-MX",
+   "name": "Angel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Angel",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/93122fd80252d50e5cadaf467b96e939d10531d7.zip",
+   "bytes": 452158664,
+   "unpacked": 452158664,
+   "sha1": "7e249b498e4dab424bd8343ca08aaf3278917ee8",
+   "gryphonId": "angel",
+   "routeLang": "Mexican Spanish",
+   "routeVoice": "Paulina",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "es-MX",
+   "name": "Carmen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Carmen",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/4a8ba32c1ef77a096a166c72125f4b5ffdfb249c.zip",
+   "bytes": 471147363,
+   "unpacked": 471147363,
+   "sha1": "80ba7308afadf64ea4cf2dc7ea73173068fbc268",
+   "gryphonId": "carmen",
+   "routeLang": "Mexican Spanish",
+   "routeVoice": "Paulina",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "fi-FI",
+   "name": "Suvi",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Suvi",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2021/mobileassets/071-44050/17CA0D73-26B3-4BB8-A20C-08BE467D3E1C/com_apple_MobileAsset_VoiceServices_GryphonVoice/e92a2226ac59ca862edaf085a6418f42f9ebab1a.zip",
+   "bytes": 349047732,
+   "unpacked": 349047732,
+   "sha1": "f649936cf1bb4470f60b34f72b75328c20237d4b",
+   "gryphonId": "suvi",
+   "routeLang": "Finnish",
+   "routeVoice": "Satu",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "fi-FI",
+   "name": "Topi",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Topi",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2021/mobileassets/071-44050/17CA0D73-26B3-4BB8-A20C-08BE467D3E1C/com_apple_MobileAsset_VoiceServices_GryphonVoice/d422e5d673a16ac9a2f25e8affacdc5a70ebebf0.zip",
+   "bytes": 366735634,
+   "unpacked": 366735634,
+   "sha1": "4f68b1a67fbc4d2db36ded5cfd5202ab0393edb1",
+   "gryphonId": "topi",
+   "routeLang": "Finnish",
+   "routeVoice": "Satu",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "fr-CA",
+   "name": "Pierre",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Pierre",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/a6692baadcf52ba732ca9a073120c20c9a02ea08.zip",
+   "bytes": 405756376,
+   "unpacked": 405756376,
+   "sha1": "c086c308bed5a4ebd92c9e50749d19da082dd689",
+   "gryphonId": "pierre",
+   "routeLang": "Canadian French",
+   "routeVoice": "Amelie",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "fr-CA",
+   "name": "Sophie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sophie",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/7c6e31b1b7864b698df4efe17c225837b574a0d5.zip",
+   "bytes": 543318958,
+   "unpacked": 543318958,
+   "sha1": "4465ef282273e8b7e28b52e205dc9dc9885b9a65",
+   "gryphonId": "sophie",
+   "routeLang": "Canadian French",
+   "routeVoice": "Amelie",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "fr-FR",
+   "name": "Daniel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Daniel",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/950b9e459517758c825c322bba19546aeb19e14e.zip",
+   "bytes": 318525892,
+   "unpacked": 318525892,
+   "sha1": "10e49dcb251946c3ca750eaf8aa329f0f0948096",
+   "gryphonId": "daniel",
+   "routeLang": "French",
+   "routeVoice": "Marie",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "fr-FR",
+   "name": "Marie",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Marie",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/6cf34102e296fe27f63fe4f1e17b27d2946ba9d6.zip",
+   "bytes": 325930310,
+   "unpacked": 325930310,
+   "sha1": "7165831937d5c8ef1f7a52633d79c2da6cc0c550",
+   "gryphonId": "marie",
+   "routeLang": "French",
+   "routeVoice": "Marie",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "he-IL",
+   "name": "Yasmin",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yasmin",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-58961/40C3FEDC-EBE9-4963-B9F3-DDA355720B7B/com_apple_MobileAsset_VoiceServices_GryphonVoice/86b128efe37bfffd485cb3903c9a61e445f2740d.zip",
+   "bytes": 505740589,
+   "unpacked": 505740589,
+   "sha1": "320dc85e0afc39cdd29ec721730ac399f651fc7c",
+   "gryphonId": "yasmin",
+   "routeLang": "Hebrew",
+   "routeVoice": "Carmit",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "he-IL",
+   "name": "Ziv",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ziv",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-58961/40C3FEDC-EBE9-4963-B9F3-DDA355720B7B/com_apple_MobileAsset_VoiceServices_GryphonVoice/c2131b68c636718459bf986ac7b2f6b941bc5810.zip",
+   "bytes": 413693788,
+   "unpacked": 413693788,
+   "sha1": "94c66a28ec0528e9b8abce5bd086549c37c460da",
+   "gryphonId": "ziv",
+   "routeLang": "Hebrew",
+   "routeVoice": "Carmit",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "it-IT",
+   "name": "Francesca",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Francesca",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios10.0/031-70467-2016008009-DA9BB2D8-5DA9-11E6-BAD8-7311474FE3CA/com_apple_MobileAsset_VoiceServices_GryphonVoice/5b16b9f798104f6311a30c545ccb7f9dc462de55.zip",
+   "bytes": 424166765,
+   "unpacked": 424166765,
+   "sha1": "90204717596348f5a0f3bd6ab965c3c0797dbd7e",
+   "gryphonId": "francesca",
+   "routeLang": "Italian",
+   "routeVoice": "Alice",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "it-IT",
+   "name": "Paolo",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Paolo",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/a868414d068367516737c1e6b5487b7658cbc94e.zip",
+   "bytes": 488707121,
+   "unpacked": 488707121,
+   "sha1": "0783c865e356c7edce6e0b3bbc9a762d425c3c24",
+   "gryphonId": "paolo",
+   "routeLang": "Italian",
+   "routeVoice": "Alice",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ja-JP",
+   "name": "Hattori",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Hattori",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/ee71361e6797fa96052d0eaf61049caebbae6e68.zip",
+   "bytes": 353383635,
+   "unpacked": 353383635,
+   "sha1": "26a76f77683822a780f1aef4535ab062b123181c",
+   "gryphonId": "hattori",
+   "routeLang": "Japanese",
+   "routeVoice": "O-Ren",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ja-JP",
+   "name": "Hiro",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Hiro",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2022/mobileassets/002-76738/6E36C22D-5408-4A4F-8DD1-9891EBF9190D/com_apple_MobileAsset_VoiceServices_GryphonVoice/65519d4a93328333fab581fd2d50c4495c2c216b.zip",
+   "bytes": 472013664,
+   "unpacked": 472013664,
+   "sha1": "51f117a221ee12082030f5a78b1483369a86104a",
+   "gryphonId": "hiro",
+   "routeLang": "Japanese",
+   "routeVoice": "O-Ren",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ja-JP",
+   "name": "Oren",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Oren",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/c7ce432a483253a5b45d20326d9841738b7032b5.zip",
+   "bytes": 379635071,
+   "unpacked": 379635071,
+   "sha1": "48dc3ec6c5b48c736e5bcfc2185f9edd89a53c87",
+   "gryphonId": "oren",
+   "routeLang": "Japanese",
+   "routeVoice": "O-Ren",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ja-JP",
+   "name": "Sakura",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sakura",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2022/mobileassets/002-76738/6E36C22D-5408-4A4F-8DD1-9891EBF9190D/com_apple_MobileAsset_VoiceServices_GryphonVoice/17781028692802be624149ae3add56c23274015e.zip",
+   "bytes": 420857730,
+   "unpacked": 420857730,
+   "sha1": "9c01c9bba332e522949a7d43ab52a166b9bd70be",
+   "gryphonId": "sakura",
+   "routeLang": "Japanese",
+   "routeVoice": "O-Ren",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ko-KR",
+   "name": "Jinsoo",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Jinsoo",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2020/ios/061-89661-20200402-0ACC7C8E-7526-11EA-9B82-15B3E05C6B1C/com_apple_MobileAsset_VoiceServices_GryphonVoice/46e99bce1ef8c4339b1c334bb9b8482c006c3900.zip",
+   "bytes": 494432759,
+   "unpacked": 494432759,
+   "sha1": "2f1092e1a7fd0a4100dde331a83feab0283a5204",
+   "gryphonId": "jinsoo",
+   "routeLang": "Korean",
+   "routeVoice": "Yuna",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ko-KR",
+   "name": "Minji",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Minji",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2020/ios/061-89661-20200402-0ACC7C8E-7526-11EA-9B82-15B3E05C6B1C/com_apple_MobileAsset_VoiceServices_GryphonVoice/74fcd3ed05bece0ad9a995d78b0262a79baace21.zip",
+   "bytes": 520762088,
+   "unpacked": 520762088,
+   "sha1": "741cf5c2eac880fde1a6ef3b43a476e26d631dab",
+   "gryphonId": "minji",
+   "routeLang": "Korean",
+   "routeVoice": "Yuna",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "nb-NO",
+   "name": "Ingrid",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Ingrid",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2019/ios/041-39660-20190226-1BFCDA0C-3702-11E9-B0FC-5CA4DA81F4B0/com_apple_MobileAsset_VoiceServices_GryphonVoice/dec09ce61921552bbeb4b57d6213db448d6e012b.zip",
+   "bytes": 468569023,
+   "unpacked": 468569023,
+   "sha1": "b6afe0f4e3f7e09201d8e36282d9dc4c8d510e2f",
+   "gryphonId": "ingrid",
+   "routeLang": "Norwegian",
+   "routeVoice": "Nora",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "nb-NO",
+   "name": "Marius",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Marius",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/e8c62f31100c3380b3a1dad0cc7a6e2446d2c017.zip",
+   "bytes": 376872160,
+   "unpacked": 376872160,
+   "sha1": "5d30f20c9eb8d8b27d6fd64dc185b8f908483d0f",
+   "gryphonId": "marius",
+   "routeLang": "Norwegian",
+   "routeVoice": "Nora",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "nl-NL",
+   "name": "Klaar",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Klaar",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/dc8b36c11e964419a370ef0c39a9b252302e4071.zip",
+   "bytes": 643421702,
+   "unpacked": 643421702,
+   "sha1": "fb251837dbfbb6e3cadbe1f74c9cc6df01aa3bee",
+   "gryphonId": "klaar",
+   "routeLang": "Dutch",
+   "routeVoice": "Xander",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "nl-NL",
+   "name": "Pieter",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Pieter",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/bbfec61ad2c07aad0b7fbd8042613fec5d869113.zip",
+   "bytes": 650479858,
+   "unpacked": 650479858,
+   "sha1": "875839ef10092435e34d0bd5794daaaef73ea429",
+   "gryphonId": "pieter",
+   "routeLang": "Dutch",
+   "routeVoice": "Xander",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "pt-BR",
+   "name": "Nando",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Nando",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/c6156adbd69c753adc12045dddae1cdddfb4f2f1.zip",
+   "bytes": 442401511,
+   "unpacked": 442401511,
+   "sha1": "b78c7f794cea4caef25fd97b5fef6b1293e75a5b",
+   "gryphonId": "nando",
+   "routeLang": "Brazilian Portuguese",
+   "routeVoice": "Luciana",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "pt-BR",
+   "name": "Sandra",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Sandra",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/c3fe91be1f1327e27a656c680e5b89d60153e419.zip",
+   "bytes": 456363701,
+   "unpacked": 456363701,
+   "sha1": "62e15d330ea04c2c5c65956782b1ece8766a86db",
+   "gryphonId": "sandra",
+   "routeLang": "Brazilian Portuguese",
+   "routeVoice": "Luciana",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ru-RU",
+   "name": "Aleksei",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Aleksei",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/10745cc8b8fd844fb564253aa83a0280fa05890a.zip",
+   "bytes": 458457598,
+   "unpacked": 458457598,
+   "sha1": "093dc1465dfe6804c407e3345dc67716cffb8a2c",
+   "gryphonId": "aleksei",
+   "routeLang": "Russian",
+   "routeVoice": "Milena",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "ru-RU",
+   "name": "Yelena",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yelena",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/5f18a1b231ef0a5e5422379efd52bad59bbc2365.zip",
+   "bytes": 517469418,
+   "unpacked": 517469418,
+   "sha1": "afcb6ee6713d9d1d4ae42c1004ac309a225c8361",
+   "gryphonId": "yelena",
+   "routeLang": "Russian",
+   "routeVoice": "Milena",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "sv-SE",
+   "name": "Axel",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Axel",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/0f63d3f6978d937d785c354f846dc1de8b584088.zip",
+   "bytes": 668596294,
+   "unpacked": 668596294,
+   "sha1": "bc4fec524a0cae9c309cb2150a887ac6efdade46",
+   "gryphonId": "axel",
+   "routeLang": "Swedish",
+   "routeVoice": "Alva",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "sv-SE",
+   "name": "Tilde",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Tilde",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/e6cae389c2e9fdf35fc2c011f3f4b0e174874282.zip",
+   "bytes": 574400297,
+   "unpacked": 574400297,
+   "sha1": "0121bc6c0328ce0ffb3c5e5c3a0bd1f6c6d7be37",
+   "gryphonId": "tilde",
+   "routeLang": "Swedish",
+   "routeVoice": "Alva",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "th-TH",
+   "name": "Voice A",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Voice A",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-71069/55F71E62-13BD-4253-A549-E0AF70F0AFD8/com_apple_MobileAsset_VoiceServices_GryphonVoice/6115ea04aafb6ae54b9800f636295328ddebddb6.zip",
+   "bytes": 473542378,
+   "unpacked": 473542378,
+   "sha1": "01600c2c337c54ebd29a581927654e53a54da7a4",
+   "gryphonId": "th-TH-A",
+   "routeLang": "Thai",
+   "routeVoice": "Kanya",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "th-TH",
+   "name": "Voice B",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Voice B",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2023/mobileassets/032-71069/55F71E62-13BD-4253-A549-E0AF70F0AFD8/com_apple_MobileAsset_VoiceServices_GryphonVoice/2bbfd203d1c36d1f6e7af55163d18f5e6209451d.zip",
+   "bytes": 417466085,
+   "unpacked": 417466085,
+   "sha1": "fdeb616f80991cbe668c4d83f3a622b38da85399",
+   "gryphonId": "th-TH-B",
+   "routeLang": "Thai",
+   "routeVoice": "Kanya",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "tr-TR",
+   "name": "Elif",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Elif",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2020/mobileassets/001-36814/64F35D17-EBCB-4B85-B743-23064571C86F/com_apple_MobileAsset_VoiceServices_GryphonVoice/7b3bd520e36cd7b20a288d5bef79602f371eb2e4.zip",
+   "bytes": 440761125,
+   "unpacked": 440761125,
+   "sha1": "410bc2f998855b5f9db55819014026f1435b71fb",
+   "gryphonId": "elif",
+   "routeLang": "Turkish",
+   "routeVoice": "Yelda",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "tr-TR",
+   "name": "Kaan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kaan",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2020/mobileassets/001-36814/64F35D17-EBCB-4B85-B743-23064571C86F/com_apple_MobileAsset_VoiceServices_GryphonVoice/618150edca1f5bd6b5e9445bee0916de1cff6707.zip",
+   "bytes": 475244809,
+   "unpacked": 475244809,
+   "sha1": "31c12d7c463b3808df5cf9d29e385bd2ce8a41f0",
+   "gryphonId": "kaan",
+   "routeLang": "Turkish",
+   "routeVoice": "Yelda",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "zh-CN",
+   "name": "Limu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Limu",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/a5be57c9f1305dcda2156528896597f140762b0d.zip",
+   "bytes": 372474327,
+   "unpacked": 372474327,
+   "sha1": "236f9edc97247a6baf818e19c1e7bf8c005c1d9a",
+   "gryphonId": "limu",
+   "routeLang": "Chinese Mandarin",
+   "routeVoice": "Yu-Shu",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "zh-CN",
+   "name": "Linfei",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Linfei",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2019/ios/061-11078-20190924-321E28FE-DC8E-11E9-BF46-D70C45BA9A88/com_apple_MobileAsset_VoiceServices_GryphonVoice/eba9dc8052fe22f3c309f88b896bfd1ae70993e7.zip",
+   "bytes": 509509092,
+   "unpacked": 509509092,
+   "sha1": "6aa55b24d58d1654c23d3a7f94b78b688e58d0b0",
+   "gryphonId": "linfei",
+   "routeLang": "Chinese Mandarin",
+   "routeVoice": "Yu-Shu",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "zh-CN",
+   "name": "Yushu",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Yushu",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "http://appldnld.apple.com/ios11.0/091-69049-201803027-AF6D6850-2E21-11E8-92CF-446285F8C684/com_apple_MobileAsset_VoiceServices_GryphonVoice/f20c3ec7ca315c4c463c614292a414426fa816e0.zip",
+   "bytes": 406481314,
+   "unpacked": 406481314,
+   "sha1": "22b47fb5e92aaa54e63dda642d890e41c370f090",
+   "gryphonId": "yushu",
+   "routeLang": "Chinese Mandarin",
+   "routeVoice": "Yu-Shu",
+   "promptSafe": true,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "zh-HK",
+   "name": "Hoyin",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Hoyin",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-00659-20180912-D8F2B556-AC9B-11E8-9B65-77FD5A873D1F/com_apple_MobileAsset_VoiceServices_GryphonVoice/d0a1e2f88b4702d3102e6d5977a2895001de13ed.zip",
+   "bytes": 462720378,
+   "unpacked": 462720378,
+   "sha1": "f6130523fad18d638bfcd7566612e58928a4caa1",
+   "gryphonId": "hoyin",
+   "routeLang": "Hong Kong Cantonese",
+   "routeVoice": "Sin-Ji",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "zh-HK",
+   "name": "Kayan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Kayan",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-00659-20180912-D8F2B556-AC9B-11E8-9B65-77FD5A873D1F/com_apple_MobileAsset_VoiceServices_GryphonVoice/e46cfb3a6f9eb71f80924efc50b70fc30a92d7d2.zip",
+   "bytes": 436900626,
+   "unpacked": 436900626,
+   "sha1": "e9209c093e28e080d23e2ffb73e6434199a9fd4c",
+   "gryphonId": "kayan",
+   "routeLang": "Hong Kong Cantonese",
+   "routeVoice": "Sin-Ji",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "zh-TW",
+   "name": "Chenghan",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Chenghan",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/f7e85940fe9384574c60c9aff3d1ad5641272e4c.zip",
+   "bytes": 466664010,
+   "unpacked": 466664010,
+   "sha1": "0162d812193ed54d37866666f2c8c60da94a2f86",
+   "gryphonId": "chenghan",
+   "routeLang": "Taiwanese Mandarin",
+   "routeVoice": "Mei-Jia",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
+   "engine": "gryphon",
+   "language": "zh-TW",
+   "name": "Shufen",
+   "voices": [
+    {
+     "folder": "",
+     "name": "Shufen",
+     "model": "gryphon",
+     "footprint": "siri"
+    }
+   ],
+   "url": "https://updates.cdn-apple.com/2018/ios/041-18211-20181030-DC528B5E-D941-11E8-9FD1-B6822C4EE937/com_apple_MobileAsset_VoiceServices_GryphonVoice/e0ab618a33881e927d06901e3330a428ebfb736f.zip",
+   "bytes": 464921126,
+   "unpacked": 464921126,
+   "sha1": "aee3181bdf31b0688aa2122a54510a65420cff1d",
+   "gryphonId": "shufen",
+   "routeLang": "Taiwanese Mandarin",
+   "routeVoice": "Mei-Jia",
+   "promptSafe": false,
+   "deletePhrs": false
+  },
+  {
    "engine": "ve2",
    "language": "ar-001",
    "name": "Laila",

@@ -50,6 +50,14 @@ android {
         noCompress += listOf("dat", "hdr", "txt")
     }
 
+    // Keep prebuilt Gryphon libraries byte-for-byte intact (libsiritts.so has
+    // custom macho2elf LOAD segments that llvm-strip must not rewrite).
+    packaging {
+        jniLibs {
+            keepDebugSymbols += listOf("**/libsiritts.so", "**/libsiritjni.so")
+        }
+    }
+
     signingConfigs {
         if (signing != null) create("appletizer") {
             storeFile = signingFile.parentFile.resolve(signing.getProperty("storeFile"))

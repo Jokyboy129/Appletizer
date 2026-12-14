@@ -155,12 +155,12 @@ public class LanguageVoicesActivity extends Activity {
     }
 
     private String rowTitle(VoiceStore.Voice v) {
-        if (v.gen == VoiceStore.KONA) return v.name;
+        if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON) return v.name;
         return getString(R.string.voice_name_footprint, v.name, getString(VoicesActivity.footprintLabel(v.footprint)));
     }
 
     private String spokenTitle(VoiceStore.Voice v) {
-        if (v.gen == VoiceStore.KONA) {
+        if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON) {
             return getString(R.string.voice_title_kona, v.name, getString(v.gen.era));
         }
         return getString(R.string.voice_title, v.name, getString(v.gen.era),
@@ -242,6 +242,9 @@ public class LanguageVoicesActivity extends Activity {
                 .setMessage(message)
                 .setPositiveButton(R.string.remove_confirm_ok, (d, which) -> {
                     AppletizerTtsService.evict(p);
+                    if (p.gen == VoiceStore.GRYPHON) {
+                        GryphonEngine.forgetSafety(this, v.id());
+                    }
                     VoiceStore.deleteTree(store.packDir(p));
                     rebuild();
                     getWindow().getDecorView().announceForAccessibility(

@@ -11,6 +11,9 @@ import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
@@ -153,7 +156,8 @@ public class DownloadService extends Service {
                 if (!sum.equalsIgnoreCase(p.sha1))
                     throw new IOException("checksum mismatch, the download was damaged");
             }
-            if (p.url.endsWith(".pkg")) installPkg(p, archive);
+            if (p.gen == VoiceStore.GRYPHON) installGryphon(p, archive);
+            else if (p.url.endsWith(".pkg")) installPkg(p, archive);
             else install(p, archive);
             //noinspection ResultOfMethodCallIgnored
             archive.delete();
@@ -253,6 +257,103 @@ public class DownloadService extends Service {
                 throw new IOException("the pack has no broker header");
         VoiceStore.deleteTree(dest);
         if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
+    }
+
+    /**
+     * Apple Gryphon Siri packs: extract everything below AssetData/ preserving
+     * relative paths, verify broker.hdr + adat, and apply voice-specific fixes
+     * (Nora phrs removal, Hebrew/Thai phbk senttype codebook patching).
+     */
+    private void installGryphon(VoiceStore.Pack p, File zip) throws IOException {
+        File dest = store.packDir(p);
+        File tmp = new File(dest.getPath() + ".tmp");
+        VoiceStore.deleteTree(tmp);
+        if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
+        String tmpCanonical = tmp.getCanonicalPath();
+        try (ZipInputStream z = new ZipInputStream(new FileInputStream(zip))) {
+            byte[] buf = new byte[1 << 16];
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                if (e.isDirectory()) continue;
+                String name = e.getName();
+                int idx = name.indexOf("AssetData/");
+                if (idx < 0) continue;
+                String rel = name.substring(idx + "AssetData/".length());
+                if (rel.isEmpty() || rel.endsWith("/") || rel.contains("..")) continue;
+                File outFile = new File(tmp, rel);
+                if (!outFile.getCanonicalPath().startsWith(tmpCanonical + File.separator)) {
+                    throw new IOException("the pack has a bad path");
+                }
+                File parent = outFile.getParentFile();
+                if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
+                    throw new IOException("cannot create " + parent);
+                }
+                try (OutputStream out = new FileOutputStream(outFile)) {
+                    for (int n; (n = z.read(buf)) > 0; ) out.write(buf, 0, n);
+                }
+            }
+        }
+        File broker = new File(tmp, "broker.hdr");
+        File adat = new File(tmp, "adat");
+        if (!broker.isFile() || !adat.isFile() || adat.length() == 0) {
+            VoiceStore.deleteTree(tmp);
+            throw new IOException("the Gryphon pack is missing broker.hdr or adat");
+        }
+        if (p.deletePhrs) {
+            File phrs = new File(tmp, "phrs");
+            if (phrs.isFile()) {
+                //noinspection ResultOfMethodCallIgnored
+                phrs.delete();
+            }
+        }
+        if ("he-IL".equalsIgnoreCase(p.language)
+                || "yasmin".equals(p.gryphonId)
+                || "ziv".equals(p.gryphonId)) {
+            patchSenttypePhbk(new File(tmp, "phbk"), new String[] {"null", "*", "(null)"});
+        }
+        if ("th-TH".equalsIgnoreCase(p.language)) {
+            patchSenttypePhbk(new File(tmp, "phbk"), new String[] {"0", "1", "2"});
+        }
+        AppletizerTtsService.evict(p);
+        VoiceStore.deleteTree(dest);
+        if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
+        for (int i = 0; i < p.names.length; i++) {
+            GryphonEngine.forgetSafety(this, VoiceStore.Voice.voiceId(
+                    p.language, p.names[i], p.footprints[i], p.gen));
+        }
+    }
+
+    /** Adds missing senttype codebook keys to phbk JSON so Hebrew and Thai Gryphon voices don't crash. */
+    private static void patchSenttypePhbk(File phbk, String[] keys) {
+        if (phbk == null || !phbk.isFile()) return;
+        try {
+            String raw = VoiceStore.readFile(phbk);
+            JSONObject root = new JSONObject(raw);
+            JSONObject senttype = root.optJSONObject("senttype");
+            if (senttype == null) return;
+            JSONArray names = senttype.names();
+            if (names == null || names.length() == 0) return;
+            String templateKey = names.getString(names.length() >= 2 ? 1 : 0);
+            JSONArray template = senttype.getJSONArray(templateKey);
+            int added = 0;
+            for (String key : keys) {
+                if (!senttype.has(key)) {
+                    JSONArray copy = new JSONArray();
+                    for (int i = 0; i < template.length(); i++) copy.put(template.get(i));
+                    senttype.put(key, copy);
+                    added++;
+                }
+            }
+            if (added == 0) return;
+            root.put("senttype", senttype);
+            byte[] outBytes = root.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream out = new FileOutputStream(phbk)) {
+                out.write(outBytes);
+                out.flush();
+            }
+            Log.i(TAG, "patched phbk senttype (+" + added + " keys)");
+        } catch (Exception e) {
+            Log.w(TAG, "phbk senttype patch failed (ignored)", e);
+        }
     }
 
     private static final Pattern PKG_PCMWAVE =

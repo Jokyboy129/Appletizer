@@ -197,13 +197,14 @@ public class VoicesActivity extends Activity {
     }
 
     static int footprintLabel(String footprint) {
+        if ("siri".equals(footprint)) return R.string.footprint_siri;
         if ("premium".equals(footprint)) return R.string.footprint_premium;
         if ("enhanced".equals(footprint)) return R.string.footprint_enhanced;
         return R.string.footprint_compact;
     }
 
     String voiceFullTitle(VoiceStore.Voice v) {
-        if (v.gen == VoiceStore.KONA) {
+        if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON) {
             return getString(R.string.voice_title_kona, v.name, getString(v.gen.era));
         }
         return getString(R.string.voice_title, v.name, getString(v.gen.era),

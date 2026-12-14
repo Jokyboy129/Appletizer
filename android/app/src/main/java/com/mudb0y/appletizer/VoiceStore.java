@@ -45,6 +45,7 @@ final class VoiceStore {
         }
     }
 
+    static final Generation GRYPHON = new Generation("gryphon", "libsiritts.so", "gryphon", R.string.era_gryphon);
     static final Generation VE2 = new Generation("ve2", "libve2.so", "ios16", R.string.era_ve2);
     static final Generation KONA = new Generation("kona", "libeci.so", "eloquence", R.string.era_kona);
     static final Generation VE151 = new Generation("ve151", "libve151.so", "ios15", R.string.era_ve151);
@@ -57,7 +58,7 @@ final class VoiceStore {
     static final Generation MAC107 = new Generation("mac107", "libvauto.so", "mac107", R.string.era_mac107);
     static final Generation VMOBILE = new Generation("vmobile", "libvmobile.so", "ios4", R.string.era_vmobile);
     /** Newest first, which is also the order voices are listed in. */
-    static final List<Generation> GENERATIONS = Arrays.asList(VE2, KONA, VE151, MAC1011, VE131, MAC109, VAUTO, MAC108, MAC107, VMOBILE);
+    static final List<Generation> GENERATIONS = Arrays.asList(GRYPHON, VE2, KONA, VE151, MAC1011, VE131, MAC109, VAUTO, MAC108, MAC107, VMOBILE);
 
     static Generation generation(String id) {
         for (Generation g : GENERATIONS)
@@ -75,6 +76,11 @@ final class VoiceStore {
         final String assetFolder;
         /** The download that brings this voice, or null when it is built in. */
         final Pack pack;
+        /** Gryphon-only routing and prompt-safety metadata (null/false for other engines). */
+        final String gryphonId;
+        final String gryphonRouteLang;
+        final String gryphonRouteVoice;
+        final boolean gryphonPromptSafe;
 
         Voice(Generation gen, String language, String name, String footprint, File dir, String assetFolder, Pack pack) {
             this.gen = gen;
@@ -84,16 +90,24 @@ final class VoiceStore {
             this.dir = dir;
             this.assetFolder = assetFolder;
             this.pack = pack;
+            this.gryphonId = pack != null ? pack.gryphonId : null;
+            this.gryphonRouteLang = pack != null ? pack.routeLang : null;
+            this.gryphonRouteVoice = pack != null ? pack.routeVoice : null;
+            this.gryphonPromptSafe = pack != null && pack.promptSafe;
         }
 
         int qualityRank() {
-            if ("premium".equals(footprint)) return 2;
+            if ("premium".equals(footprint) || "siri".equals(footprint)) return 2;
             if ("enhanced".equals(footprint)) return 1;
             return 0;
         }
 
         String id() {
-            return language + "-" + name.toLowerCase(Locale.ROOT)
+            return voiceId(language, name, footprint, gen);
+        }
+
+        static String voiceId(String language, String name, String footprint, Generation gen) {
+            return language + "-" + name.toLowerCase(Locale.ROOT).replace(' ', '-')
                     + "-" + footprint + "-" + gen.tag;
         }
 
@@ -106,7 +120,13 @@ final class VoiceStore {
         }
 
         boolean installed() {
-            return pack == null || new File(dir, "broker.hdr").isFile();
+            if (pack == null) return true;
+            if (!new File(dir, "broker.hdr").isFile()) return false;
+            if (gen == GRYPHON) {
+                File adat = new File(dir, "adat");
+                return adat.isFile() && adat.length() > 0;
+            }
+            return true;
         }
 
         /** The language's own name for itself, then the voice's name. */
@@ -122,6 +142,8 @@ final class VoiceStore {
         final String language, name, url, sha1;
         final long bytes, unpacked;
         final String[] folders, names, footprints;
+        final String gryphonId, routeLang, routeVoice;
+        final boolean promptSafe, deletePhrs;
 
         Pack(JSONObject o) throws JSONException {
             gen = generation(o.getString("engine"));
@@ -131,6 +153,11 @@ final class VoiceStore {
             sha1 = o.getString("sha1");
             bytes = o.getLong("bytes");
             unpacked = o.getLong("unpacked");
+            gryphonId = o.optString("gryphonId", null);
+            routeLang = o.optString("routeLang", null);
+            routeVoice = o.optString("routeVoice", null);
+            promptSafe = o.optBoolean("promptSafe", false);
+            deletePhrs = o.optBoolean("deletePhrs", false);
             JSONArray v = o.getJSONArray("voices");
             folders = new String[v.length()];
             names = new String[v.length()];
@@ -145,7 +172,10 @@ final class VoiceStore {
 
         /** Single-voice packs can share a name across footprints, so the footprint is part of the key. */
         String key() {
-            String k = gen.id + "-" + language + "-" + name.toLowerCase(Locale.ROOT);
+            if (gen == GRYPHON && gryphonId != null && !gryphonId.isEmpty()) {
+                return gen.id + "-" + language + "-" + gryphonId.toLowerCase(Locale.ROOT);
+            }
+            String k = gen.id + "-" + language + "-" + name.toLowerCase(Locale.ROOT).replace(' ', '-');
             return folders.length == 1 ? k + "-" + footprints[0] : k;
         }
 
@@ -314,8 +344,14 @@ final class VoiceStore {
     }
 
     boolean installed(Pack p) {
-        for (String f : p.folders)
-            if (!new File(new File(packDir(p), f), "broker.hdr").isFile()) return false;
+        for (String f : p.folders) {
+            File d = new File(packDir(p), f);
+            if (!new File(d, "broker.hdr").isFile()) return false;
+            if (p.gen == GRYPHON) {
+                File adat = new File(d, "adat");
+                if (!adat.isFile() || adat.length() == 0) return false;
+            }
+        }
         return true;
     }
 
@@ -434,6 +470,7 @@ final class VoiceStore {
 
     /** Puts a voice's files where the engine reads them; built-in ones come out of the APK once per install. */
     synchronized void prepare(Voice v) throws IOException {
+        if (v.gen == GRYPHON) return;
         Generation cg = v.gen == MAC1011 ? VE151 : v.gen;
         String commonAsset = "voices/" + cg.id + "/common";
         String[] commonFiles = app.getAssets().list(commonAsset);

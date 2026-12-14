@@ -4,7 +4,7 @@ import java.io.File;
 import java.io.IOException;
 
 /** One Vocalizer engine instance bound to one voice. Not thread-safe, except stop(). */
-final class Engine implements AutoCloseable {
+final class Engine implements SpeechEngine {
     static {
         System.loadLibrary("appletizer");
     }
@@ -33,13 +33,20 @@ final class Engine implements AutoCloseable {
         sampleRate = Integer.parseInt(info[3]);
     }
 
+    @Override
+    public int sampleRate() {
+        return sampleRate;
+    }
+
     /** Blocks until spoken or stopped; returns 0 or the engine's error code. */
-    int speak(String text, int rate, int pitch, Sink sink) {
+    @Override
+    public int speak(String text, int rate, int pitch, Sink sink) {
         long h = handle;
         return h == 0 ? 1 : speak(h, text, rate, pitch, sink);
     }
 
-    synchronized void stop() {
+    @Override
+    public synchronized void stop() {
         long h = handle;
         if (h != 0) stop(h);
     }

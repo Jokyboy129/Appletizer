@@ -27,8 +27,8 @@ public class AppletizerTtsService extends TextToSpeechService {
 
     private static volatile AppletizerTtsService active;
     private VoiceStore store;
-    private final LinkedHashMap<String, Engine> engines = new LinkedHashMap<>(4, 0.75f, true);
-    private volatile Engine speaking;
+    private final LinkedHashMap<String, SpeechEngine> engines = new LinkedHashMap<>(4, 0.75f, true);
+    private volatile SpeechEngine speaking;
     private String[] currentLanguage = {"eng", "USA", ""};
 
     @Override
@@ -42,7 +42,7 @@ public class AppletizerTtsService extends TextToSpeechService {
     public void onDestroy() {
         if (active == this) active = null;
         synchronized (engines) {
-            for (Engine e : engines.values()) e.close();
+            for (SpeechEngine e : engines.values()) e.close();
             engines.clear();
         }
         super.onDestroy();
@@ -53,9 +53,9 @@ public class AppletizerTtsService extends TextToSpeechService {
         AppletizerTtsService svc = active;
         if (svc == null) return;
         synchronized (svc.engines) {
-            Iterator<Map.Entry<String, Engine>> it = svc.engines.entrySet().iterator();
+            Iterator<Map.Entry<String, SpeechEngine>> it = svc.engines.entrySet().iterator();
             while (it.hasNext()) {
-                Map.Entry<String, Engine> entry = it.next();
+                Map.Entry<String, SpeechEngine> entry = it.next();
                 if (entry.getValue() == svc.speaking) continue;
                 entry.getValue().close();
                 it.remove();
@@ -68,13 +68,13 @@ public class AppletizerTtsService extends TextToSpeechService {
         AppletizerTtsService svc = active;
         if (svc == null || pack == null) return;
         synchronized (svc.engines) {
-            Iterator<Map.Entry<String, Engine>> it = svc.engines.entrySet().iterator();
+            Iterator<Map.Entry<String, SpeechEngine>> it = svc.engines.entrySet().iterator();
             while (it.hasNext()) {
-                Map.Entry<String, Engine> entry = it.next();
+                Map.Entry<String, SpeechEngine> entry = it.next();
                 if (entry.getValue() == svc.speaking) continue;
                 for (int i = 0; i < pack.names.length; i++) {
-                    String id = pack.language + "-" + pack.names[i].toLowerCase(java.util.Locale.ROOT)
-                            + "-" + pack.footprints[i] + "-" + pack.gen.tag;
+                    String id = VoiceStore.Voice.voiceId(
+                            pack.language, pack.names[i], pack.footprints[i], pack.gen);
                     if (id.equals(entry.getKey()) || (id + ":r").equals(entry.getKey())) {
                         entry.getValue().close();
                         it.remove();
@@ -138,7 +138,7 @@ public class AppletizerTtsService extends TextToSpeechService {
 
     @Override
     protected void onStop() {
-        Engine e = speaking;
+        SpeechEngine e = speaking;
         if (e != null) e.stop();
     }
 
@@ -169,7 +169,7 @@ public class AppletizerTtsService extends TextToSpeechService {
             cb.error(TextToSpeech.ERROR_INVALID_REQUEST);
             return;
         }
-        Engine e;
+        SpeechEngine e;
         try {
             e = engine(v);
         } catch (IOException ex) {
@@ -179,7 +179,7 @@ public class AppletizerTtsService extends TextToSpeechService {
         }
 
         String text = request.getCharSequenceText().toString();
-        cb.start(e.sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1);
+        cb.start(e.sampleRate(), AudioFormat.ENCODING_PCM_16BIT, 1);
         speaking = e;
         int err;
         try {
@@ -209,31 +209,35 @@ public class AppletizerTtsService extends TextToSpeechService {
         }
     }
 
-    private Engine engine(VoiceStore.Voice v) throws IOException {
-        boolean useRules = v.gen == VoiceStore.VE2 || store.useAppleRules();
+    private SpeechEngine engine(VoiceStore.Voice v) throws IOException {
+        boolean useRules = v.gen != VoiceStore.GRYPHON && (v.gen == VoiceStore.VE2 || store.useAppleRules());
         String key = v.id() + (useRules ? ":r" : "");
         synchronized (engines) {
-            Engine e = engines.get(key);
+            SpeechEngine e = engines.get(key);
             if (e != null) return e;
-            // libeci.so keeps process-global thread state, so close any idle KONA
-            // engine before opening another to avoid pthread_join crashes.
-            if (v.gen == VoiceStore.KONA) {
-                Iterator<Map.Entry<String, Engine>> kit = engines.entrySet().iterator();
+            // libeci.so keeps process-global thread state and libsiritts.so keeps a
+            // process-global gryphon path, so close any idle engine of the same family
+            // before opening another.
+            if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON) {
+                String tagNeedle = "-" + v.gen.tag;
+                Iterator<Map.Entry<String, SpeechEngine>> kit = engines.entrySet().iterator();
                 while (kit.hasNext()) {
-                    Map.Entry<String, Engine> entry = kit.next();
+                    Map.Entry<String, SpeechEngine> entry = kit.next();
                     if (entry.getValue() == speaking) continue;
-                    if (entry.getKey().contains("-" + VoiceStore.KONA.tag)) {
+                    if (entry.getKey().contains(tagNeedle)) {
                         entry.getValue().close();
                         kit.remove();
                     }
                 }
             }
             store.prepare(v);
-            e = new Engine(v.engine(), v.dir, store.commonDir(v.gen), useRules);
+            e = v.gen == VoiceStore.GRYPHON
+                    ? new GryphonEngine(this, v)
+                    : new Engine(v.engine(), v.dir, store.commonDir(v.gen), useRules);
             engines.put(key, e);
-            Iterator<Map.Entry<String, Engine>> it = engines.entrySet().iterator();
+            Iterator<Map.Entry<String, SpeechEngine>> it = engines.entrySet().iterator();
             while (engines.size() > CACHED_ENGINES && it.hasNext()) {
-                Map.Entry<String, Engine> old = it.next();
+                Map.Entry<String, SpeechEngine> old = it.next();
                 if (old.getValue() == speaking) continue;
                 old.getValue().close();
                 it.remove();
@@ -249,7 +253,7 @@ public class AppletizerTtsService extends TextToSpeechService {
 
     private static Voice toAndroid(VoiceStore.Voice v) {
         Set<String> features = new HashSet<>();
-        int quality = "premium".equals(v.footprint) ? Voice.QUALITY_VERY_HIGH
+        int quality = ("premium".equals(v.footprint) || "siri".equals(v.footprint)) ? Voice.QUALITY_VERY_HIGH
                 : "enhanced".equals(v.footprint) ? Voice.QUALITY_HIGH
                 : Voice.QUALITY_NORMAL;
         int latency = "compact".equals(v.footprint) ? Voice.LATENCY_LOW : Voice.LATENCY_NORMAL;
