@@ -1980,6 +1980,8 @@ typedef struct {
     void (*on_pcm)(void *user, const int16_t *pcm, size_t nframes);
     void *user;
     int *out_sample_rate;
+    AudioStreamBasicDescription fmt;
+    int has_fmt;
     int16_t *scratch;
     size_t scratch_cap;
 } mt_sink;
@@ -2013,6 +2015,8 @@ MT_EXPORT int32_t ExtAudioFileSetProperty(void *eaf, uint32_t prop, uint32_t siz
     mt_sink *s = eaf;
     if (s && prop == 0x63666D74U /* 'cfmt' */ && size >= sizeof(AudioStreamBasicDescription) && data) {
         const AudioStreamBasicDescription *asbd = data;
+        s->fmt = *asbd;
+        s->has_fmt = 1;
         if (s->out_sample_rate && asbd->mSampleRate > 0)
             *s->out_sample_rate = (int)(asbd->mSampleRate + 0.5);
     }
@@ -2023,19 +2027,40 @@ MT_EXPORT int32_t ExtAudioFileWrite(void *eaf, uint32_t nFrames, const AudioBuff
     mt_sink *s = eaf;
     if (!s || !abl || abl->mNumberBuffers < 1 || !nFrames) return 0;
     if (!s->on_pcm) return 0;
-    const int32_t *src = (const int32_t *)abl->mBuffers[0].mData;
-    if (!src) return 0;
+    const void *raw = abl->mBuffers[0].mData;
+    if (!raw) return 0;
     if (nFrames > s->scratch_cap) {
         int16_t *p = realloc(s->scratch, nFrames * sizeof(int16_t));
         if (!p) return -108;
         s->scratch = p;
         s->scratch_cap = nFrames;
     }
-    for (uint32_t i = 0; i < nFrames; i++) {
-        int32_t v = src[i] >> 9; /* Q24 -> Q15 int16 */
-        if (v > 32767) v = 32767;
-        else if (v < -32768) v = -32768;
-        s->scratch[i] = (int16_t)v;
+    uint32_t ch = (s->has_fmt && s->fmt.mChannelsPerFrame > 0) ? s->fmt.mChannelsPerFrame : 1;
+    uint32_t bits = (s->has_fmt && s->fmt.mBitsPerChannel > 0) ? s->fmt.mBitsPerChannel : 32;
+    uint32_t flags = s->has_fmt ? s->fmt.mFormatFlags : 0xC0CU;
+    if ((flags & 1U) && bits == 32) {
+        /* 32-bit float PCM */
+        const float *fsrc = (const float *)raw;
+        for (uint32_t i = 0; i < nFrames; i++) {
+            float fv = fsrc[i * ch] * 32767.0f;
+            if (fv > 32767.0f) fv = 32767.0f;
+            else if (fv < -32768.0f) fv = -32768.0f;
+            s->scratch[i] = (int16_t)fv;
+        }
+    } else if (bits == 16) {
+        const int16_t *ssrc = (const int16_t *)raw;
+        for (uint32_t i = 0; i < nFrames; i++) s->scratch[i] = ssrc[i * ch];
+    } else {
+        /* Canonical AudioUnit 8.24 fixed-point int32 (shift = frac_bits - 15; default 24 - 15 = 9). */
+        uint32_t frac = (flags >> 7) & 0x3FU;
+        int shift = frac >= 15 ? (int)(frac - 15) : 9;
+        const int32_t *isrc = (const int32_t *)raw;
+        for (uint32_t i = 0; i < nFrames; i++) {
+            int32_t v = isrc[i * ch] >> shift;
+            if (v > 32767) v = 32767;
+            else if (v < -32768) v = -32768;
+            s->scratch[i] = (int16_t)v;
+        }
     }
     s->on_pcm(s->user, s->scratch, nFrames);
     return 0;
@@ -2095,6 +2120,11 @@ typedef struct {
     AudioStreamBasicDescription out_fmt;
     uint8_t asc[16];
     size_t asc_len;
+    uint32_t prime_method;
+    uint32_t prime_leading;
+    int16_t pending[4096];
+    uint32_t pending_pos;
+    uint32_t pending_len;
 #ifdef HAVE_FAAD2
     NeAACDecHandle faad;
     int faad_inited;
@@ -2146,7 +2176,14 @@ static int mt_ac_init_faad(mt_ac *c) {
         c->faad = NULL;
         return 0;
     }
+    /* FAAD2 drops the very first decoded packet when hDecoder->frame <= 1.
+     * MEOWACDecoder sets kConverterPrimeMethod_None (2) and handles priming
+     * offsets itself in MEOWACIterator, expecting Packet 0 to emit 1024 samples
+     * immediately. Setting frame=1 makes Packet 0 increment to 2 and output. */
+    NeAACDecPostSeekReset(c->faad, 1);
     c->faad_inited = 1;
+    c->pending_pos = 0;
+    c->pending_len = 0;
     return 1;
 }
 #endif
@@ -2158,6 +2195,7 @@ MT_EXPORT int32_t AudioConverterNew(const AudioStreamBasicDescription *inFmt,
     if (!c) return -108;
     c->in_fmt = *inFmt;
     c->out_fmt = *outFmt;
+    c->prime_method = 2; /* kConverterPrimeMethod_None */
     *out = c;
     return 0;
 }
@@ -2175,8 +2213,11 @@ MT_EXPORT int32_t AudioConverterDispose(void *conv) {
 MT_EXPORT int32_t AudioConverterReset(void *conv) {
     mt_ac *c = conv;
     if (!c) return 0;
+    c->pending_pos = 0;
+    c->pending_len = 0;
 #ifdef HAVE_FAAD2
-    if (c->faad) NeAACDecPostSeekReset(c->faad, 0);
+    /* Re-init FAAD2 for a completely clean zeroed IMDCT overlap buffer and frame=1. */
+    if (c->faad_inited) mt_ac_init_faad(c);
 #endif
     return 0;
 }
@@ -2189,12 +2230,33 @@ MT_EXPORT int32_t AudioConverterSetProperty(void *conv, uint32_t prop, uint32_t 
 #ifdef HAVE_FAAD2
         mt_ac_init_faad(c);
 #endif
+    } else if (prop == 0x70726D6DU /* 'prmm': PrimeMethod */ && data && size >= 4) {
+        c->prime_method = *(const uint32_t *)data;
+    } else if (prop == 0x7072696DU /* 'prim': PrimeInfo */ && data && size >= 4) {
+        c->prime_leading = *(const uint32_t *)data;
     }
     return 0;
 }
 
 typedef int32_t (*ac_data_proc)(void *conv, uint32_t *ioNumPkts, AudioBufferList *ioData,
                                 AudioStreamPacketDescription **outPktDesc, void *user);
+
+static uint32_t mt_ac_write_out(const mt_ac *c, void *dst_raw, uint32_t dst_off,
+                                const int16_t *src, uint32_t n) {
+    uint32_t bits = c->out_fmt.mBitsPerChannel ? c->out_fmt.mBitsPerChannel : 16;
+    uint32_t flags = c->out_fmt.mFormatFlags;
+    if ((flags & 1U) && bits == 32) {
+        float *dst = (float *)dst_raw + dst_off;
+        for (uint32_t i = 0; i < n; i++) dst[i] = (float)src[i] / 32768.0f;
+    } else if (bits == 32) {
+        int32_t *dst = (int32_t *)dst_raw + dst_off;
+        for (uint32_t i = 0; i < n; i++) dst[i] = ((int32_t)src[i]) << 16;
+    } else {
+        int16_t *dst = (int16_t *)dst_raw + dst_off;
+        memcpy(dst, src, n * sizeof(int16_t));
+    }
+    return n;
+}
 
 MT_EXPORT int32_t AudioConverterFillComplexBuffer(void *conv, ac_data_proc proc, void *user,
                                                   uint32_t *ioOutPktSize, AudioBufferList *outData,
@@ -2203,8 +2265,18 @@ MT_EXPORT int32_t AudioConverterFillComplexBuffer(void *conv, ac_data_proc proc,
     mt_ac *c = conv;
     if (!c || !proc || !ioOutPktSize || !outData || outData->mNumberBuffers < 1) return -50;
     uint32_t want = *ioOutPktSize;
-    int16_t *dst = (int16_t *)outData->mBuffers[0].mData;
+    void *dst_raw = outData->mBuffers[0].mData;
+    uint32_t frame_bytes = c->out_fmt.mBytesPerFrame ? c->out_fmt.mBytesPerFrame : sizeof(int16_t);
     uint32_t produced = 0;
+
+    if (c->pending_pos < c->pending_len) {
+        uint32_t avail = c->pending_len - c->pending_pos;
+        uint32_t take = avail < want ? avail : want;
+        mt_ac_write_out(c, dst_raw, produced, c->pending + c->pending_pos, take);
+        c->pending_pos += take;
+        produced += take;
+        if (c->pending_pos == c->pending_len) c->pending_pos = c->pending_len = 0;
+    }
 
 #ifdef HAVE_FAAD2
     if (!c->faad_inited) mt_ac_init_faad(c);
@@ -2217,28 +2289,49 @@ MT_EXPORT int32_t AudioConverterFillComplexBuffer(void *conv, ac_data_proc proc,
         int32_t st = proc(conv, &npkts, &in_abl, &pdesc, user);
         if (st != 0 || npkts == 0 || !in_abl.mBuffers[0].mData || !in_abl.mBuffers[0].mDataByteSize)
             break;
-        NeAACDecFrameInfo fi;
-        memset(&fi, 0, sizeof fi);
-        int16_t *pcm = (int16_t *)NeAACDecDecode(c->faad, &fi,
-                                                 (unsigned char *)in_abl.mBuffers[0].mData,
-                                                 in_abl.mBuffers[0].mDataByteSize);
-        if (fi.error || !pcm || fi.samples == 0) continue;
-        uint32_t nsamp = (uint32_t)fi.samples;
-        if (fi.channels > 1) nsamp /= fi.channels;
-        uint32_t copy = nsamp;
-        if (produced + copy > want) copy = want - produced;
-        if (fi.channels <= 1) {
-            memcpy(dst + produced, pcm, copy * sizeof(int16_t));
-        } else {
-            for (uint32_t i = 0; i < copy; i++) dst[produced + i] = pcm[i * fi.channels];
+        const uint8_t *base = (const uint8_t *)in_abl.mBuffers[0].mData;
+        for (uint32_t p = 0; p < npkts; p++) {
+            const uint8_t *pkt = base;
+            uint32_t pkt_len = in_abl.mBuffers[0].mDataByteSize;
+            if (pdesc) {
+                pkt = base + pdesc[p].mStartOffset;
+                pkt_len = pdesc[p].mDataByteSize;
+            }
+            if (!pkt_len) continue;
+            NeAACDecFrameInfo fi;
+            memset(&fi, 0, sizeof fi);
+            int16_t *pcm = (int16_t *)NeAACDecDecode(c->faad, &fi, (unsigned char *)pkt, pkt_len);
+            if (fi.error || !pcm || fi.samples == 0) continue;
+            uint32_t nsamp = (uint32_t)fi.samples;
+            uint32_t ch = fi.channels > 0 ? fi.channels : 1;
+            if (ch > 1) nsamp /= ch;
+            int16_t mono_tmp[4096];
+            const int16_t *src = pcm;
+            if (ch > 1) {
+                if (nsamp > 4096) nsamp = 4096;
+                for (uint32_t i = 0; i < nsamp; i++) mono_tmp[i] = pcm[i * ch];
+                src = mono_tmp;
+            }
+            uint32_t need = want - produced;
+            uint32_t take = nsamp < need ? nsamp : need;
+            if (take > 0) {
+                mt_ac_write_out(c, dst_raw, produced, src, take);
+                produced += take;
+            }
+            if (take < nsamp) {
+                uint32_t rem = nsamp - take;
+                if (rem > 4096) rem = 4096;
+                memcpy(c->pending, src + take, rem * sizeof(int16_t));
+                c->pending_pos = 0;
+                c->pending_len = rem;
+            }
         }
-        produced += copy;
     }
 #else
-    (void)dst; (void)want; (void)user;
+    (void)dst_raw; (void)want; (void)user;
 #endif
     *ioOutPktSize = produced;
-    outData->mBuffers[0].mDataByteSize = produced * sizeof(int16_t);
+    outData->mBuffers[0].mDataByteSize = produced * frame_bytes;
     return 0;
 }
 
@@ -2506,14 +2599,14 @@ MT_EXPORT void vDSP_vramp(const float *A, const float *B, float *C, intptr_t IC,
     for (unsigned long i = 0; i < N; i++) C[i * IC] = (float)(a + (double)i * b);
 }
 
-/* C = A * conj(B) */
+/* Apple vDSP_zvcmul: C = conj(A) * B */
 MT_EXPORT void vDSP_zvcmul(const DSPSplitComplex *A, intptr_t IA, const DSPSplitComplex *B,
                            intptr_t IB, const DSPSplitComplex *C, intptr_t IC, unsigned long N) {
     for (unsigned long i = 0; i < N; i++) {
         float ar = A->realp[i * IA], ai = A->imagp[i * IA];
         float br = B->realp[i * IB], bi = B->imagp[i * IB];
         C->realp[i * IC] = ar * br + ai * bi;
-        C->imagp[i * IC] = ai * br - ar * bi;
+        C->imagp[i * IC] = ar * bi - ai * br;
     }
 }
 

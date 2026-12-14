@@ -667,6 +667,8 @@ struct atz_engine {
     void *mt_sink;
     float mt_base_rate;
     float mt_base_pitch;
+    int mt_last_rate;
+    int mt_last_pitch;
     pthread_mutex_t mt_mu;
     pthread_cond_t mt_cv;
     mt_event *mt_head, *mt_tail;
@@ -1149,9 +1151,12 @@ static atz_engine *open_macintalk(const ve_api *ve, const char *voice_dir, const
 
     e->mt_base_rate = 180.0f;
     e->mt_base_pitch = 46.0f;
+    e->mt_last_rate = 100;
+    e->mt_last_pitch = 100;
     float fval = 0.0f;
     if (mt_get_prop_f32(ve, e->mt_chan, "rate", &fval) && fval > 10.0f) e->mt_base_rate = fval;
     if (mt_get_prop_f32(ve, e->mt_chan, "pbas", &fval) && fval > 5.0f)  e->mt_base_pitch = fval;
+    logf_("macintalk: opened %s (rate=%.1f pbas=%.1f)", e->info.voice, e->mt_base_rate, e->mt_base_pitch);
 
     e->mt_sink = ve->mt_create_sink(mt_pcm_cb, e, &e->info.sample_rate);
     mt_set_prop_i64(ve, e->mt_chan, "refc", (int64_t)(uintptr_t)e);
@@ -1362,14 +1367,20 @@ int atz_set_prosody(atz_engine *e, int rate, int pitch) {
     if (e->mt_chan) {
         int r = rate < 50 ? 50 : rate > 400 ? 400 : rate;
         int p = pitch < 50 ? 50 : pitch > 200 ? 200 : pitch;
-        float wpm = e->mt_base_rate * ((float)r / 100.0f);
-        if (wpm < 60.0f) wpm = 60.0f; else if (wpm > 800.0f) wpm = 800.0f;
-        float pf = (float)p / 100.0f;
-        float semi = pf >= 1.0f ? (pf - 1.0f) * 12.0f : (pf - 1.0f) * 24.0f;
-        float pbas = e->mt_base_pitch + semi;
-        if (pbas < 12.0f) pbas = 12.0f; else if (pbas > 108.0f) pbas = 108.0f;
-        mt_set_prop_f32(e->ve, e->mt_chan, "rate", wpm);
-        mt_set_prop_f32(e->ve, e->mt_chan, "pbas", pbas);
+        if (r != e->mt_last_rate) {
+            float wpm = e->mt_base_rate * ((float)r / 100.0f);
+            if (wpm < 60.0f) wpm = 60.0f; else if (wpm > 800.0f) wpm = 800.0f;
+            mt_set_prop_f32(e->ve, e->mt_chan, "rate", wpm);
+            e->mt_last_rate = r;
+        }
+        if (p != e->mt_last_pitch) {
+            float pf = (float)p / 100.0f;
+            float semi = pf >= 1.0f ? (pf - 1.0f) * 12.0f : (pf - 1.0f) * 24.0f;
+            float pbas = e->mt_base_pitch + semi;
+            if (pbas < 12.0f) pbas = 12.0f; else if (pbas > 108.0f) pbas = 108.0f;
+            mt_set_prop_f32(e->ve, e->mt_chan, "pbas", pbas);
+            e->mt_last_pitch = p;
+        }
         return 0;
     }
     if (e->eci) {
