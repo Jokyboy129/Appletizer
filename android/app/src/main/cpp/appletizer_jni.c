@@ -92,6 +92,7 @@ Java_com_mudb0y_appletizer_Engine_speak(JNIEnv *env, jclass cls, jlong handle, j
     const jchar *chars = (*env)->GetStringChars(env, text, NULL);
     uint32_t err = atz_speak(e, chars, (size_t)len, on_pcm, on_word, &s);
     (*env)->ReleaseStringChars(env, text, chars);
+    if (s.buf) (*env)->DeleteLocalRef(env, s.buf);
     return (jint)err;
 }
 

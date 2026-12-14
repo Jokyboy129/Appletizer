@@ -22,6 +22,15 @@
  * sooner, which is what a screen reader notices. */
 #define PCM_SAMPLES 1024
 #define MAX_MARKS 32
+#define MT_MAX_QUEUED_FRAMES (22050 * 4)
+
+typedef struct mt_event {
+    struct mt_event *next;
+    int is_word;
+    uint32_t w_start, w_end, w_sample;
+    size_t nframes;
+    int16_t pcm[];
+} mt_event;
 
 static void log_stderr(const char *msg) { fprintf(stderr, "appletizer: %s\n", msg); }
 static atz_log_cb log_fn = log_stderr;
@@ -658,6 +667,9 @@ struct atz_engine {
     float mt_base_pitch;
     pthread_mutex_t mt_mu;
     pthread_cond_t mt_cv;
+    mt_event *mt_head, *mt_tail;
+    size_t mt_queued_frames;
+    int mt_active;
     int mt_done;
     uint32_t mt_samples_emitted;
     data_class dc;
@@ -941,14 +953,41 @@ fail:
     return NULL;
 }
 
+static void mt_clear_queue_locked(atz_engine *e) {
+    mt_event *ev = e->mt_head;
+    e->mt_head = e->mt_tail = NULL;
+    e->mt_queued_frames = 0;
+    while (ev) {
+        mt_event *next = ev->next;
+        free(ev);
+        ev = next;
+    }
+}
+
 static void mt_pcm_cb(void *user, const int16_t *pcm, size_t nframes) {
     atz_engine *e = user;
-    if (!e || e->stopping || !nframes) return;
-    e->mt_samples_emitted += (uint32_t)nframes;
-    if (e->on_pcm && e->on_pcm(e->user, pcm, nframes)) {
-        e->stopping = 1;
-        e->ve->mt_stop(e->mt_chan, 0);
+    if (!e || !nframes) return;
+    pthread_mutex_lock(&e->mt_mu);
+    while (e->mt_active && !e->stopping && e->mt_queued_frames >= MT_MAX_QUEUED_FRAMES)
+        pthread_cond_wait(&e->mt_cv, &e->mt_mu);
+    if (!e->mt_active || e->stopping) {
+        pthread_mutex_unlock(&e->mt_mu);
+        return;
     }
+    mt_event *ev = malloc(sizeof *ev + nframes * sizeof(int16_t));
+    if (ev) {
+        ev->next = NULL;
+        ev->is_word = 0;
+        ev->nframes = nframes;
+        memcpy(ev->pcm, pcm, nframes * sizeof(int16_t));
+        if (e->mt_tail) e->mt_tail->next = ev;
+        else e->mt_head = ev;
+        e->mt_tail = ev;
+        e->mt_queued_frames += nframes;
+        e->mt_samples_emitted += (uint32_t)nframes;
+        pthread_cond_broadcast(&e->mt_cv);
+    }
+    pthread_mutex_unlock(&e->mt_mu);
 }
 
 static void mt_done_cb(void *chan, intptr_t refcon) {
@@ -964,9 +1003,26 @@ static void mt_done_cb(void *chan, intptr_t refcon) {
 static void mt_word_cb(void *chan, intptr_t refcon, const void *cfstr, intptr_t loc, intptr_t len) {
     (void)chan; (void)cfstr;
     atz_engine *e = (atz_engine *)refcon;
-    if (!e || e->stopping || !e->on_word) return;
-    if (loc >= 0 && len > 0)
-        e->on_word(e->user, (uint32_t)loc, (uint32_t)(loc + len), e->mt_samples_emitted);
+    if (!e || loc < 0 || len <= 0) return;
+    pthread_mutex_lock(&e->mt_mu);
+    if (!e->mt_active || e->stopping) {
+        pthread_mutex_unlock(&e->mt_mu);
+        return;
+    }
+    mt_event *ev = malloc(sizeof *ev);
+    if (ev) {
+        ev->next = NULL;
+        ev->is_word = 1;
+        ev->w_start = (uint32_t)loc;
+        ev->w_end = (uint32_t)(loc + len);
+        ev->w_sample = e->mt_samples_emitted;
+        ev->nframes = 0;
+        if (e->mt_tail) e->mt_tail->next = ev;
+        else e->mt_head = ev;
+        e->mt_tail = ev;
+        pthread_cond_broadcast(&e->mt_cv);
+    }
+    pthread_mutex_unlock(&e->mt_mu);
 }
 
 static int mt_set_prop_i64(const ve_api *ve, void *chan, const char *key, int64_t val) {
@@ -1368,33 +1424,73 @@ uint32_t atz_speak(atz_engine *e, const uint16_t *text, size_t len,
         void *cfstr = e->ve->mt_create_str_u16(clean, len);
         free(clean);
         if (!cfstr) return VE_E_NOMEM;
+
         pthread_mutex_lock(&e->mt_mu);
+        mt_clear_queue_locked(e);
         e->mt_done = 0;
+        e->mt_active = 1;
         e->mt_samples_emitted = 0;
-        e->on_pcm = on_pcm;
-        e->on_word = on_word;
-        e->user = user;
         e->stopping = 0;
         pthread_mutex_unlock(&e->mt_mu);
+
         int32_t r = e->ve->mt_speak(e->mt_chan, cfstr, NULL);
         if (r == 0) {
-            pthread_mutex_lock(&e->mt_mu);
-            while (!e->mt_done && !e->stopping)
-                pthread_cond_wait(&e->mt_cv, &e->mt_mu);
-            if (!e->mt_done && e->stopping) {
-                struct timespec ts;
-                clock_gettime(CLOCK_REALTIME, &ts);
-                ts.tv_nsec += 500000000L;
-                if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
-                while (!e->mt_done) {
-                    if (pthread_cond_timedwait(&e->mt_cv, &e->mt_mu, &ts) == ETIMEDOUT) break;
+            int stop_sent = 0;
+            for (;;) {
+                pthread_mutex_lock(&e->mt_mu);
+                while (!e->mt_head && !e->mt_done && !e->stopping)
+                    pthread_cond_wait(&e->mt_cv, &e->mt_mu);
+                if (e->stopping) {
+                    mt_clear_queue_locked(e);
+                    pthread_cond_broadcast(&e->mt_cv);
+                    int done = e->mt_done;
+                    pthread_mutex_unlock(&e->mt_mu);
+                    if (!stop_sent) {
+                        stop_sent = 1;
+                        e->ve->mt_stop(e->mt_chan, 0);
+                    }
+                    if (done) break;
+                    pthread_mutex_lock(&e->mt_mu);
+                    struct timespec ts;
+                    clock_gettime(CLOCK_REALTIME, &ts);
+                    ts.tv_nsec += 500000000L;
+                    if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
+                    while (!e->mt_done) {
+                        if (pthread_cond_timedwait(&e->mt_cv, &e->mt_mu, &ts) == ETIMEDOUT) break;
+                    }
+                    pthread_mutex_unlock(&e->mt_mu);
+                    break;
                 }
+                mt_event *ev = e->mt_head;
+                if (ev) {
+                    e->mt_head = ev->next;
+                    if (!e->mt_head) e->mt_tail = NULL;
+                    if (!ev->is_word) {
+                        e->mt_queued_frames -= ev->nframes;
+                        pthread_cond_broadcast(&e->mt_cv);
+                    }
+                    pthread_mutex_unlock(&e->mt_mu);
+                    if (ev->is_word) {
+                        if (on_word) on_word(user, ev->w_start, ev->w_end, ev->w_sample);
+                    } else if (on_pcm && on_pcm(user, ev->pcm, ev->nframes)) {
+                        pthread_mutex_lock(&e->mt_mu);
+                        e->stopping = 1;
+                        pthread_cond_broadcast(&e->mt_cv);
+                        pthread_mutex_unlock(&e->mt_mu);
+                    }
+                    free(ev);
+                    continue;
+                }
+                pthread_mutex_unlock(&e->mt_mu);
+                break;
             }
-            pthread_mutex_unlock(&e->mt_mu);
         }
+        pthread_mutex_lock(&e->mt_mu);
+        e->mt_active = 0;
+        mt_clear_queue_locked(e);
+        pthread_cond_broadcast(&e->mt_cv);
+        pthread_mutex_unlock(&e->mt_mu);
         e->ve->mt_release(cfstr);
-        e->on_pcm = NULL;
-        e->on_word = NULL;
         return r < 0 ? (uint32_t)(-r) : 0;
     }
     if (e->eci) {
@@ -1452,8 +1548,8 @@ void atz_stop(atz_engine *e) {
     }
     e->stopping = 1;
     if (e->mt_chan) {
-        e->ve->mt_stop(e->mt_chan, 0);
         pthread_mutex_lock(&e->mt_mu);
+        e->stopping = 1;
         pthread_cond_broadcast(&e->mt_cv);
         pthread_mutex_unlock(&e->mt_mu);
         return;
@@ -1473,11 +1569,17 @@ void atz_close(atz_engine *e) {
         return;
     }
     if (e->mt_chan) {
+        pthread_mutex_lock(&e->mt_mu);
         e->stopping = 1;
+        e->mt_active = 0;
+        mt_clear_queue_locked(e);
+        pthread_cond_broadcast(&e->mt_cv);
+        pthread_mutex_unlock(&e->mt_mu);
         e->ve->mt_close(e->mt_chan);
         e->mt_chan = NULL;
         if (e->mt_sink) e->ve->mt_destroy_sink(e->mt_sink);
         if (e->mt_bundle) e->ve->mt_release(e->mt_bundle);
+        mt_clear_queue_locked(e);
         pthread_cond_destroy(&e->mt_cv);
         pthread_mutex_destroy(&e->mt_mu);
         free(e->voice_dir);

@@ -483,7 +483,14 @@ static void dq_ensure_started(dispatch_queue_s *q) {
     pthread_mutex_lock(&q->mu);
     if (!q->started) {
         q->started = 1;
-        pthread_create(&q->tid, NULL, dq_worker, q);
+        pthread_attr_t attr;
+        if (pthread_attr_init(&attr) == 0) {
+            pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
+            pthread_create(&q->tid, &attr, dq_worker, q);
+            pthread_attr_destroy(&attr);
+        } else {
+            pthread_create(&q->tid, NULL, dq_worker, q);
+        }
     }
     pthread_mutex_unlock(&q->mu);
 }
