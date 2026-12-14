@@ -470,7 +470,10 @@ final class VoiceStore {
 
     /** Puts a voice's files where the engine reads them; built-in ones come out of the APK once per install. */
     synchronized void prepare(Voice v) throws IOException {
-        if (v.gen == GRYPHON) return;
+        if (v.gen == GRYPHON) {
+            prepareGryphon(v);
+            return;
+        }
         Generation cg = v.gen == MAC1011 ? VE151 : v.gen;
         String commonAsset = "voices/" + cg.id + "/common";
         String[] commonFiles = app.getAssets().list(commonAsset);
@@ -490,7 +493,9 @@ final class VoiceStore {
 
     private String rulesLanguage(Voice v) {
         try {
-            String xml = readFile(new File(v.dir, "broker.hdr"));
+            File orig = new File(v.dir, "broker.hdr.orig");
+            File hdr = orig.isFile() ? orig : new File(v.dir, "broker.hdr");
+            String xml = readFile(hdr);
             String ietf = brokerTag(xml, "langietf").replace('_', '-');
             if (!ietf.isEmpty()) return ietf;
             String code = brokerTag(xml, "langcode").toUpperCase(Locale.ROOT);
@@ -501,6 +506,159 @@ final class VoiceStore {
         if ("ar-SA".equals(v.language)) return "ar-001";
         if ("no-NO".equals(v.language)) return "nb-NO";
         return v.language;
+    }
+
+    /**
+     * Stages shared Vocalizer resources into a Gryphon voice directory:
+     * 1. lid.dat so fe/fe_lid activates bilingual language switching (e.g. English in German).
+     * 2. Apple's iOS 16 pronunciation dictionary and rules (when enabled), registered via
+     *    broker.hdr <RESOURCES> since libsiritjni.so does not call ve_ttsResourceLoad().
+     */
+    private void prepareGryphon(Voice v) throws IOException {
+        File lidDest = new File(v.dir, "lid.dat");
+        File lidStamp = new File(v.dir, ".lid.build");
+        if (!lidDest.isFile() || lidDest.length() == 0
+                || !lidStamp.isFile() || !build.equals(readFileOrEmpty(lidStamp))) {
+            String[] lidCandidates = {
+                "voices/ve151/common/lid.dat",
+                "voices/ve2/common/lid.dat",
+                "voices/ve131/common/lid.dat",
+            };
+            for (String asset : lidCandidates) {
+                if (copyAssetFileIfPresent(asset, lidDest)) {
+                    writeStringAtomic(lidStamp, build);
+                    break;
+                }
+            }
+        }
+
+        File broker = new File(v.dir, "broker.hdr");
+        File orig = new File(v.dir, "broker.hdr.orig");
+        if (!broker.isFile()) return;
+        if (!orig.isFile()) {
+            writeStringAtomic(orig, readFile(broker));
+        }
+        String origXml = readFile(orig);
+
+        if (!useAppleRules()) {
+            if (!origXml.equals(readFileOrEmpty(broker))) {
+                writeStringAtomic(broker, origXml);
+            }
+            return;
+        }
+
+        String rulesLang = rulesLanguage(v);
+        if (rulesLang == null || rulesLang.isEmpty()) {
+            if (!origXml.equals(readFileOrEmpty(broker))) writeStringAtomic(broker, origXml);
+            return;
+        }
+
+        String rulesAsset = "voices/ve2/rules/" + rulesLang;
+        String[] ruleFiles = app.getAssets().list(rulesAsset);
+        if (ruleFiles == null || ruleFiles.length == 0) {
+            if (!origXml.equals(readFileOrEmpty(broker))) writeStringAtomic(broker, origXml);
+            return;
+        }
+
+        File rulesDir = new File(root, "ve2/rules/" + rulesLang);
+        copyAssetDir(rulesAsset, rulesDir);
+
+        File rulesStamp = new File(v.dir, ".rules.build");
+        boolean needCopy = !rulesStamp.isFile() || !build.equals(readFileOrEmpty(rulesStamp));
+        File udctDest = new File(v.dir, "apple_userdct.dat");
+        File overDest = new File(v.dir, "apple_override_rules.dat");
+        File userDest = new File(v.dir, "apple_user_rules.dat");
+
+        boolean hasUdct = syncFile(new File(rulesDir, "userdct.dat"), udctDest, needCopy);
+        boolean hasOver = syncFile(new File(rulesDir, "override.rules"), overDest, needCopy);
+        boolean hasUser = syncFile(new File(rulesDir, "user.rules"), userDest, needCopy);
+        if (needCopy) writeStringAtomic(rulesStamp, build);
+
+        String patched = injectGryphonResources(origXml, hasUdct, hasOver, hasUser);
+        if (!patched.equals(readFileOrEmpty(broker))) {
+            writeStringAtomic(broker, patched);
+        }
+    }
+
+    private static String injectGryphonResources(String xml, boolean hasUdct, boolean hasOver, boolean hasUser) {
+        if (!hasUdct && !hasOver && !hasUser) return xml;
+        StringBuilder before = new StringBuilder();
+        if (hasOver) {
+            before.append("\n  <RESOURCE content-type=\"application/x-vocalizer-rettt+text;loader=broker\">apple_override_rules</RESOURCE>");
+        }
+        StringBuilder after = new StringBuilder();
+        if (hasUdct) {
+            after.append("  <RESOURCE content-type=\"application/edct-bin-dictionary;loader=broker\">apple_userdct</RESOURCE>\n");
+        }
+        if (hasUser) {
+            after.append("  <RESOURCE content-type=\"application/x-vocalizer-rettt+text;loader=broker\">apple_user_rules</RESOURCE>\n");
+        }
+        int openRes = xml.indexOf("<RESOURCES>");
+        int closeRes = xml.indexOf("</RESOURCES>");
+        if (openRes >= 0 && closeRes > openRes) {
+            int afterOpen = openRes + "<RESOURCES>".length();
+            return xml.substring(0, afterOpen)
+                    + before
+                    + xml.substring(afterOpen, closeRes)
+                    + after
+                    + xml.substring(closeRes);
+        }
+        int closeHeader = xml.indexOf("</HEADER>");
+        if (closeHeader >= 0) {
+            return xml.substring(0, closeHeader)
+                    + "  <RESOURCES>" + before + "\n" + after + "  </RESOURCES>\n"
+                    + xml.substring(closeHeader);
+        }
+        return xml;
+    }
+
+    private boolean copyAssetFileIfPresent(String asset, File dest) {
+        File tmp = new File(dest.getPath() + ".tmp");
+        try (InputStream in = app.getAssets().open(asset);
+             OutputStream out = new FileOutputStream(tmp)) {
+            byte[] buf = new byte[1 << 16];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+        } catch (IOException e) {
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
+            return false;
+        }
+        //noinspection ResultOfMethodCallIgnored
+        dest.delete();
+        return tmp.renameTo(dest);
+    }
+
+    private static boolean syncFile(File src, File dest, boolean force) throws IOException {
+        if (!src.isFile() || src.length() == 0) return false;
+        if (!force && dest.isFile() && dest.length() == src.length()) return true;
+        File tmp = new File(dest.getPath() + ".tmp");
+        try (InputStream in = new FileInputStream(src);
+             OutputStream out = new FileOutputStream(tmp)) {
+            byte[] buf = new byte[1 << 16];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        dest.delete();
+        if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp + " to " + dest);
+        return true;
+    }
+
+    static void writeStringAtomic(File dest, String content) throws IOException {
+        File tmp = new File(dest.getPath() + ".tmp");
+        try (OutputStream out = new FileOutputStream(tmp)) {
+            out.write(content.getBytes(StandardCharsets.UTF_8));
+        }
+        //noinspection ResultOfMethodCallIgnored
+        dest.delete();
+        if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp + " to " + dest);
+    }
+
+    private static String readFileOrEmpty(File f) {
+        try {
+            return readFile(f);
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     private void copyAssetDir(String asset, File dest) throws IOException {

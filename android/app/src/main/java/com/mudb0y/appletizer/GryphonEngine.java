@@ -89,14 +89,40 @@ final class GryphonEngine implements SpeechEngine {
         String routeLang = voice.gryphonRouteLang != null ? voice.gryphonRouteLang : "";
         String routeVoice = voice.gryphonRouteVoice != null ? voice.gryphonRouteVoice : "";
 
+        long h = runNativeInit(voice.dir.getAbsolutePath(), libPath, routeLang, routeVoice, wantPrompts);
+        if (h == 0) {
+            // If injected Apple rules ever fail to load on a specific voice, fall back
+            // to the voice's original broker.hdr and retry once.
+            File orig = new File(voice.dir, "broker.hdr.orig");
+            if (orig.isFile()) {
+                try {
+                    String origXml = VoiceStore.readFile(orig);
+                    if (!origXml.equals(VoiceStore.readFile(broker))) {
+                        Log.w(TAG, "gryphon nativeInit failed with Apple rules for " + voiceKey
+                                + " (" + safeLastError() + "); retrying with original broker.hdr");
+                        VoiceStore.writeStringAtomic(broker, origXml);
+                        h = runNativeInit(voice.dir.getAbsolutePath(), libPath, routeLang, routeVoice, wantPrompts);
+                    }
+                } catch (IOException ignored) {
+                }
+            }
+        }
+        if (h == 0) {
+            String err = safeLastError();
+            throw new IOException("Gryphon nativeInit returned 0" + (err.isEmpty() ? "" : ": " + err));
+        }
+        this.handle = h;
+    }
+
+    private long runNativeInit(String dir, String libPath, String routeLang, String routeVoice,
+                               boolean wantPrompts) throws IOException {
         Future<Long> f = WORKER.submit(() -> {
             synchronized (NATIVE_LOCK) {
-                return bridge.nativeInit(voice.dir.getAbsolutePath(), libPath, routeLang, routeVoice, wantPrompts);
+                return bridge.nativeInit(dir, libPath, routeLang, routeVoice, wantPrompts);
             }
         });
-        long h;
         try {
-            h = f.get(15, TimeUnit.SECONDS);
+            return f.get(15, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
             throw new IOException("Gryphon nativeInit timed out for " + voiceKey);
         } catch (InterruptedException e) {
@@ -105,11 +131,6 @@ final class GryphonEngine implements SpeechEngine {
         } catch (ExecutionException e) {
             throw new IOException("Gryphon nativeInit failed", e.getCause());
         }
-        if (h == 0) {
-            String err = safeLastError();
-            throw new IOException("Gryphon nativeInit returned 0" + (err.isEmpty() ? "" : ": " + err));
-        }
-        this.handle = h;
     }
 
     @Override

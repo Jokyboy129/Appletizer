@@ -210,7 +210,7 @@ public class AppletizerTtsService extends TextToSpeechService {
     }
 
     private SpeechEngine engine(VoiceStore.Voice v) throws IOException {
-        boolean useRules = v.gen != VoiceStore.GRYPHON && (v.gen == VoiceStore.VE2 || store.useAppleRules());
+        boolean useRules = v.gen == VoiceStore.VE2 || store.useAppleRules();
         String key = v.id() + (useRules ? ":r" : "");
         synchronized (engines) {
             SpeechEngine e = engines.get(key);
