@@ -50,6 +50,7 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle.properties') }}
+          restore-keys: gradle-
 
       - name: Fetch firmware
         run: nix develop --command scripts/fetch-firmware.sh
