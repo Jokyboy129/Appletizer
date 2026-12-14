@@ -2122,6 +2122,7 @@ typedef struct {
     size_t asc_len;
     uint32_t prime_method;
     uint32_t prime_leading;
+    uint32_t prime_skip;
     int16_t pending[4096];
     uint32_t pending_pos;
     uint32_t pending_len;
@@ -2182,6 +2183,7 @@ static int mt_ac_init_faad(mt_ac *c) {
      * immediately. Setting frame=1 makes Packet 0 increment to 2 and output. */
     NeAACDecPostSeekReset(c->faad, 1);
     c->faad_inited = 1;
+    c->prime_skip = c->prime_leading;
     c->pending_pos = 0;
     c->pending_len = 0;
     return 1;
@@ -2215,6 +2217,7 @@ MT_EXPORT int32_t AudioConverterReset(void *conv) {
     if (!c) return 0;
     c->pending_pos = 0;
     c->pending_len = 0;
+    c->prime_skip = c->prime_leading;
 #ifdef HAVE_FAAD2
     /* Re-init FAAD2 for a completely clean zeroed IMDCT overlap buffer and frame=1. */
     if (c->faad_inited) mt_ac_init_faad(c);
@@ -2234,6 +2237,7 @@ MT_EXPORT int32_t AudioConverterSetProperty(void *conv, uint32_t prop, uint32_t 
         c->prime_method = *(const uint32_t *)data;
     } else if (prop == 0x7072696DU /* 'prim': PrimeInfo */ && data && size >= 4) {
         c->prime_leading = *(const uint32_t *)data;
+        c->prime_skip = c->prime_leading;
     }
     return 0;
 }
@@ -2311,6 +2315,13 @@ MT_EXPORT int32_t AudioConverterFillComplexBuffer(void *conv, ac_data_proc proc,
                 if (nsamp > 4096) nsamp = 4096;
                 for (uint32_t i = 0; i < nsamp; i++) mono_tmp[i] = pcm[i * ch];
                 src = mono_tmp;
+            }
+            if (c->prime_skip > 0) {
+                uint32_t drop = nsamp < c->prime_skip ? nsamp : c->prime_skip;
+                c->prime_skip -= drop;
+                src += drop;
+                nsamp -= drop;
+                if (nsamp == 0) continue;
             }
             uint32_t need = want - produced;
             uint32_t take = nsamp < need ? nsamp : need;
