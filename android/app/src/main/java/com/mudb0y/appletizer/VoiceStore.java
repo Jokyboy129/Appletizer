@@ -509,119 +509,32 @@ final class VoiceStore {
     }
 
     /**
-     * Stages Apple's iOS 16 pronunciation dictionary and rules (when enabled) into a
-     * Gryphon voice directory via broker.hdr <RESOURCES>, since libsiritjni.so does
-     * not call ve_ttsResourceLoad().
-     *
-     * Note: lid.dat must NOT be placed in Gryphon voice directories — enabling fe/fe_lid
-     * inside libsiritts.so triggers a 1088-byte Scudo heap-header corruption crash
-     * during bilingual synthesis.
+     * Ensures a Gryphon voice directory uses its original iOS 12 broker.hdr and cleans up
+     * any iOS 16 VE2 files (lid.dat / apple_* rules & dictionaries) that were previously
+     * staged into it. iOS 16 VE2 resources (both lid.dat and user.rules' inline \lang=ENG\
+     * switches / VE2 binary userdct.dat) corrupt libsiritts.so's 0x450 Scudo heap slab.
      */
     private void prepareGryphon(Voice v) throws IOException {
-        File lidDest = new File(v.dir, "lid.dat");
-        if (lidDest.isFile()) {
-            //noinspection ResultOfMethodCallIgnored
-            lidDest.delete();
-        }
-        File lidStamp = new File(v.dir, ".lid.build");
-        if (lidStamp.isFile()) {
-            //noinspection ResultOfMethodCallIgnored
-            lidStamp.delete();
+        for (String name : new String[] {
+                "lid.dat", ".lid.build",
+                "apple_userdct.dat", "apple_override_rules.dat", "apple_user_rules.dat",
+                ".rules.build"
+        }) {
+            File f = new File(v.dir, name);
+            if (f.isFile()) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
         }
 
         File broker = new File(v.dir, "broker.hdr");
         File orig = new File(v.dir, "broker.hdr.orig");
-        if (!broker.isFile()) return;
-        if (!orig.isFile()) {
-            writeStringAtomic(orig, readFile(broker));
-        }
-        String origXml = readFile(orig);
-
-        if (!useAppleRules()) {
+        if (orig.isFile()) {
+            String origXml = readFile(orig);
             if (!origXml.equals(readFileOrEmpty(broker))) {
                 writeStringAtomic(broker, origXml);
             }
-            return;
         }
-
-        String rulesLang = rulesLanguage(v);
-        if (rulesLang == null || rulesLang.isEmpty()) {
-            if (!origXml.equals(readFileOrEmpty(broker))) writeStringAtomic(broker, origXml);
-            return;
-        }
-
-        String rulesAsset = "voices/ve2/rules/" + rulesLang;
-        String[] ruleFiles = app.getAssets().list(rulesAsset);
-        if (ruleFiles == null || ruleFiles.length == 0) {
-            if (!origXml.equals(readFileOrEmpty(broker))) writeStringAtomic(broker, origXml);
-            return;
-        }
-
-        File rulesDir = new File(root, "ve2/rules/" + rulesLang);
-        copyAssetDir(rulesAsset, rulesDir);
-
-        File rulesStamp = new File(v.dir, ".rules.build");
-        boolean needCopy = !rulesStamp.isFile() || !build.equals(readFileOrEmpty(rulesStamp));
-        File udctDest = new File(v.dir, "apple_userdct.dat");
-        File overDest = new File(v.dir, "apple_override_rules.dat");
-        File userDest = new File(v.dir, "apple_user_rules.dat");
-
-        boolean hasUdct = syncFile(new File(rulesDir, "userdct.dat"), udctDest, needCopy);
-        boolean hasOver = syncFile(new File(rulesDir, "override.rules"), overDest, needCopy);
-        boolean hasUser = syncFile(new File(rulesDir, "user.rules"), userDest, needCopy);
-        if (needCopy) writeStringAtomic(rulesStamp, build);
-
-        String patched = injectGryphonResources(origXml, hasUdct, hasOver, hasUser);
-        if (!patched.equals(readFileOrEmpty(broker))) {
-            writeStringAtomic(broker, patched);
-        }
-    }
-
-    private static String injectGryphonResources(String xml, boolean hasUdct, boolean hasOver, boolean hasUser) {
-        if (!hasUdct && !hasOver && !hasUser) return xml;
-        StringBuilder before = new StringBuilder();
-        if (hasOver) {
-            before.append("\n  <RESOURCE content-type=\"application/x-vocalizer-rettt+text;loader=broker\">apple_override_rules</RESOURCE>");
-        }
-        StringBuilder after = new StringBuilder();
-        if (hasUdct) {
-            after.append("  <RESOURCE content-type=\"application/edct-bin-dictionary;loader=broker\">apple_userdct</RESOURCE>\n");
-        }
-        if (hasUser) {
-            after.append("  <RESOURCE content-type=\"application/x-vocalizer-rettt+text;loader=broker\">apple_user_rules</RESOURCE>\n");
-        }
-        int openRes = xml.indexOf("<RESOURCES>");
-        int closeRes = xml.indexOf("</RESOURCES>");
-        if (openRes >= 0 && closeRes > openRes) {
-            int afterOpen = openRes + "<RESOURCES>".length();
-            return xml.substring(0, afterOpen)
-                    + before
-                    + xml.substring(afterOpen, closeRes)
-                    + after
-                    + xml.substring(closeRes);
-        }
-        int closeHeader = xml.indexOf("</HEADER>");
-        if (closeHeader >= 0) {
-            return xml.substring(0, closeHeader)
-                    + "  <RESOURCES>" + before + "\n" + after + "  </RESOURCES>\n"
-                    + xml.substring(closeHeader);
-        }
-        return xml;
-    }
-
-    private static boolean syncFile(File src, File dest, boolean force) throws IOException {
-        if (!src.isFile() || src.length() == 0) return false;
-        if (!force && dest.isFile() && dest.length() == src.length()) return true;
-        File tmp = new File(dest.getPath() + ".tmp");
-        try (InputStream in = new FileInputStream(src);
-             OutputStream out = new FileOutputStream(tmp)) {
-            byte[] buf = new byte[1 << 16];
-            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-        }
-        //noinspection ResultOfMethodCallIgnored
-        dest.delete();
-        if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp + " to " + dest);
-        return true;
     }
 
     static void writeStringAtomic(File dest, String content) throws IOException {

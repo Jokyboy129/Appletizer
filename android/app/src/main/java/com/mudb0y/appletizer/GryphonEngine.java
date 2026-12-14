@@ -91,23 +91,6 @@ final class GryphonEngine implements SpeechEngine {
 
         long h = runNativeInit(voice.dir.getAbsolutePath(), libPath, routeLang, routeVoice, wantPrompts);
         if (h == 0) {
-            // If injected Apple rules ever fail to load on a specific voice, fall back
-            // to the voice's original broker.hdr and retry once.
-            File orig = new File(voice.dir, "broker.hdr.orig");
-            if (orig.isFile()) {
-                try {
-                    String origXml = VoiceStore.readFile(orig);
-                    if (!origXml.equals(VoiceStore.readFile(broker))) {
-                        Log.w(TAG, "gryphon nativeInit failed with Apple rules for " + voiceKey
-                                + " (" + safeLastError() + "); retrying with original broker.hdr");
-                        VoiceStore.writeStringAtomic(broker, origXml);
-                        h = runNativeInit(voice.dir.getAbsolutePath(), libPath, routeLang, routeVoice, wantPrompts);
-                    }
-                } catch (IOException ignored) {
-                }
-            }
-        }
-        if (h == 0) {
             String err = safeLastError();
             throw new IOException("Gryphon nativeInit returned 0" + (err.isEmpty() ? "" : ": " + err));
         }
@@ -151,18 +134,6 @@ final class GryphonEngine implements SpeechEngine {
 
         stopping = false;
         lastProgressMs = SystemClock.uptimeMillis();
-        bridge.setReceiver(pcm -> {
-            lastProgressMs = SystemClock.uptimeMillis();
-            if (stopping) return false;
-            int bytes = pcm.length * 2;
-            if (bytes > pcmBytes.length) pcmBytes = new byte[bytes];
-            for (int i = 0; i < pcm.length; i++) {
-                short s = pcm[i];
-                pcmBytes[i * 2] = (byte) (s & 0xFF);
-                pcmBytes[i * 2 + 1] = (byte) ((s >>> 8) & 0xFF);
-            }
-            return sink.audio(pcmBytes, bytes);
-        });
 
         boolean armedProbe = promptSafeActive && !isConfirmedSafe(app, voiceKey);
         if (armedProbe) {
@@ -174,15 +145,32 @@ final class GryphonEngine implements SpeechEngine {
             synchronized (NATIVE_LOCK) {
                 long cur = handle;
                 if (cur == 0) return -1;
-                int rc = bridge.nativeSynth(cur, clean, effRate, DEFAULT_VOLUME, effPitch);
-                if (armedProbe) {
-                    confirmProbeSurvived(app, voiceKey);
+                if (stopping) return 0;
+                bridge.setReceiver(pcm -> {
+                    lastProgressMs = SystemClock.uptimeMillis();
+                    if (stopping) return false;
+                    int bytes = pcm.length * 2;
+                    if (bytes > pcmBytes.length) pcmBytes = new byte[bytes];
+                    for (int i = 0; i < pcm.length; i++) {
+                        short s = pcm[i];
+                        pcmBytes[i * 2] = (byte) (s & 0xFF);
+                        pcmBytes[i * 2 + 1] = (byte) ((s >>> 8) & 0xFF);
+                    }
+                    return sink.audio(pcmBytes, bytes);
+                });
+                try {
+                    int rc = bridge.nativeSynth(cur, clean, effRate, DEFAULT_VOLUME, effPitch);
+                    if (armedProbe) {
+                        confirmProbeSurvived(app, voiceKey);
+                    }
+                    if (bridge.nativeVoiceDegraded(cur) && !isRuntimeUnsafe(app, voiceKey)) {
+                        Log.w(TAG, "gryphon voice degraded " + voiceKey + "; marking prompt-unsafe: " + safeLastError());
+                        markRuntimeUnsafe(app, voiceKey);
+                    }
+                    return rc;
+                } finally {
+                    bridge.setReceiver(null);
                 }
-                if (bridge.nativeVoiceDegraded(cur) && !isRuntimeUnsafe(app, voiceKey)) {
-                    Log.w(TAG, "gryphon voice degraded " + voiceKey + "; marking prompt-unsafe: " + safeLastError());
-                    markRuntimeUnsafe(app, voiceKey);
-                }
-                return rc;
             }
         });
 
@@ -213,8 +201,6 @@ final class GryphonEngine implements SpeechEngine {
         } catch (ExecutionException e) {
             Log.w(TAG, "gryphon nativeSynth threw", e.getCause());
             return -1;
-        } finally {
-            bridge.setReceiver(null);
         }
     }
 
