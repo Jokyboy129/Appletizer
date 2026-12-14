@@ -313,7 +313,7 @@ public class DownloadService extends Service {
         if ("th-TH".equalsIgnoreCase(p.language)) {
             patchSenttypePhbk(new File(tmp, "phbk"), new String[] {"0", "1", "2"});
         }
-        AppletizerTtsService.evict(p);
+        AppletizerTtsService.evict(this, p);
         VoiceStore.deleteTree(dest);
         if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
         for (int i = 0; i < p.names.length; i++) {

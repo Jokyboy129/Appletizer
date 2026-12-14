@@ -235,12 +235,18 @@ final class VoiceStore {
     private final Map<String, Map<String, List<Builtin>>> builtin = new HashMap<>();
     private final List<Pack> packs = new ArrayList<>();
     private final SharedPreferences defaults;
+    private final File prefsFile;
+    private long prefsMtime = -1L;
+    private final Map<String, String> defaultVoices = new HashMap<>();
+    private boolean appleRulesEnabled = true;
     private final String build;
 
     private VoiceStore(Context app) {
         this.app = app;
         root = new File(app.getFilesDir(), "voices");
         defaults = app.getSharedPreferences("defaults", Context.MODE_PRIVATE);
+        prefsFile = new File(root, "prefs.json");
+        syncPrefsLocked();
         String b;
         try {
             b = Long.toString(app.getPackageManager().getPackageInfo(app.getPackageName(), 0).lastUpdateTime);
@@ -391,8 +397,12 @@ final class VoiceStore {
         return null;
     }
 
-    void setDefault(Voice v) {
+    synchronized void setDefault(Voice v) {
+        syncPrefsLocked();
+        defaultVoices.put(v.language, v.id());
+        savePrefsLocked();
         defaults.edit().putString(v.language, v.id()).apply();
+        AppletizerTtsService.notifyPrefsChanged(app);
     }
 
     /**
@@ -401,7 +411,12 @@ final class VoiceStore {
      * built-in one.
      */
     Voice best(String language) {
-        Voice chosen = find(defaults.getString(language, null));
+        String chosenId;
+        synchronized (this) {
+            syncPrefsLocked();
+            chosenId = defaultVoices.get(language);
+        }
+        Voice chosen = find(chosenId);
         if (chosen != null && chosen.language.equals(language)) return chosen;
         List<Voice> all = voices(language);
         for (int rank = 2; rank >= 0; rank--)
@@ -459,13 +474,78 @@ final class VoiceStore {
 
     private static final String PREF_APPLE_RULES = "use_apple_rules";
 
-    boolean useAppleRules() {
-        return defaults.getBoolean(PREF_APPLE_RULES, true);
+    synchronized boolean useAppleRules() {
+        syncPrefsLocked();
+        return appleRulesEnabled;
     }
 
     void setUseAppleRules(boolean enabled) {
+        synchronized (this) {
+            syncPrefsLocked();
+            appleRulesEnabled = enabled;
+            savePrefsLocked();
+        }
         defaults.edit().putBoolean(PREF_APPLE_RULES, enabled).apply();
-        AppletizerTtsService.evictAll();
+        AppletizerTtsService.notifyPrefsChanged(app);
+        AppletizerTtsService.evictAll(app);
+    }
+
+    synchronized void forceReloadPrefs() {
+        prefsMtime = -1L;
+        syncPrefsLocked();
+    }
+
+    /** Reloads cross-process preferences whenever prefs.json changes on disk. */
+    private void syncPrefsLocked() {
+        if (!prefsFile.isFile()) {
+            if (prefsMtime >= 0) return;
+            defaultVoices.clear();
+            appleRulesEnabled = defaults.getBoolean(PREF_APPLE_RULES, true);
+            for (Map.Entry<String, ?> e : defaults.getAll().entrySet()) {
+                if (!PREF_APPLE_RULES.equals(e.getKey()) && e.getValue() instanceof String) {
+                    defaultVoices.put(e.getKey(), (String) e.getValue());
+                }
+            }
+            savePrefsLocked();
+            return;
+        }
+        long mt = prefsFile.lastModified();
+        if (mt == prefsMtime) return;
+        try {
+            JSONObject obj = new JSONObject(readFile(prefsFile));
+            appleRulesEnabled = obj.optBoolean(PREF_APPLE_RULES, true);
+            defaultVoices.clear();
+            JSONObject defs = obj.optJSONObject("defaults");
+            if (defs != null) {
+                java.util.Iterator<String> it = defs.keys();
+                while (it.hasNext()) {
+                    String k = it.next();
+                    String val = defs.optString(k, null);
+                    if (val != null) defaultVoices.put(k, val);
+                }
+            }
+            prefsMtime = mt;
+        } catch (IOException | JSONException ignored) {
+        }
+    }
+
+    private void savePrefsLocked() {
+        try {
+            if (!root.isDirectory()) {
+                //noinspection ResultOfMethodCallIgnored
+                root.mkdirs();
+            }
+            JSONObject obj = new JSONObject();
+            obj.put(PREF_APPLE_RULES, appleRulesEnabled);
+            JSONObject defs = new JSONObject();
+            for (Map.Entry<String, String> e : defaultVoices.entrySet()) {
+                defs.put(e.getKey(), e.getValue());
+            }
+            obj.put("defaults", defs);
+            writeStringAtomic(prefsFile, obj.toString());
+            prefsMtime = prefsFile.lastModified();
+        } catch (IOException | JSONException ignored) {
+        }
     }
 
     /** Puts a voice's files where the engine reads them; built-in ones come out of the APK once per install. */
@@ -509,32 +589,128 @@ final class VoiceStore {
     }
 
     /**
-     * Ensures a Gryphon voice directory uses its original iOS 12 broker.hdr and cleans up
-     * any iOS 16 VE2 files (lid.dat / apple_* rules & dictionaries) that were previously
-     * staged into it. iOS 16 VE2 resources (both lid.dat and user.rules' inline \lang=ENG\
-     * switches / VE2 binary userdct.dat) corrupt libsiritts.so's 0x450 Scudo heap slab.
+     * Stages Apple's iOS 16 pronunciation dictionary, rules, and lid.dat (when enabled)
+     * into a Gryphon voice directory via broker.hdr <RESOURCES>, since libsiritjni.so
+     * does not call ve_ttsResourceLoad().
      */
     private void prepareGryphon(Voice v) throws IOException {
-        for (String name : new String[] {
-                "lid.dat", ".lid.build",
-                "apple_userdct.dat", "apple_override_rules.dat", "apple_user_rules.dat",
-                ".rules.build"
-        }) {
-            File f = new File(v.dir, name);
-            if (f.isFile()) {
-                //noinspection ResultOfMethodCallIgnored
-                f.delete();
-            }
-        }
-
         File broker = new File(v.dir, "broker.hdr");
         File orig = new File(v.dir, "broker.hdr.orig");
-        if (orig.isFile()) {
-            String origXml = readFile(orig);
+        if (!broker.isFile()) return;
+        if (!orig.isFile()) {
+            writeStringAtomic(orig, readFile(broker));
+        }
+        String origXml = readFile(orig);
+
+        File lidDest = new File(v.dir, "lid.dat");
+        File lidStamp = new File(v.dir, ".lid.build");
+
+        if (!useAppleRules()) {
+            if (lidDest.isFile()) {
+                //noinspection ResultOfMethodCallIgnored
+                lidDest.delete();
+            }
+            if (lidStamp.isFile()) {
+                //noinspection ResultOfMethodCallIgnored
+                lidStamp.delete();
+            }
             if (!origXml.equals(readFileOrEmpty(broker))) {
                 writeStringAtomic(broker, origXml);
             }
+            return;
         }
+
+        // Stage Apple's language-identification data (lid.dat) for bilingual pronunciation.
+        String commonAsset = "voices/ve2/common";
+        String[] commonFiles = app.getAssets().list(commonAsset);
+        if (commonFiles != null && commonFiles.length > 0) {
+            File commonDir = commonDir(VE2);
+            copyAssetDir(commonAsset, commonDir);
+            File lidSrc = new File(commonDir, "lid.dat");
+            boolean needLid = !lidStamp.isFile() || !build.equals(readFileOrEmpty(lidStamp));
+            if (syncFile(lidSrc, lidDest, needLid) && needLid) {
+                writeStringAtomic(lidStamp, build);
+            }
+        }
+
+        String rulesLang = rulesLanguage(v);
+        if (rulesLang == null || rulesLang.isEmpty()) {
+            if (!origXml.equals(readFileOrEmpty(broker))) writeStringAtomic(broker, origXml);
+            return;
+        }
+
+        String rulesAsset = "voices/ve2/rules/" + rulesLang;
+        String[] ruleFiles = app.getAssets().list(rulesAsset);
+        if (ruleFiles == null || ruleFiles.length == 0) {
+            if (!origXml.equals(readFileOrEmpty(broker))) writeStringAtomic(broker, origXml);
+            return;
+        }
+
+        File rulesDir = new File(root, "ve2/rules/" + rulesLang);
+        copyAssetDir(rulesAsset, rulesDir);
+
+        File rulesStamp = new File(v.dir, ".rules.build");
+        boolean needCopy = !rulesStamp.isFile() || !build.equals(readFileOrEmpty(rulesStamp));
+        File udctDest = new File(v.dir, "apple_userdct.dat");
+        File overDest = new File(v.dir, "apple_override_rules.dat");
+        File userDest = new File(v.dir, "apple_user_rules.dat");
+
+        boolean hasUdct = syncFile(new File(rulesDir, "userdct.dat"), udctDest, needCopy);
+        boolean hasOver = syncFile(new File(rulesDir, "override.rules"), overDest, needCopy);
+        boolean hasUser = syncFile(new File(rulesDir, "user.rules"), userDest, needCopy);
+        if (needCopy) writeStringAtomic(rulesStamp, build);
+
+        String patched = injectGryphonResources(origXml, hasUdct, hasOver, hasUser);
+        if (!patched.equals(readFileOrEmpty(broker))) {
+            writeStringAtomic(broker, patched);
+        }
+    }
+
+    private static String injectGryphonResources(String xml, boolean hasUdct, boolean hasOver, boolean hasUser) {
+        if (!hasUdct && !hasOver && !hasUser) return xml;
+        StringBuilder before = new StringBuilder();
+        if (hasOver) {
+            before.append("\n  <RESOURCE content-type=\"application/x-vocalizer-rettt+text;loader=broker\">apple_override_rules</RESOURCE>");
+        }
+        StringBuilder after = new StringBuilder();
+        if (hasUdct) {
+            after.append("  <RESOURCE content-type=\"application/edct-bin-dictionary;loader=broker\">apple_userdct</RESOURCE>\n");
+        }
+        if (hasUser) {
+            after.append("  <RESOURCE content-type=\"application/x-vocalizer-rettt+text;loader=broker\">apple_user_rules</RESOURCE>\n");
+        }
+        int openRes = xml.indexOf("<RESOURCES>");
+        int closeRes = xml.indexOf("</RESOURCES>");
+        if (openRes >= 0 && closeRes > openRes) {
+            int afterOpen = openRes + "<RESOURCES>".length();
+            return xml.substring(0, afterOpen)
+                    + before
+                    + xml.substring(afterOpen, closeRes)
+                    + after
+                    + xml.substring(closeRes);
+        }
+        int closeHeader = xml.indexOf("</HEADER>");
+        if (closeHeader >= 0) {
+            return xml.substring(0, closeHeader)
+                    + "  <RESOURCES>" + before + "\n" + after + "  </RESOURCES>\n"
+                    + xml.substring(closeHeader);
+        }
+        return xml;
+    }
+
+    private static boolean syncFile(File src, File dest, boolean force) throws IOException {
+        if (!src.isFile() || src.length() == 0) return false;
+        if (!force && dest.isFile() && dest.length() == src.length()) return true;
+        File tmp = new File(dest.getPath() + ".tmp");
+        try (InputStream in = new FileInputStream(src);
+             OutputStream out = new FileOutputStream(tmp)) {
+            byte[] buf = new byte[1 << 16];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        dest.delete();
+        if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp + " to " + dest);
+        return true;
     }
 
     static void writeStringAtomic(File dest, String content) throws IOException {

@@ -1,6 +1,7 @@
 package com.mudb0y.appletizer;
 
 import android.app.Application;
+import android.os.Build;
 import android.os.Process;
 
 /** Runs first in every process start, the speech engine's included. */
@@ -18,6 +19,16 @@ public class AppletizerApp extends Application {
                 System.exit(10);
             }
         });
-        CrashReports.announce(this);
+        if (!isTtsProcess()) {
+            CrashReports.announce(this);
+        }
+    }
+
+    private static boolean isTtsProcess() {
+        if (Build.VERSION.SDK_INT >= 28) {
+            String name = Application.getProcessName();
+            return name != null && name.endsWith(":tts");
+        }
+        return false;
     }
 }

@@ -241,7 +241,7 @@ public class LanguageVoicesActivity extends Activity {
                 .setTitle(getString(R.string.remove_confirm_title, spokenTitle(v)))
                 .setMessage(message)
                 .setPositiveButton(R.string.remove_confirm_ok, (d, which) -> {
-                    AppletizerTtsService.evict(p);
+                    AppletizerTtsService.evict(this, p);
                     if (p.gen == VoiceStore.GRYPHON) {
                         GryphonEngine.forgetSafety(this, v.id());
                     }

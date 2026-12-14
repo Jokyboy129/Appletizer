@@ -91,6 +91,23 @@ final class GryphonEngine implements SpeechEngine {
 
         long h = runNativeInit(voice.dir.getAbsolutePath(), libPath, routeLang, routeVoice, wantPrompts);
         if (h == 0) {
+            // If injected Apple rules ever fail to load on a specific voice, fall back
+            // to the voice's original broker.hdr and retry once.
+            File orig = new File(voice.dir, "broker.hdr.orig");
+            if (orig.isFile()) {
+                try {
+                    String origXml = VoiceStore.readFile(orig);
+                    if (!origXml.equals(VoiceStore.readFile(broker))) {
+                        Log.w(TAG, "gryphon nativeInit failed with Apple rules for " + voiceKey
+                                + " (" + safeLastError() + "); retrying with original broker.hdr");
+                        VoiceStore.writeStringAtomic(broker, origXml);
+                        h = runNativeInit(voice.dir.getAbsolutePath(), libPath, routeLang, routeVoice, wantPrompts);
+                    }
+                } catch (IOException ignored) {
+                }
+            }
+        }
+        if (h == 0) {
             String err = safeLastError();
             throw new IOException("Gryphon nativeInit returned 0" + (err.isEmpty() ? "" : ": " + err));
         }
@@ -301,6 +318,10 @@ final class GryphonEngine implements SpeechEngine {
 
     /** Clears cached prompt-safety state when a Gryphon voice pack is deleted or reinstalled. */
     static void forgetSafety(Context ctx, String key) {
+        AppletizerTtsService.forgetGryphonSafety(ctx, key);
+    }
+
+    static void forgetSafetyLocal(Context ctx, String key) {
         SharedPreferences p = safetyPrefs(ctx);
         Set<String> unsafe = new HashSet<>(p.getStringSet(KEY_UNSAFE, new HashSet<>()));
         Set<String> confirmed = new HashSet<>(p.getStringSet(KEY_CONFIRMED, new HashSet<>()));

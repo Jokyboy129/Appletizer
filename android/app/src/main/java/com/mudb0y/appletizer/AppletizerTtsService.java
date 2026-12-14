@@ -1,6 +1,11 @@
 package com.mudb0y.appletizer;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.media.AudioFormat;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.SynthesisCallback;
 import android.speech.tts.SynthesisRequest;
@@ -22,6 +27,12 @@ public class AppletizerTtsService extends TextToSpeechService {
     private static final String TAG = "Appletizer";
     /** Bundle extra to force an exact voice (e.g. when playing a sample). */
     static final String EXTRA_SAMPLE_VOICE = "com.mudb0y.appletizer.SAMPLE_VOICE";
+    private static final String ACTION_EVICT_ALL = "com.mudb0y.appletizer.ACTION_EVICT_ALL";
+    private static final String ACTION_EVICT_PACK = "com.mudb0y.appletizer.ACTION_EVICT_PACK";
+    private static final String ACTION_FORGET_SAFETY = "com.mudb0y.appletizer.ACTION_FORGET_SAFETY";
+    private static final String ACTION_RELOAD_PREFS = "com.mudb0y.appletizer.ACTION_RELOAD_PREFS";
+    private static final String EXTRA_VOICE_IDS = "voice_ids";
+    private static final String EXTRA_VOICE_KEY = "voice_key";
     /** Engines kept open, so switching between a few languages costs nothing. */
     private static final int CACHED_ENGINES = 3;
 
@@ -31,15 +42,47 @@ public class AppletizerTtsService extends TextToSpeechService {
     private volatile SpeechEngine speaking;
     private String[] currentLanguage = {"eng", "USA", ""};
 
+    private final BroadcastReceiver controlReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent == null ? null : intent.getAction();
+            if (ACTION_EVICT_ALL.equals(action)) {
+                evictAllLocal();
+            } else if (ACTION_EVICT_PACK.equals(action)) {
+                String[] ids = intent.getStringArrayExtra(EXTRA_VOICE_IDS);
+                if (ids != null) evictIdsLocal(ids);
+            } else if (ACTION_FORGET_SAFETY.equals(action)) {
+                String key = intent.getStringExtra(EXTRA_VOICE_KEY);
+                if (key != null) GryphonEngine.forgetSafetyLocal(context, key);
+            } else if (ACTION_RELOAD_PREFS.equals(action)) {
+                if (store != null) store.forceReloadPrefs();
+            }
+        }
+    };
+
     @Override
     public void onCreate() {
         store = VoiceStore.get(this);
         active = this;
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(ACTION_EVICT_ALL);
+        filter.addAction(ACTION_EVICT_PACK);
+        filter.addAction(ACTION_FORGET_SAFETY);
+        filter.addAction(ACTION_RELOAD_PREFS);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(controlReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(controlReceiver, filter);
+        }
         super.onCreate();
     }
 
     @Override
     public void onDestroy() {
+        try {
+            unregisterReceiver(controlReceiver);
+        } catch (IllegalArgumentException ignored) {
+        }
         if (active == this) active = null;
         synchronized (engines) {
             for (SpeechEngine e : engines.values()) e.close();
@@ -49,32 +92,75 @@ public class AppletizerTtsService extends TextToSpeechService {
     }
 
     /** Closes all idle cached engines (e.g. after toggling pronunciation dictionaries). */
-    static void evictAll() {
+    static void evictAll(Context ctx) {
         AppletizerTtsService svc = active;
-        if (svc == null) return;
-        synchronized (svc.engines) {
-            Iterator<Map.Entry<String, SpeechEngine>> it = svc.engines.entrySet().iterator();
+        if (svc != null) {
+            svc.evictAllLocal();
+        }
+        if (ctx != null) {
+            Intent i = new Intent(ACTION_EVICT_ALL).setPackage(ctx.getPackageName());
+            ctx.sendBroadcast(i);
+        }
+    }
+
+    /** Closes any cached engine handles belonging to a pack that was just removed or updated. */
+    static void evict(Context ctx, VoiceStore.Pack pack) {
+        if (pack == null) return;
+        String[] ids = new String[pack.names.length];
+        for (int i = 0; i < pack.names.length; i++) {
+            ids[i] = VoiceStore.Voice.voiceId(
+                    pack.language, pack.names[i], pack.footprints[i], pack.gen);
+        }
+        AppletizerTtsService svc = active;
+        if (svc != null) {
+            svc.evictIdsLocal(ids);
+        }
+        if (ctx != null) {
+            Intent i = new Intent(ACTION_EVICT_PACK)
+                    .setPackage(ctx.getPackageName())
+                    .putExtra(EXTRA_VOICE_IDS, ids);
+            ctx.sendBroadcast(i);
+        }
+    }
+
+    /** Resets cached Gryphon prompt-safety state inside the :tts process. */
+    static void forgetGryphonSafety(Context ctx, String voiceKey) {
+        if (ctx == null || voiceKey == null) return;
+        if (active != null) {
+            GryphonEngine.forgetSafetyLocal(ctx, voiceKey);
+        }
+        Intent i = new Intent(ACTION_FORGET_SAFETY)
+                .setPackage(ctx.getPackageName())
+                .putExtra(EXTRA_VOICE_KEY, voiceKey);
+        ctx.sendBroadcast(i);
+    }
+
+    /** Notifies the :tts process to reload voice defaults / dictionary preferences. */
+    static void notifyPrefsChanged(Context ctx) {
+        if (ctx == null) return;
+        Intent i = new Intent(ACTION_RELOAD_PREFS).setPackage(ctx.getPackageName());
+        ctx.sendBroadcast(i);
+    }
+
+    private void evictAllLocal() {
+        synchronized (engines) {
+            Iterator<Map.Entry<String, SpeechEngine>> it = engines.entrySet().iterator();
             while (it.hasNext()) {
                 Map.Entry<String, SpeechEngine> entry = it.next();
-                if (entry.getValue() == svc.speaking) continue;
+                if (entry.getValue() == speaking) continue;
                 entry.getValue().close();
                 it.remove();
             }
         }
     }
 
-    /** Closes any cached engine handles belonging to a pack that was just removed. */
-    static void evict(VoiceStore.Pack pack) {
-        AppletizerTtsService svc = active;
-        if (svc == null || pack == null) return;
-        synchronized (svc.engines) {
-            Iterator<Map.Entry<String, SpeechEngine>> it = svc.engines.entrySet().iterator();
+    private void evictIdsLocal(String[] ids) {
+        synchronized (engines) {
+            Iterator<Map.Entry<String, SpeechEngine>> it = engines.entrySet().iterator();
             while (it.hasNext()) {
                 Map.Entry<String, SpeechEngine> entry = it.next();
-                if (entry.getValue() == svc.speaking) continue;
-                for (int i = 0; i < pack.names.length; i++) {
-                    String id = VoiceStore.Voice.voiceId(
-                            pack.language, pack.names[i], pack.footprints[i], pack.gen);
+                if (entry.getValue() == speaking) continue;
+                for (String id : ids) {
                     if (id.equals(entry.getKey()) || (id + ":r").equals(entry.getKey())) {
                         entry.getValue().close();
                         it.remove();
@@ -210,7 +296,7 @@ public class AppletizerTtsService extends TextToSpeechService {
     }
 
     private SpeechEngine engine(VoiceStore.Voice v) throws IOException {
-        boolean useRules = v.gen != VoiceStore.GRYPHON && (v.gen == VoiceStore.VE2 || store.useAppleRules());
+        boolean useRules = v.gen == VoiceStore.VE2 || store.useAppleRules();
         String key = v.id() + (useRules ? ":r" : "");
         synchronized (engines) {
             SpeechEngine e = engines.get(key);
