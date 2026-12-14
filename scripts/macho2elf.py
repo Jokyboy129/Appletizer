@@ -163,7 +163,11 @@ DARWIN_ABI_RENAMES = {
 # __errno() (glibc uses __errno_location()). stdin/stdout/stderr, tolower,
 # toupper, and our _DefaultRuneLocale stub are all fine as-is on Bionic.
 BIONIC_RENAMES = {
-    "__error": "__errno",   # Apple ___error -> Bionic __errno
+    "__error":                     "__errno",                                # Apple ___error -> Bionic __errno
+    "pthread_attr_setdetachstate": "m2e_bionic_pthread_attr_setdetachstate", # Darwin JOINABLE=1/DETACHED=2 -> Bionic 0/1
+    "pthread_create":              "m2e_bionic_pthread_create",              # track joinable threads
+    "pthread_detach":              "m2e_bionic_pthread_detach",
+    "pthread_join":                "m2e_bionic_pthread_join",                # return ESRCH instead of Bionic abort()
 }
 
 # ----------------------------------------------------------------------------
@@ -1465,7 +1469,13 @@ def stub_provided_symbols(target):
         names |= set(VARIADIC_SHIMS.values()) | set(ARM64_DARWIN_SHIMS.values())
         names.add("__chkstk_darwin")
     if target.startswith("android"):
-        names |= {"bzero", "ftime"}
+        names |= {
+            "bzero", "ftime",
+            "m2e_bionic_pthread_attr_setdetachstate",
+            "m2e_bionic_pthread_create",
+            "m2e_bionic_pthread_detach",
+            "m2e_bionic_pthread_join",
+        }
     return names
 
 
@@ -1474,8 +1484,64 @@ def stub_provided_symbols(target):
 # only for android-* targets; glibc provides both natively on Linux.
 BIONIC_COMPAT_STUBS = r"""
 // ---- Bionic compat shims (Android) ---------------------------------------
+#include <errno.h>
+#include <pthread.h>
 #include <time.h>
 #include <string.h>
+
+// Darwin PTHREAD_CREATE_JOINABLE=1, PTHREAD_CREATE_DETACHED=2;
+// Bionic PTHREAD_CREATE_JOINABLE=0, PTHREAD_CREATE_DETACHED=1.
+// Without translation, Darwin code requesting JOINABLE (1) creates a DETACHED
+// thread on Bionic, and Bionic's pthread_join() aborts on detached or
+// already-joined threads instead of returning EINVAL/ESRCH like Darwin
+// (which ETIThread::waitForExit relies on).
+static pthread_mutex_t m2e_pt_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_t m2e_pt_live[128];
+static int m2e_pt_used[128];
+
+int m2e_bionic_pthread_attr_setdetachstate(pthread_attr_t *attr, int state) {
+    int bstate = (state == 2) ? PTHREAD_CREATE_DETACHED : PTHREAD_CREATE_JOINABLE;
+    return pthread_attr_setdetachstate(attr, bstate);
+}
+
+int m2e_bionic_pthread_create(pthread_t *t, const pthread_attr_t *attr,
+                              void *(*fn)(void *), void *arg) {
+    int detach = PTHREAD_CREATE_JOINABLE;
+    if (attr) pthread_attr_getdetachstate(attr, &detach);
+    int r = pthread_create(t, attr, fn, arg);
+    if (r == 0 && t && detach == PTHREAD_CREATE_JOINABLE) {
+        pthread_mutex_lock(&m2e_pt_mu);
+        for (int i = 0; i < 128; i++) {
+            if (!m2e_pt_used[i]) { m2e_pt_used[i] = 1; m2e_pt_live[i] = *t; break; }
+        }
+        pthread_mutex_unlock(&m2e_pt_mu);
+    }
+    return r;
+}
+
+int m2e_bionic_pthread_detach(pthread_t t) {
+    int found = 0;
+    pthread_mutex_lock(&m2e_pt_mu);
+    for (int i = 0; i < 128; i++) {
+        if (m2e_pt_used[i] && pthread_equal(m2e_pt_live[i], t)) {
+            m2e_pt_used[i] = 0; found = 1; break;
+        }
+    }
+    pthread_mutex_unlock(&m2e_pt_mu);
+    return found ? pthread_detach(t) : ESRCH;
+}
+
+int m2e_bionic_pthread_join(pthread_t t, void **ret) {
+    int found = 0;
+    pthread_mutex_lock(&m2e_pt_mu);
+    for (int i = 0; i < 128; i++) {
+        if (m2e_pt_used[i] && pthread_equal(m2e_pt_live[i], t)) {
+            m2e_pt_used[i] = 0; found = 1; break;
+        }
+    }
+    pthread_mutex_unlock(&m2e_pt_mu);
+    return found ? pthread_join(t, ret) : ESRCH;
+}
 
 // Bionic inlines bzero in <strings.h> and exports no out-of-line symbol.
 void bzero(void *s, size_t n) { memset(s, 0, n); }

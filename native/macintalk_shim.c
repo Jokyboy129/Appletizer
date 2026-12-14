@@ -2166,6 +2166,7 @@ static int mt_ac_init_faad(mt_ac *c) {
     NeAACDecConfigurationPtr cfg = NeAACDecGetCurrentConfiguration(c->faad);
     cfg->outputFormat = FAAD_FMT_16BIT;
     cfg->downMatrix = 1;
+    cfg->dontUpSampleImplicitSBR = 1;
     NeAACDecSetConfiguration(c->faad, cfg);
     uint8_t def_asc[2] = { 0x13, 0x88 }; /* AAC-LC, 22050 Hz, 1 ch */
     uint8_t *asc = c->asc_len >= 2 ? c->asc : def_asc;
