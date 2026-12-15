@@ -146,7 +146,7 @@ fi
 for mv in en-US_Fred en-US_Zarvox en-US_Bells en-US_Whisper; do
     log=$(LD_LIBRARY_PATH="$build:$AARCH64_LIBCXX:$AARCH64_FAAD2_LIB" qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
         -e "$build/libmacintalk.so" -v "$fw/ios16/macintalk/voices/$mv" -c "$fw/ios16/macintalk/voices/common" \
-        -o "$out/out.wav" "Hello from MacinTalk 1, 2, 3." 2>&1) || true
+        -o "$out/out.wav" "Hello from MacinTalk 1, 2, 3. Signed in to account user@gmail.com." 2>&1) || true
     n=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$log")
     if [ "${n:-0}" -gt 0 ]; then
         voices=$((voices + 1))

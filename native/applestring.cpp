@@ -32,6 +32,7 @@
 #endif
 
 template class std::basic_string<char>;
+template std::string std::operator+(const char *, const std::string &);
 
 struct SLToken;
 template class std::deque<SLToken *>;
