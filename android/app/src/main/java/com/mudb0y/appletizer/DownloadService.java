@@ -544,13 +544,14 @@ public class DownloadService extends Service {
         if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
         String tmpCanonical = tmp.getCanonicalPath();
 
+        final long totalBytes = totalComp;
         long[] doneComp = {0};
         int[] lastShown = {-1};
         byte[] buf = new byte[1 << 16];
         byte[] lh = new byte[30];
 
         Runnable updateProgress = () -> {
-            int pct = (int) Math.min(99, doneComp[0] * 100 / totalComp);
+            int pct = (int) Math.min(99, doneComp[0] * 100 / totalBytes);
             if (pct != s.percent) {
                 s.percent = pct;
                 changed();
