@@ -113,6 +113,37 @@ convert libmacintalk.so "$fw/ios16/macintalk/MacinTalk" \
     --darwin-abi --extra-lib "$libs/libmacintalk_shim.so" \
     --extra-lib "$libs/libspeechdict.so" "${mt_cxx[@]}"
 
+# Classic 68k MacinTalk 1 (1984), MacinTalk 2 (1992), and MacinTalk Pro Spanish
+# (cami, 1996) via Musashi 68k emulator + outspoken-nvda pure-C Toolbox host.
+echo "build-engine: building liboutspoken.so for $target"
+mus=$root/third_party/musashi
+osp=$root/third_party/outspoken
+mus_gen=$out/musashi-gen
+if [ ! -f "$mus_gen/m68kops.c" ]; then
+    mkdir -p "$mus_gen"
+    cp "$mus/m68k_in.c" "$mus/m68kmake.c" "$mus_gen/"
+    "${HOST_CC:-cc}" -O1 -o "$mus_gen/m68kmake" "$mus_gen/m68kmake.c"
+    (cd "$mus_gen" && ./m68kmake . m68k_in.c > "$out/m68kmake.log")
+fi
+osp_srcs=(
+    "$mus/m68kcpu.c" "$mus_gen/m68kops.c" "$mus/m68kdasm.c"
+    "$mus/softfloat/softfloat.c"
+    "$osp/osp_host.c" "$osp/osp_plat_posix.c"
+    "$root/native/outspoken_bridge.c"
+)
+osp_cflags=(-O2 -fno-strict-aliasing -fPIC -shared -Wall -Wno-unused-function -Wno-unused-variable -DNDEBUG
+    -I"$mus_gen" -I"$mus" -I"$osp" -I"$root/native")
+case $target in
+linux-arm64)
+    $cc "${osp_cflags[@]}" "${osp_srcs[@]}" \
+        -Wl,-soname,liboutspoken.so -Wl,-z,max-page-size=16384 \
+        -lm -lpthread -o "$libs/liboutspoken.so" ;;
+android-arm64)
+    "$ndk_bin/aarch64-linux-android26-clang" "${osp_cflags[@]}" "${osp_srcs[@]}" \
+        -Wl,-soname,liboutspoken.so -Wl,-z,max-page-size=16384 -Wl,-s \
+        -lm -o "$libs/liboutspoken.so" ;;
+esac
+
 if [ "$target" = linux-arm64 ]; then
     $cc -O2 -Wall -Wextra -o "$out/vesay" "$root/native/vesay.c" "$root/native/engine.c" \
         -Wl,-rpath,'$ORIGIN' -ldl -lpthread

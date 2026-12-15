@@ -37,6 +37,16 @@ done
 (cd "$assets/macintalk" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/macintalk/index.txt"
 echo "stage-android: macintalk: $(wc -l < "$assets/macintalk/index.txt") built-in voices"
 
+for mt68k in macintalk1 macintalk2 macintalkpro_es; do
+    mkdir -p "$assets/$mt68k"
+    for dir in "$fw/macintalk68k/$mt68k"/*/; do
+        name=$(basename "$dir")
+        cp -r "$dir" "$assets/$mt68k/$name"
+    done
+    (cd "$assets/$mt68k" && ls -d */ | tr -d / | grep -vx common || true) > "$assets/$mt68k/index.txt"
+    echo "stage-android: $mt68k: $(wc -l < "$assets/$mt68k/index.txt") built-in voices"
+done
+
 for era in mac107 mac108 mac109; do
     mkdir -p "$assets/$era/common"
     for dir in "$fw/$era"/*Compact/; do

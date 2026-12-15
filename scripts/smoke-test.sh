@@ -176,5 +176,30 @@ for pair in "Agnes:c4682b1a5c02f50384e16f7d0e512d399051b5a4.zip" "Vicki:93ba97a7
     fi
 done
 
+# Verify classic 68k MacinTalk 1 (1984), MacinTalk 2 (1992), and MacinTalk Pro Spanish (1996).
+for spec in \
+    "macintalk1:en-US_Male:Hello, I am Macintosh." \
+    "macintalk1:en-US_Female:Testing MacinTalk one female voice." \
+    "macintalk2:en-US_Boris:Hello from MacinTalk two, this is Boris." \
+    "macintalk2:en-US_Brenda:Hello from Brenda on MacinTalk two." \
+    "macintalk2:en-US_Mr_Hughes:Hello from Mister Hughes." \
+    "macintalk2:en-US_RoboVox:RoboVox is online." \
+    "macintalkpro_es:es-MX_Carlos:Hola, soy Carlos y tengo 25 anos." \
+    "macintalkpro_es:es-MX_Catalina:Hola, soy Catalina en MacinTalk Pro."; do
+    gen=${spec%%:*} rest=${spec#*:}
+    vdir=${rest%%:*} txt=${rest#*:}
+    log=$(LD_LIBRARY_PATH="$build" qemu-aarch64 -L "$AARCH64_SYSROOT" "$build/vesay" \
+        -e "$build/liboutspoken.so" -v "$fw/macintalk68k/$gen/$vdir" -c "$fw/macintalk68k/$gen/common" \
+        -o "$out/out.wav" "$txt" 2>&1) || true
+    n=$(sed -n 's/^vesay: \([0-9]*\) samples.*/\1/p' <<< "$log")
+    if [ "${n:-0}" -gt 0 ]; then
+        voices=$((voices + 1))
+        echo "smoke-test: liboutspoken.so $gen/$vdir: $log"
+    else
+        echo "smoke-test: liboutspoken.so $gen/$vdir: $log" >&2
+        failed=1
+    fi
+done
+
 [ "$failed" = 0 ] || exit 1
-echo "smoke-test: $voices voices spoke on seven engines, empty and emoji text ok"
+echo "smoke-test: $voices voices spoke on eight engines, empty and emoji text ok"

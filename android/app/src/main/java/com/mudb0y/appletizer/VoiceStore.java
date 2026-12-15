@@ -49,6 +49,9 @@ final class VoiceStore {
     static final Generation VE2 = new Generation("ve2", "libve2.so", "ios16", R.string.era_ve2);
     static final Generation KONA = new Generation("kona", "libeci.so", "eloquence", R.string.era_kona);
     static final Generation MACINTALK = new Generation("macintalk", "libmacintalk.so", "macintalk", R.string.era_macintalk);
+    static final Generation MACINTALK_PRO_ES = new Generation("macintalkpro_es", "liboutspoken.so", "macintalkpro-es", R.string.era_macintalkpro_es);
+    static final Generation MACINTALK2 = new Generation("macintalk2", "liboutspoken.so", "macintalk2", R.string.era_macintalk2);
+    static final Generation MACINTALK1 = new Generation("macintalk1", "liboutspoken.so", "macintalk1", R.string.era_macintalk1);
     static final Generation VE151 = new Generation("ve151", "libve151.so", "ios15", R.string.era_ve151);
     static final Generation MAC1011 = new Generation("mac1011", "libve151.so", "mac1011", R.string.era_mac1011);
     static final Generation VE131 = new Generation("ve131", "libve131.so", "ios7", R.string.era_ve131);
@@ -59,7 +62,17 @@ final class VoiceStore {
     static final Generation MAC107 = new Generation("mac107", "libvauto.so", "mac107", R.string.era_mac107);
     static final Generation VMOBILE = new Generation("vmobile", "libvmobile.so", "ios4", R.string.era_vmobile);
     /** Newest first, which is also the order voices are listed in. */
-    static final List<Generation> GENERATIONS = Arrays.asList(GRYPHON, VE2, KONA, MACINTALK, VE151, MAC1011, VE131, MAC109, VAUTO, MAC108, MAC107, VMOBILE);
+    static final List<Generation> GENERATIONS = Arrays.asList(
+            GRYPHON, VE2, KONA, MACINTALK, MACINTALK_PRO_ES, MACINTALK2, MACINTALK1,
+            VE151, MAC1011, VE131, MAC109, VAUTO, MAC108, MAC107, VMOBILE);
+
+    static boolean isStandaloneEngine(Generation g) {
+        return g == KONA || g == MACINTALK || g == MACINTALK_PRO_ES || g == MACINTALK2 || g == MACINTALK1;
+    }
+
+    static boolean hideFootprint(Generation g) {
+        return g == GRYPHON || isStandaloneEngine(g);
+    }
 
     static Generation generation(String id) {
         for (Generation g : GENERATIONS)
@@ -283,7 +296,7 @@ final class VoiceStore {
                     String xml = readAsset("voices/" + g.id + "/" + folder + "/broker.hdr");
                     String name = brokerTag(xml, "voice");
                     String lang;
-                    if (g == KONA || g == MACINTALK) {
+                    if (isStandaloneEngine(g)) {
                         lang = brokerTag(xml, "langietf");
                     } else if (g == MAC107 || g == MAC108 || g == MAC109) {
                         lang = readAsset("voices/" + g.id + "/" + folder + "/locale").trim();
@@ -422,7 +435,7 @@ final class VoiceStore {
         List<Voice> all = voices(language);
         for (int rank = 2; rank >= 0; rank--)
             for (Voice v : all)
-                if (v.gen != KONA && v.gen != MACINTALK && v.qualityRank() == rank && v.installed()) return v;
+                if (!isStandaloneEngine(v.gen) && v.qualityRank() == rank && v.installed()) return v;
         for (Voice v : all)
             if (v.installed()) return v;
         return null;
@@ -561,7 +574,7 @@ final class VoiceStore {
         if (commonFiles != null && commonFiles.length > 0)
             copyAssetDir(commonAsset, commonDir(v.gen));
         if (v.pack == null) copyAssetDir("voices/" + v.gen.id + "/" + v.assetFolder, v.dir);
-        if (v.gen != KONA && v.gen != MACINTALK && (v.gen == VE2 || useAppleRules())) {
+        if (!isStandaloneEngine(v.gen) && (v.gen == VE2 || useAppleRules())) {
             String rulesLang = rulesLanguage(v);
             if (rulesLang != null && !rulesLang.isEmpty()) {
                 String rulesAsset = "voices/ve2/rules/" + rulesLang;

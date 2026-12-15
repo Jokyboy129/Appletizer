@@ -198,3 +198,30 @@ for era in mac107 mac108 mac109; do
         "$M2E_PYTHON" -I "$root/scripts/fetch-mac-compacts.py" "$fw" "$era"
     fi
 done
+
+if [ ! -s "$fw/macintalk68k/macintalk1/common/macintalk1/DRVR_1030.bin" ] ||
+   [ ! -s "$fw/macintalk68k/macintalk2/common/macintalk2/Cecy_1.bin" ] ||
+   [ ! -s "$fw/macintalk68k/macintalkpro_es/common/macintalkespanol/gtse_99.bin" ] ||
+   [ ! -s "$fw/macintalk68k/macintalkpro_es/es-MX_Carlos/broker.hdr" ]; then
+    echo "fetch-firmware: downloading classic 68k MacinTalk 1, MacinTalk 2, and PlainTalk 1.5 (Spanish Pro)"
+    mkdir -p "$tmp/mt68k"
+    fetch_mg() {
+        local file=$1 sha=$2 dest=$3
+        for base in https://old.mac.gdn/apps https://gardenmirror.oldapplestuff.com/apps; do
+            if curl -fsSL -o "$dest" "$base/$file"; then
+                if [ "$(file_hash "$dest")" = "$sha" ]; then
+                    return 0
+                fi
+                echo "fetch-firmware: hash mismatch for $base/$file" >&2
+            fi
+        done
+        echo "fetch-firmware: failed to fetch $file" >&2
+        exit 1
+    }
+    fetch_mg outSPOKEN.bin 55e62b2374d1314674ab8f2a080ff4f7fd3f7b6c5253f1f3c971b7f7e468e73b "$tmp/mt68k/outSPOKEN.bin"
+    fetch_mg PlainTalk_1.5.sit 400b799e6e733ab8a04589a339dd1be7b2f06035e19e01e2c0e0ad9e3a8ffcd9 "$tmp/mt68k/PlainTalk_1.5.sit"
+    unar -q -f -forks visible -o "$tmp/mt68k/pt15" "$tmp/mt68k/PlainTalk_1.5.sit"
+    "$M2E_PYTHON" -I "$root/scripts/unpack-macintalk68k.py" \
+        "$tmp/mt68k/outSPOKEN.bin" "$tmp/mt68k/pt15" "$tmp/out"
+    place macintalk68k
+fi

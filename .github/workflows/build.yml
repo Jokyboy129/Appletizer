@@ -34,7 +34,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: work/firmware
-          key: firmware-${{ hashFiles('scripts/fetch-firmware.sh', 'scripts/dsc-extract.py', 'scripts/unpack-ios16-resources.py') }}
+          key: firmware-${{ hashFiles('scripts/fetch-firmware.sh', 'scripts/dsc-extract.py', 'scripts/unpack-ios16-resources.py', 'scripts/unpack-macintalk68k.py') }}
           restore-keys: firmware-
 
       - name: Cache dynarmic
@@ -60,7 +60,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: work/firmware
-          key: firmware-${{ hashFiles('scripts/fetch-firmware.sh', 'scripts/dsc-extract.py', 'scripts/unpack-ios16-resources.py') }}
+          key: firmware-${{ hashFiles('scripts/fetch-firmware.sh', 'scripts/dsc-extract.py', 'scripts/unpack-ios16-resources.py', 'scripts/unpack-macintalk68k.py') }}
 
       - name: Smoke test
         run: nix develop --command scripts/smoke-test.sh

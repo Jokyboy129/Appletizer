@@ -105,6 +105,7 @@
             pkgs.llvmPackages.clang-unwrapped
             pkgs.whisper-cpp
             pkgs._7zz
+            pkgs.unar
             ipsw
             pkgs.xpwn
             pkgs.lzfse
