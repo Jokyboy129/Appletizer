@@ -2,18 +2,67 @@
  * 68000 Macintosh speech host (third_party/outspoken + third_party/musashi).
  *
  * Runs MacinTalk 1 (1984), MacinTalk 2 (1992), and MacinTalk Pro Spanish
- * (cami, 1996) as real unmodified 68000 code, streaming 22254 Hz 16-bit PCM.
+ * (cami, 1996) as real unmodified 68000 code, streaming 16-bit PCM.
  */
 #define _GNU_SOURCE
 #include "bridge.h"
 #include "osp_host.h"
 
+#include <math.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define OSP_SAMPLE_RATE 22254
+#define OSP_RATE_MAC  22254   /* MacinTalk 1 & 2: 22254.55 Hz (0x56EE8BA3) */
+#define OSP_RATE_PRO  22050   /* MacinTalk Pro Spanish (cami): 22050.00 Hz */
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+typedef struct {
+    double b0, b1, b2, a1, a2;
+    double z1, z2;
+} biquad;
+
+static void biquad_lp(biquad *q, double fs, double fc, double Q) {
+    double w0 = 2.0 * M_PI * fc / fs;
+    double c = cos(w0), s = sin(w0);
+    double alpha = s / (2.0 * Q);
+    double a0 = 1.0 + alpha;
+    q->b0 = ((1.0 - c) * 0.5) / a0;
+    q->b1 = (1.0 - c) / a0;
+    q->b2 = ((1.0 - c) * 0.5) / a0;
+    q->a1 = (-2.0 * c) / a0;
+    q->a2 = (1.0 - alpha) / a0;
+    q->z1 = 0.0;
+    q->z2 = 0.0;
+}
+
+static inline double biquad_step(biquad *q, double x) {
+    double y = q->b0 * x + q->z1;
+    q->z1 = q->b1 * x - q->a1 * y + q->z2;
+    q->z2 = q->b2 * x - q->a2 * y;
+    return y;
+}
+
+/* Emulate the classic Mac analog DAC reconstruction low-pass filter:
+ * - MacinTalk 1 & 2 synthesize at 11127 Hz and 2x-upsample (ZOH/linear) to
+ *   22254 Hz; a 2nd-order Butterworth at 5200 Hz removes the staircase imaging.
+ * - MacinTalk Pro Spanish (cami) outputs 8-bit unsigned PCM at 22050 Hz whose
+ *   quantization hiss sits above speech formants; a 4th-order Butterworth at
+ *   4800 Hz (-24 dB/oct) cuts the high-frequency white noise without dulling speech.
+ */
+static void filter_pcm(int16_t *pcm, int n, biquad *stages, int nstages) {
+    for (int i = 0; i < n; i++) {
+        double v = (double)pcm[i];
+        for (int s = 0; s < nstages; s++) v = biquad_step(&stages[s], v);
+        if (v > 32767.0) v = 32767.0;
+        else if (v < -32768.0) v = -32768.0;
+        pcm[i] = (int16_t)lrint(v);
+    }
+}
 
 struct atzb {
     char root[1024];
@@ -21,8 +70,10 @@ struct atzb {
     char kind[32];
     char creator[32];
     int voice_id;
-    int rate;   /* Android 50..400, 100 = neutral */
-    int pitch;  /* Android 50..200, 100 = neutral */
+    int sample_rate;
+    int base_wpm;  /* Engine's true native default WPM at Android 100% */
+    int rate;      /* Android 50..400, 100 = neutral */
+    int pitch;     /* Android 50..200, 100 = neutral */
     volatile int stopping;
     atz_log_cb log;
 };
@@ -31,6 +82,8 @@ static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static char g_open_root[1024];
 static char g_open_id[128];
 static char g_open_kind[32];
+static char g_open_creator[32];
+static int g_open_voice_id = 0;
 static int g_open_count = 0;
 
 static char *read_file_text(const char *path) {
@@ -105,15 +158,21 @@ static int tab_field(const char *line, int k, char *out, size_t cap) {
 }
 
 static int ensure_active_locked(atzb *b, char *err, size_t errlen) {
-    if (g_open_id[0] && !strcmp(g_open_root, b->root) && !strcmp(g_open_id, b->osp_id))
+    if (g_open_id[0] && !strcmp(g_open_root, b->root) && !strcmp(g_open_id, b->osp_id)) {
+        if (!b->kind[0]) snprintf(b->kind, sizeof b->kind, "%s", g_open_kind);
+        if (!b->creator[0]) snprintf(b->creator, sizeof b->creator, "%s", g_open_creator);
+        if (!b->voice_id) b->voice_id = g_open_voice_id;
         return 0;
+    }
 
     /* Same engine family & not Pro -> fast voice switch without restarting 68k VM */
-    if (g_open_id[0] && !strcmp(g_open_root, b->root)
+    if (g_open_id[0] && b->kind[0] && !strcmp(g_open_root, b->root)
             && !strcmp(g_open_kind, b->kind)
             && strcmp(b->kind, "gala") != 0 && strcmp(b->kind, "pro") != 0) {
         if (osp_engine_select(b->creator, b->voice_id)) {
             snprintf(g_open_id, sizeof g_open_id, "%s", b->osp_id);
+            snprintf(g_open_creator, sizeof g_open_creator, "%s", b->creator);
+            g_open_voice_id = b->voice_id;
             return 0;
         }
     }
@@ -161,6 +220,8 @@ static int ensure_active_locked(atzb *b, char *err, size_t errlen) {
     snprintf(g_open_root, sizeof g_open_root, "%s", b->root);
     snprintf(g_open_id, sizeof g_open_id, "%s", b->osp_id);
     snprintf(g_open_kind, sizeof g_open_kind, "%s", b->kind);
+    snprintf(g_open_creator, sizeof g_open_creator, "%s", b->creator);
+    g_open_voice_id = b->voice_id;
     return 0;
 }
 
@@ -171,6 +232,10 @@ static void apply_prosody_locked(const atzb *b) {
     if (pitch_adj < -50) pitch_adj = -50;
     if (pitch_adj > 50) pitch_adj = 50;
 
+    /* Apply pitch, inflection, and volume via osp_apply_settings, then set the
+     * speaking rate relative to the engine's actual native default WPM (150 for
+     * MacinTalk 1 & 2, 175 for MacinTalk Pro Spanish) rather than NVDA's 232 WPM
+     * midpoint. */
     osp_set_rate(50);
     osp_set_pitch(50);
     osp_set_inflection(50);
@@ -179,15 +244,10 @@ static void apply_prosody_locked(const atzb *b) {
     osp_engine_set_numbers(1);
     osp_apply_settings(0, pitch_adj);
 
-    if (rate != 100) {
-        int engine_rate = 0, tenths = 0;
-        double hz = 0;
-        osp_settings_preview(50, 0, 50, pitch_adj, 110.0, &engine_rate, &tenths, &hz);
-        int wpm = (int)((long)engine_rate * rate / 100);
-        if (wpm < 60) wpm = 60;
-        if (wpm > 900) wpm = 900;
-        osp_engine_set_rate(wpm);
-    }
+    int wpm = (b->base_wpm * rate + 50) / 100;
+    if (wpm < 60) wpm = 60;
+    if (wpm > 900) wpm = 900;
+    osp_engine_set_rate(wpm);
 }
 
 static char *utf16_to_utf8(const uint16_t *text, size_t len) {
@@ -234,7 +294,6 @@ atzb *atzb_open(const char *voice_dir, const char *common_dir, int use_rules,
     xml_tag(xml, "voice", info->voice, sizeof info->voice);
     xml_tag(xml, "language", info->language, sizeof info->language);
     snprintf(info->model, sizeof info->model, "mt68k");
-    info->sample_rate = OSP_SAMPLE_RATE;
     free(xml);
 
     if (!b->osp_id[0]) {
@@ -252,6 +311,15 @@ atzb *atzb_open(const char *voice_dir, const char *common_dir, int use_rules,
         free(b);
         return NULL;
     }
+
+    if (!strcmp(b->creator, "cami") || !strcmp(b->creator, "gala")) {
+        b->sample_rate = OSP_RATE_PRO;
+        b->base_wpm = 175;
+    } else {
+        b->sample_rate = OSP_RATE_MAC;
+        b->base_wpm = 150;
+    }
+    info->sample_rate = b->sample_rate;
     return b;
 }
 
@@ -310,6 +378,19 @@ uint32_t atzb_speak(atzb *b, const uint16_t *text, size_t len,
         return (uint32_t)(-sr);
     }
     if (sr == 0) {
+        biquad lpf[2];
+        int nstages;
+        if (!strcmp(b->creator, "cami") || !strcmp(b->creator, "gala")) {
+            /* 4th-order Butterworth LP at 4800 Hz (Q1=0.5412, Q2=1.3066) */
+            biquad_lp(&lpf[0], (double)b->sample_rate, 4800.0, 0.54119610);
+            biquad_lp(&lpf[1], (double)b->sample_rate, 4800.0, 1.30656296);
+            nstages = 2;
+        } else {
+            /* 2nd-order Butterworth LP at 5200 Hz (Q=0.7071) */
+            biquad_lp(&lpf[0], (double)b->sample_rate, 5200.0, 0.70710678);
+            nstages = 1;
+        }
+
         unsigned char pcm8[4096];
         int16_t pcm16[4096];
         for (;;) {
@@ -320,6 +401,7 @@ uint32_t atzb_speak(atzb *b, const uint16_t *text, size_t len,
             int n = osp_engine_pull(pcm8, (int)sizeof pcm8);
             if (n <= 0) break;
             osp_pcm_widen(pcm8, n, pcm16, (int)(sizeof pcm16 / sizeof pcm16[0]));
+            filter_pcm(pcm16, n, lpf, nstages);
             if (on_pcm && on_pcm(user, pcm16, (size_t)n)) {
                 b->stopping = 1;
                 osp_engine_cancel();
