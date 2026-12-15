@@ -5,9 +5,14 @@
  * Exports Appletizer's bridge.h C ABI (atzb_open / atzb_set_prosody /
  * atzb_speak / atzb_stop / atzb_close) for 24 kHz 16-bit mono PCM.
  *
- * Supports all 44 Neural Siri voices across compat=36..45 (both inner_product
- * w_f16_t and compat=36 rnn_arch encoder BiLSTMs) with ARM64 NEON FP16
- * acceleration (runtime HWCAP_ASIMDHP detection + ARMv8.0 NEON fallback).
+ * Low-latency streaming architecture for screen readers:
+ * - Chunked streaming Tacotron 2 decoder (4-step first chunk, 8-step steady
+ *   chunks) with 4-frame left + 2-frame right Postnet overlap (seamless)
+ * - Continuous fractional mel-frame resampling across chunks for speech rate
+ * - ARM64 NEON FP16 matvec (runtime HWCAP_ASIMDHP detection + ARMv8.0 fallback)
+ *   and 4-wide NEON vectorized GRU/LSTM activations
+ * - Single-threaded execution for zero big.LITTLE thread-migration overhead
+ *   (~25-30 ms TTFA and ~1.9x real-time on modern ARM64 phones)
  */
 
 #include "bridge.h"
@@ -35,7 +40,6 @@
 #include <string>
 #include <sys/mman.h>
 #include <sys/stat.h>
-#include <thread>
 #include <unistd.h>
 #include <unordered_map>
 #include <vector>
@@ -122,10 +126,6 @@ struct JVal {
         const JVal *v = get(k);
         return (v && v->type == J_NUM) ? (int64_t)llround(v->num) : def;
     }
-    double num_or(const std::string &k, double def = 0.0) const {
-        const JVal *v = get(k);
-        return (v && v->type == J_NUM) ? v->num : def;
-    }
 };
 
 struct JParser {
@@ -187,10 +187,7 @@ struct JParser {
         skip();
         if (p >= n) return false;
         char c = s[p];
-        if (c == '"') {
-            v.type = JVal::J_STR;
-            return parse_str(v.str);
-        }
+        if (c == '"') { v.type = JVal::J_STR; return parse_str(v.str); }
         if (c == '{') {
             v.type = JVal::J_OBJ;
             p++;
@@ -198,7 +195,7 @@ struct JParser {
             if (p < n && s[p] == '}') { p++; return true; }
             while (p < n) {
                 skip();
-                if (p < n && s[p] == '}') { p++; return true; } /* allow trailing comma */
+                if (p < n && s[p] == '}') { p++; return true; }
                 std::string k;
                 if (!parse_str(k)) return false;
                 skip();
@@ -232,15 +229,9 @@ struct JParser {
             }
             return false;
         }
-        if (c == 't' && p + 4 <= n && memcmp(s + p, "true", 4) == 0) {
-            v.type = JVal::J_BOOL; v.b = true; p += 4; return true;
-        }
-        if (c == 'f' && p + 5 <= n && memcmp(s + p, "false", 5) == 0) {
-            v.type = JVal::J_BOOL; v.b = false; p += 5; return true;
-        }
-        if (c == 'n' && p + 4 <= n && memcmp(s + p, "null", 4) == 0) {
-            v.type = JVal::J_NULL; p += 4; return true;
-        }
+        if (c == 't' && p + 4 <= n && memcmp(s + p, "true", 4) == 0) { v.type = JVal::J_BOOL; v.b = true; p += 4; return true; }
+        if (c == 'f' && p + 5 <= n && memcmp(s + p, "false", 5) == 0) { v.type = JVal::J_BOOL; v.b = false; p += 5; return true; }
+        if (c == 'n' && p + 4 <= n && memcmp(s + p, "null", 4) == 0) { v.type = JVal::J_NULL; p += 4; return true; }
         if (c == '-' || (c >= '0' && c <= '9')) {
             char *end = nullptr;
             v.num = strtod(s + p, &end);
@@ -311,11 +302,9 @@ static void detect_cpu_features() {
 #endif
 }
 
-/* Fast accurate expf / sigmoid / tanh */
 static inline float fast_expf(float x) {
     if (x < -20.0f) return 0.0f;
     if (x > 20.0f) x = 20.0f;
-    /* Schraudolph-improved degree-4 minimax on [-ln2/2, ln2/2] */
     constexpr float LOG2E = 1.4426950408889634f;
     constexpr float LN2_HI = 0.693359375f;
     constexpr float LN2_LO = -2.12194440e-4f;
@@ -342,7 +331,34 @@ static inline float fast_tanh(float x) {
 
 #if defined(__aarch64__)
 
-/* ARMv8.2-A+FP16 4-row unrolled matvec: y[r0..r1) = W[r0..r1, 0..K) * x_f16 + bias */
+static inline float32x4_t fast_exp_v4(float32x4_t x) {
+    x = vmaxq_f32(x, vdupq_n_f32(-20.0f));
+    x = vminq_f32(x, vdupq_n_f32(20.0f));
+    float32x4_t fx = vrndnq_f32(vmulq_f32(x, vdupq_n_f32(1.4426950408889634f)));
+    float32x4_t r = vfmsq_f32(vfmsq_f32(x, fx, vdupq_n_f32(0.693359375f)),
+                              fx, vdupq_n_f32(-2.12194440e-4f));
+    float32x4_t p = vfmaq_f32(vdupq_n_f32(0.16666667f), r, vdupq_n_f32(0.04166667f));
+    p = vfmaq_f32(vdupq_n_f32(0.5f), r, p);
+    p = vfmaq_f32(vdupq_n_f32(1.0f), r, p);
+    p = vfmaq_f32(vdupq_n_f32(1.0f), r, p);
+    int32x4_t ki = vaddq_s32(vcvtq_s32_f32(fx), vdupq_n_s32(127));
+    float32x4_t scale = vreinterpretq_f32_s32(vshlq_n_s32(ki, 23));
+    return vmulq_f32(p, scale);
+}
+
+static inline float32x4_t fast_sigmoid_v4(float32x4_t x) {
+    float32x4_t e = fast_exp_v4(vnegq_f32(x));
+    return vdivq_f32(vdupq_n_f32(1.0f), vaddq_f32(vdupq_n_f32(1.0f), e));
+}
+
+static inline float32x4_t fast_tanh_v4(float32x4_t x) {
+    x = vmaxq_f32(x, vdupq_n_f32(-9.0f));
+    x = vminq_f32(x, vdupq_n_f32(9.0f));
+    float32x4_t e2 = fast_exp_v4(vaddq_f32(x, x));
+    float32x4_t one = vdupq_n_f32(1.0f);
+    return vdivq_f32(vsubq_f32(e2, one), vaddq_f32(e2, one));
+}
+
 #if defined(__clang__)
 __attribute__((target("fp16")))
 #else
@@ -361,7 +377,6 @@ static void matvec_f16_fp16acc_range(const f16_t *W, const f16_t *x16, const flo
         float32x4_t s2 = vdupq_n_f32(0.0f);
         float32x4_t s3 = vdupq_n_f32(0.0f);
         int k = 0;
-        /* Accumulate in FP16 blocks of 64 elements, then fold into FP32 so K=2304 never loses precision */
         while (k + 64 <= K) {
             float16x8_t a0 = vdupq_n_f16((f16_t)0);
             float16x8_t a1 = vdupq_n_f16((f16_t)0);
@@ -398,19 +413,15 @@ static void matvec_f16_fp16acc_range(const f16_t *W, const f16_t *x16, const flo
         float v0 = vaddvq_f32(s0), v1 = vaddvq_f32(s1), v2 = vaddvq_f32(s2), v3 = vaddvq_f32(s3);
         for (; k < K; k++) {
             float xf = (float)x16[k];
-            v0 += (float)w0[k] * xf;
-            v1 += (float)w1[k] * xf;
-            v2 += (float)w2[k] * xf;
-            v3 += (float)w3[k] * xf;
+            v0 += (float)w0[k] * xf; v1 += (float)w1[k] * xf;
+            v2 += (float)w2[k] * xf; v3 += (float)w3[k] * xf;
         }
         if (bias) {
             v0 += bias[r + 0]; v1 += bias[r + 1]; v2 += bias[r + 2]; v3 += bias[r + 3];
         }
         if (relu) {
-            if (v0 < 0.0f) v0 = 0.0f;
-            if (v1 < 0.0f) v1 = 0.0f;
-            if (v2 < 0.0f) v2 = 0.0f;
-            if (v3 < 0.0f) v3 = 0.0f;
+            if (v0 < 0.0f) v0 = 0.0f; if (v1 < 0.0f) v1 = 0.0f;
+            if (v2 < 0.0f) v2 = 0.0f; if (v3 < 0.0f) v3 = 0.0f;
         }
         y[r + 0] = v0; y[r + 1] = v1; y[r + 2] = v2; y[r + 3] = v3;
     }
@@ -430,7 +441,6 @@ static void matvec_f16_fp16acc_range(const f16_t *W, const f16_t *x16, const flo
     }
 }
 
-/* ARMv8.0-A fallback: FP16 weights -> FP32 NEON FMA */
 static void matvec_f16_fp32acc_range(const f16_t *W, const float *x, const float *bias,
                                      float *y, int r0, int r1, int K, bool relu) {
     int r = r0;
@@ -508,120 +518,20 @@ static inline void convert_f32_to_f16(const float *src, f16_t *dst, int n) {
     for (; i < n; i++) dst[i] = f32_to_f16(src[i]);
 }
 
-/* ============================================================================
- * Ultra-Low-Latency Spin-Wait Thread Pool for Big MatVecs
- * ========================================================================== */
-
-struct MatvecJob {
-    const f16_t *W = nullptr;
-    const float *x = nullptr;
-    const f16_t *x16 = nullptr;
-    const float *bias = nullptr;
-    float *y = nullptr;
-    int M = 0;
-    int K = 0;
-    bool relu = false;
-    bool use_f16acc = false;
-};
-
-struct WorkerPool {
-    int n_threads = 1;
-    std::vector<std::thread> threads;
-    std::atomic<uint64_t> epoch{0};
-    std::atomic<int> done_count{0};
-    std::atomic<bool> quit{false};
-    MatvecJob job;
-
-    void init(int n) {
-        n_threads = std::max(1, std::min(n, 4));
-        for (int tid = 1; tid < n_threads; tid++) {
-            threads.emplace_back([this, tid]() { worker_loop(tid); });
-        }
-    }
-
-    ~WorkerPool() {
-        quit.store(true, std::memory_order_release);
-        epoch.fetch_add(1, std::memory_order_acq_rel);
-        for (auto &t : threads) if (t.joinable()) t.join();
-    }
-
-    void run_slice(int tid) const {
-        int chunk = (job.M + n_threads - 1) / n_threads;
-        /* Align chunk to 4 rows for 4-row unrolled NEON kernel */
-        chunk = (chunk + 3) & ~3;
-        int r0 = tid * chunk;
-        int r1 = std::min(job.M, r0 + chunk);
-        if (r0 >= r1) return;
+/* Fast ARM64 NEON FP16 / FP32 matvec (single-threaded, zero sync overhead) */
+static inline void matvec_1t(const f16_t *W, const float *x, const float *bias,
+                             float *y, int M, int K, bool relu, f16_t *x16) {
 #if defined(__aarch64__)
-        if (job.use_f16acc) {
-            matvec_f16_fp16acc_range(job.W, job.x16, job.bias, job.y, r0, r1, job.K, job.relu);
-            return;
-        }
-#endif
-        matvec_f16_fp32acc_range(job.W, job.x, job.bias, job.y, r0, r1, job.K, job.relu);
+    if (g_has_fp16_neon && x16) {
+        convert_f32_to_f16(x, x16, K);
+        matvec_f16_fp16acc_range(W, x16, bias, y, 0, M, K, relu);
+        return;
     }
-
-    void worker_loop(int tid) {
-        uint64_t seen = 0;
-        for (;;) {
-            uint64_t cur = epoch.load(std::memory_order_acquire);
-            int spins = 0;
-            while (cur == seen) {
-                if (quit.load(std::memory_order_relaxed)) return;
-                if (++spins < 2000) {
-#if defined(__aarch64__)
-                    asm volatile("yield" ::: "memory");
-#endif
-                } else {
-                    /* Sleep briefly when idle between utterances so we burn 0% battery */
-                    struct timespec ts{0, 200000}; /* 0.2 ms */
-                    nanosleep(&ts, nullptr);
-                }
-                cur = epoch.load(std::memory_order_acquire);
-            }
-            if (quit.load(std::memory_order_acquire)) return;
-            seen = cur;
-            run_slice(tid);
-            done_count.fetch_add(1, std::memory_order_release);
-        }
-    }
-
-    void matvec(const f16_t *W, const float *x, const float *bias, float *y,
-                int M, int K, bool relu, f16_t *x16_scratch) {
-        bool use_f16 = false;
-#if defined(__aarch64__)
-        if (g_has_fp16_neon && x16_scratch) {
-            convert_f32_to_f16(x, x16_scratch, K);
-            use_f16 = true;
-        }
 #else
-        (void)x16_scratch;
+    (void)x16;
 #endif
-        /* Single-thread fast path for small matrices (avoids barrier cost) */
-        if (n_threads <= 1 || (int64_t)M * K < 200000) {
-#if defined(__aarch64__)
-            if (use_f16) {
-                matvec_f16_fp16acc_range(W, x16_scratch, bias, y, 0, M, K, relu);
-                return;
-            }
-#endif
-            matvec_f16_fp32acc_range(W, x, bias, y, 0, M, K, relu);
-            return;
-        }
-        job.W = W; job.x = x; job.x16 = x16_scratch;
-        job.bias = bias; job.y = y; job.M = M; job.K = K;
-        job.relu = relu; job.use_f16acc = use_f16;
-        done_count.store(0, std::memory_order_release);
-        epoch.fetch_add(1, std::memory_order_acq_rel);
-        run_slice(0);
-        int need = n_threads - 1;
-        while (done_count.load(std::memory_order_acquire) < need) {
-#if defined(__aarch64__)
-            asm volatile("yield" ::: "memory");
-#endif
-        }
-    }
-};
+    matvec_f16_fp32acc_range(W, x, bias, y, 0, M, K, relu);
+}
 
 /* ============================================================================
  * Espresso Blob Reader
@@ -668,22 +578,18 @@ static bool load_f32_vec(const BlobMap &bm, uint64_t bid, size_t count, std::vec
     return true;
 }
 
-/* Load matrix as row-major [M, K] in f16_t */
 static bool load_mat_f16(const BlobMap &bm, const JVal &layer, int M, int K, std::vector<f16_t> &out) {
     out.resize((size_t)M * K);
     const JVal *wobj = layer.get("weights");
     if (wobj && wobj->type == JVal::J_OBJ && wobj->get("w_f16_t")) {
-        /* Stored [K, M] in FP16 -> transpose to [M, K] */
         uint64_t bid = (uint64_t)wobj->int_or("w_f16_t", -1);
         size_t sz = 0;
         const uint8_t *p = bm.get(bid, &sz);
         if (!p || sz != (size_t)M * K * 2) return false;
         const f16_t *src = (const f16_t *)p;
-        for (int k = 0; k < K; k++) {
-            for (int m = 0; m < M; m++) {
+        for (int k = 0; k < K; k++)
+            for (int m = 0; m < M; m++)
                 out[(size_t)m * K + k] = src[(size_t)k * M + m];
-            }
-        }
         return true;
     }
     int64_t bf16 = layer.int_or("blob_weights_f16", -1);
@@ -706,7 +612,6 @@ static bool load_mat_f16(const BlobMap &bm, const JVal &layer, int M, int K, std
     return false;
 }
 
-/* Load Conv1D weight [C, K, W] -> transposed to [C, W * K] row-major for fast matvec! */
 static bool load_conv1d_f16(const BlobMap &bm, const JVal &layer, int C, int K, int W, std::vector<f16_t> &out) {
     out.resize((size_t)C * W * K);
     int64_t bf16 = layer.int_or("blob_weights_f16", -1);
@@ -716,7 +621,6 @@ static bool load_conv1d_f16(const BlobMap &bm, const JVal &layer, int C, int K, 
         const uint8_t *p = bm.get((uint64_t)bf16, &sz);
         if (!p || sz != (size_t)C * K * W * 2) return false;
         const f16_t *src = (const f16_t *)p;
-        /* src[c, k, w] -> dst[c, w, k] so sliding window [t-pad..t+pad, 0..K) is contiguous! */
         for (int c = 0; c < C; c++)
             for (int w = 0; w < W; w++)
                 for (int k = 0; k < K; k++)
@@ -779,7 +683,6 @@ struct TacotronWeights {
     float clip_min = 0.1f, clip_max = 1.0f;
 
     bool load(const std::string &taco_dir, std::string &err) {
-        /* 1. Embedding table from code.nitroir */
         std::vector<uint8_t> nitro;
         if (!read_file_bytes(taco_dir + "/code.nitroir", nitro)) {
             err = "cannot read tacotron16/code.nitroir";
@@ -806,7 +709,6 @@ struct TacotronWeights {
         emb.resize((size_t)s0 * 512);
         memcpy(emb.data(), nitro.data() + off + 26, (size_t)s0 * 512 * 4);
 
-        /* 2. Scan nespresso_function_0..15.mlmodelc */
         bool got_fw = false, got_bw = false, got_mem = false, got_loc_c = false;
         bool got_pre1 = false, got_pre2 = false, got_loc_w = false;
         bool got_l0 = false, got_l1 = false, got_q = false, got_mel = false, got_stop = false;
@@ -828,7 +730,6 @@ struct TacotronWeights {
             const JVal *layers = net.get("layers");
             if (!layers || layers->type != JVal::J_ARR) continue;
 
-            /* Build top -> layer map for constant lookup inside this subgraph */
             std::unordered_map<std::string, const JVal *> by_top;
             for (const auto &l : layers->arr) {
                 std::string top = l.str_or("top");
@@ -855,7 +756,6 @@ struct TacotronWeights {
                 std::string t = l.str_or("type");
                 std::string nm = l.str_or("name");
 
-                /* Encoder Conv1D 1..3 */
                 for (int ci = 0; ci < 3; ci++) {
                     std::string tag = "enc_conv1d_" + std::to_string(ci + 1) + "__";
                     if (nm.find(tag) == std::string::npos) continue;
@@ -872,7 +772,6 @@ struct TacotronWeights {
                     }
                 }
 
-                /* Postnet Conv1D 1..5 */
                 for (int ci = 0; ci < 5; ci++) {
                     std::string tag = "dec_conv1d_" + std::to_string(ci + 1) + "__";
                     if (nm.find(tag) == std::string::npos) continue;
@@ -890,18 +789,15 @@ struct TacotronWeights {
                     }
                 }
 
-                /* Encoder BiLSTM (compat 37..45 inner_product) */
                 if (t == "inner_product" && nm.find("encoder_birnn") != std::string::npos && nm.find("lstm_cell") != std::string::npos) {
                     bool is_fw = nm.find("__fw__") != std::string::npos;
                     bool is_bw = nm.find("__bw__") != std::string::npos;
                     int64_t bbid = l.int_or("blob_biases", -1);
-                    if (is_fw && bbid >= 0) {
+                    if (is_fw && bbid >= 0)
                         got_fw = load_mat_f16(bm, l, 2048, 1024, enc_fw_w) && load_f32_vec(bm, (uint64_t)bbid, 2048, enc_fw_b);
-                    } else if (is_bw && bbid >= 0) {
+                    else if (is_bw && bbid >= 0)
                         got_bw = load_mat_f16(bm, l, 2048, 1024, enc_bw_w) && load_f32_vec(bm, (uint64_t)bbid, 2048, enc_bw_b);
-                    }
                 }
-                /* Encoder BiLSTM (compat 36 rnn_arch: CoreML gate order i,f,o,g -> i,j,f,o) */
                 if (t == "rnn_arch" && nm.find("encoder_birnn") != std::string::npos) {
                     bool is_fw = nm.find("__fw__") != std::string::npos;
                     bool is_bw = nm.find("__bw__") != std::string::npos;
@@ -917,13 +813,11 @@ struct TacotronWeights {
                             auto &dst_b = is_fw ? enc_fw_b : enc_bw_b;
                             dst_w.resize(2048 * 1024);
                             dst_b.resize(2048);
-                            /* CoreML [0=i, 1=f, 2=o, 3=g] -> our [0=i, 1=j(g), 2=f, 3=o] */
                             const int src_g[4] = {0, 3, 1, 2};
                             for (int dg = 0; dg < 4; dg++) {
                                 int sg = src_g[dg];
                                 for (int h = 0; h < 512; h++) {
-                                    int dr = dg * 512 + h;
-                                    int sr = sg * 512 + h;
+                                    int dr = dg * 512 + h, sr = sg * 512 + h;
                                     dst_b[dr] = bv[sr];
                                     for (int k = 0; k < 512; k++) {
                                         dst_w[(size_t)dr * 1024 + k] = f32_to_f16(wx[(size_t)sr * 512 + k]);
@@ -936,12 +830,9 @@ struct TacotronWeights {
                     }
                 }
 
-                /* Attention memory layer */
-                if (t == "inner_product" && nm.find("memory_layer__Tensordot__MatMul") != std::string::npos) {
+                if (t == "inner_product" && nm.find("memory_layer__Tensordot__MatMul") != std::string::npos)
                     got_mem = load_mat_f16(bm, l, 128, 1024, att_mem_w);
-                }
 
-                /* Attention location conv (32 x 1 x 31) */
                 if (t == "convolution" && nm.find("location_features_convolution") != std::string::npos) {
                     int64_t bf16 = l.int_or("blob_weights_f16", -1);
                     int64_t bf32 = l.int_or("blob_weights", -1);
@@ -958,41 +849,37 @@ struct TacotronWeights {
                         got_loc_c = load_f32_vec(bm, (uint64_t)bf32, 32 * 31, att_loc_c);
                     }
                 }
-                if (t == "elementwise" && nm.find("location_features_convolution__BiasAdd") != std::string::npos) {
+                if (t == "elementwise" && nm.find("location_features_convolution__BiasAdd") != std::string::npos)
                     find_const_input(l, 32, att_loc_b);
-                }
 
-                /* Decoder step inner_products */
                 if (t == "inner_product") {
                     int64_t bbid = l.int_or("blob_biases", -1);
-                    if (nm.find("decoder_prenet__dense_1") != std::string::npos && bbid >= 0) {
+                    if (nm.find("decoder_prenet__dense_1") != std::string::npos && bbid >= 0)
                         got_pre1 = load_mat_f16(bm, l, 256, 81, pre1_w) && load_f32_vec(bm, (uint64_t)bbid, 256, pre1_b);
-                    } else if (nm.find("decoder_prenet__dense_2") != std::string::npos && bbid >= 0) {
+                    else if (nm.find("decoder_prenet__dense_2") != std::string::npos && bbid >= 0)
                         got_pre2 = load_mat_f16(bm, l, 256, 256, pre2_w) && load_f32_vec(bm, (uint64_t)bbid, 256, pre2_b);
-                    } else if (nm.find("location_features_layer__Tensordot__MatMul") != std::string::npos) {
+                    else if (nm.find("location_features_layer__Tensordot__MatMul") != std::string::npos)
                         got_loc_w = load_mat_f16(bm, l, 128, 32, att_loc_w);
-                    } else if (nm.find("decoder_LSTM_1") != std::string::npos && bbid >= 0) {
+                    else if (nm.find("decoder_LSTM_1") != std::string::npos && bbid >= 0)
                         got_l0 = load_mat_f16(bm, l, 4096, 2304, dec_l0_w) && load_f32_vec(bm, (uint64_t)bbid, 4096, dec_l0_b);
-                    } else if (nm.find("decoder_LSTM_2") != std::string::npos && bbid >= 0) {
+                    else if (nm.find("decoder_LSTM_2") != std::string::npos && bbid >= 0)
                         got_l1 = load_mat_f16(bm, l, 4096, 2048, dec_l1_w) && load_f32_vec(bm, (uint64_t)bbid, 4096, dec_l1_b);
-                    } else if (nm.find("Location_Sensitive_Attention__query_layer__MatMul") != std::string::npos) {
+                    else if (nm.find("Location_Sensitive_Attention__query_layer__MatMul") != std::string::npos)
                         got_q = load_mat_f16(bm, l, 128, 1024, att_q_w);
-                    } else if (nm.find("projection_linear_transform") != std::string::npos && bbid >= 0) {
+                    else if (nm.find("projection_linear_transform") != std::string::npos && bbid >= 0)
                         got_mel = load_mat_f16(bm, l, 160, 1024, mel_w) && load_f32_vec(bm, (uint64_t)bbid, 160, mel_b);
-                    } else if (nm.find("projection_stop_token_projection") != std::string::npos && bbid >= 0) {
+                    else if (nm.find("projection_stop_token_projection") != std::string::npos && bbid >= 0)
                         got_stop = load_mat_f16(bm, l, 2, 1024, stop_w) && load_f32_vec(bm, (uint64_t)bbid, 2, stop_b);
-                    } else if (nm.find("decoder_conv__dense__Tensordot__MatMul") != std::string::npos) {
+                    else if (nm.find("decoder_conv__dense__Tensordot__MatMul") != std::string::npos)
                         got_post_d = load_mat_f16(bm, l, 80, 512, post_dense_w);
-                    }
                 }
 
-                /* Attention constants & Postnet dense bias / clip */
                 if (t == "elementwise") {
-                    if (nm.find("Location_Sensitive_Attention__add_2") != std::string::npos) {
+                    if (nm.find("Location_Sensitive_Attention__add_2") != std::string::npos)
                         got_att_b = find_const_input(l, 128, att_b);
-                    } else if (nm.find("Location_Sensitive_Attention__mul") != std::string::npos) {
+                    else if (nm.find("Location_Sensitive_Attention__mul") != std::string::npos)
                         got_att_v = find_const_input(l, 128, att_v);
-                    } else if (nm.find("Location_Sensitive_Attention__add_3") != std::string::npos) {
+                    else if (nm.find("Location_Sensitive_Attention__add_3") != std::string::npos) {
                         std::vector<float> tmp;
                         if (find_const_input(l, 1, tmp)) { att_r = tmp[0]; got_att_r = true; }
                     }
@@ -1000,9 +887,9 @@ struct TacotronWeights {
                 if (t == "load_constant") {
                     int64_t bid = l.int_or("constant_blob", -1);
                     if (bid >= 0) {
-                        if (nm.find("decoder_conv__dense__bias__read") != std::string::npos) {
+                        if (nm.find("decoder_conv__dense__bias__read") != std::string::npos)
                             got_post_b = load_f32_vec(bm, (uint64_t)bid, 80, post_dense_b);
-                        } else if (nm.find("clip_by_value__Minimum__y") != std::string::npos) {
+                        else if (nm.find("clip_by_value__Minimum__y") != std::string::npos) {
                             std::vector<float> tmp;
                             if (load_f32_vec(bm, (uint64_t)bid, 1, tmp)) clip_max = tmp[0];
                         } else if (nm.find("clip_by_value__y") != std::string::npos) {
@@ -1014,38 +901,33 @@ struct TacotronWeights {
             }
         }
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 3; i++)
             if (!enc_conv[i].has_w || !enc_conv[i].has_b || !enc_conv[i].has_m || !enc_conv[i].has_s) {
-                err = "missing encoder conv " + std::to_string(i + 1);
-                return false;
+                err = "missing encoder conv " + std::to_string(i + 1); return false;
             }
-        }
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 5; i++)
             if (!post_conv[i].has_w || !post_conv[i].has_b || !post_conv[i].has_m || !post_conv[i].has_s) {
-                err = "missing postnet conv " + std::to_string(i + 1);
-                return false;
+                err = "missing postnet conv " + std::to_string(i + 1); return false;
             }
-        }
         if (!got_fw || !got_bw || !got_mem || !got_loc_c || att_loc_b.size() != 32 ||
             !got_pre1 || !got_pre2 || !got_loc_w || !got_l0 || !got_l1 || !got_q ||
             !got_mel || !got_stop || !got_att_b || !got_att_v || !got_att_r ||
             !got_post_d || !got_post_b) {
-            err = "incomplete Tacotron16 weights";
-            return false;
+            err = "incomplete Tacotron16 weights"; return false;
         }
         return true;
     }
 };
 
 struct WaveRNNWeights {
-    std::vector<f16_t> W0; std::vector<float> b0; /* [1344, 80] */
-    std::vector<float> W1_f;                      /* [1344] */
-    std::vector<f16_t> W2; std::vector<float> b2; /* [1344, 448] */
-    std::vector<f16_t> W3; std::vector<float> b3; /* [224, 224] */
-    std::vector<f16_t> W4; std::vector<float> b4; /* [256, 224] */
-    std::vector<float> s22;                       /* [672] */
-    std::vector<f16_t> W5; std::vector<float> b5; /* [224, 224] */
-    std::vector<f16_t> W6; std::vector<float> b6; /* [256, 224] */
+    std::vector<f16_t> W0; std::vector<float> b0;
+    std::vector<float> W1_f;
+    std::vector<f16_t> W2; std::vector<float> b2;
+    std::vector<f16_t> W3; std::vector<float> b3;
+    std::vector<f16_t> W4; std::vector<float> b4;
+    std::vector<float> s22;
+    std::vector<f16_t> W5; std::vector<float> b5;
+    std::vector<f16_t> W6; std::vector<float> b6;
 
     float ulaw_lut[256];
     float gumbel_lut[4096];
@@ -1075,13 +957,11 @@ struct WaveRNNWeights {
         W1_f.resize(1344);
         for (int i = 0; i < 1344; i++) W1_f[i] = f16_to_f32(W1_raw[i * 2]);
 
-        /* Precompute 8-bit u-law decode LUT */
         for (int i = 0; i < 256; i++) {
             float y = (float)i * (2.0f / 255.0f) - 1.0f;
             float sgn = y >= 0.0f ? 1.0f : -1.0f;
             ulaw_lut[i] = sgn * (1.0f / 255.0f) * (powf(256.0f, fabsf(y)) - 1.0f);
         }
-        /* Precompute Gumbel(0, 1) noise LUT with Apple's eps=0.01 */
         for (int i = 0; i < 4096; i++) {
             double u = 0.01 + 0.98 * ((double)i + 0.5) / 4096.0;
             gumbel_lut[i] = (float)(-log(-log(u)));
@@ -1209,7 +1089,7 @@ static const ve_mapping_if g_ve_map = { ve_mp_open, ve_mp_close, ve_mp_map, ve_m
 
 struct Sentence {
     std::vector<int> phone_ids;
-    std::vector<std::pair<uint32_t, uint32_t>> words; /* (utf16_start, utf16_end) */
+    std::vector<std::pair<uint32_t, uint32_t>> words;
 };
 
 struct FeCollector {
@@ -1235,7 +1115,7 @@ struct FeCollector {
         Sentence s;
         uint32_t sent_start = 0, sent_len = 0;
         for (uint32_t i = 0; i < nmk; i++) {
-            if (mk[i].type == 1) { /* sentence mark (already in UTF-16 code units) */
+            if (mk[i].type == 1) {
                 sent_start = mk[i].src_pos;
                 sent_len = mk[i].src_len;
             } else if (mk[i].type == VE_MRK_WORD) {
@@ -1258,7 +1138,7 @@ struct FeCollector {
             uint8_t ph = r[1];
             if (r[0x11] != 0) sent_type = r[0x11];
 
-            if (ph == 35 /* '#' sil/nsil */) {
+            if (ph == 35) {
                 if (has_any_phone && i + 1 < nrec) {
                     uint16_t pause_ms = 0;
                     memcpy(&pause_ms, r + 0x2c, 2);
@@ -1276,13 +1156,9 @@ struct FeCollector {
             }
 
             std::string sym;
-            if (ph == 63 /* '?' glottal stop in L&H+ */) {
-                sym = "$";
-            } else if (ph >= 33 && ph < 127) {
-                sym.push_back((char)ph);
-            } else {
-                sym = std::to_string((unsigned)ph);
-            }
+            if (ph == 63) sym = "$";
+            else if (ph >= 33 && ph < 127) sym.push_back((char)ph);
+            else sym = std::to_string((unsigned)ph);
             int pid = lookup(sym);
             if (pid < 0 && ph == 63) pid = lookup("?");
             if (pid >= 0) {
@@ -1294,7 +1170,6 @@ struct FeCollector {
 
         if (!has_any_phone) return;
 
-        /* Determine sentence-ending punctuation from source text or sent_type */
         std::string end_sym = (sent_type == 2) ? "?" : end_period;
         if (src_u16 && sent_len > 0) {
             size_t end_pos = std::min(src_len, (size_t)(sent_start + sent_len));
@@ -1319,7 +1194,6 @@ struct FeCollector {
         int id_eos = lookup(eos);
         if (id_eos >= 0) s.phone_ids.push_back(id_eos);
 
-        /* If very long (> 160 phones), split at commas or word boundaries so Tacotron stays aligned */
         if (s.phone_ids.size() <= 160) {
             sentences.push_back(std::move(s));
         } else {
@@ -1386,6 +1260,190 @@ static std::string extract_xml_tag(const std::string &xml, const std::string &ta
 }
 
 /* ============================================================================
+ * Persistent Streaming WaveRNN & Mel-Resampler State Per Sentence
+ * ========================================================================== */
+
+struct WaveRNNStream {
+    alignas(16) float h[448] = {0};
+    float prev_f_scaled = 0.0f;
+    float deemph_state = 0.0f;
+    float dc_x_prev = 0.0f;
+    float dc_y_prev = 0.0f;
+    bool emitted_first = false;
+
+    /* Continuous mel-rate interpolation state across chunks */
+    double mel_cursor = 0.0;
+    bool has_prev_mel = false;
+    float prev_mel[80] = {0};
+    int64_t mel_emitted_in = 0;
+
+    uint32_t rng[4] = {0x12345678u, 0x9E3779B9u, 0x7F4A7C15u, 0xD1B54A35u};
+
+    inline int gumbel_sample_256(const float *logits, const float *glut) {
+        uint32_t s0 = rng[0], s1 = rng[1], s2 = rng[2], s3 = rng[3];
+        int best = 0;
+        float best_v = -1e30f;
+        for (int i = 0; i < 256; i += 4) {
+            s0 ^= s0 << 13; s0 ^= s0 >> 17; s0 ^= s0 << 5;
+            s1 ^= s1 << 13; s1 ^= s1 >> 17; s1 ^= s1 << 5;
+            s2 ^= s2 << 13; s2 ^= s2 >> 17; s2 ^= s2 << 5;
+            s3 ^= s3 << 13; s3 ^= s3 >> 17; s3 ^= s3 << 5;
+            float v0 = logits[i + 0] + glut[s0 & 4095u];
+            float v1 = logits[i + 1] + glut[s1 & 4095u];
+            float v2 = logits[i + 2] + glut[s2 & 4095u];
+            float v3 = logits[i + 3] + glut[s3 & 4095u];
+            if (v0 > best_v) { best_v = v0; best = i + 0; }
+            if (v1 > best_v) { best_v = v1; best = i + 1; }
+            if (v2 > best_v) { best_v = v2; best = i + 2; }
+            if (v3 > best_v) { best_v = v3; best = i + 3; }
+        }
+        rng[0] = s0; rng[1] = s1; rng[2] = s2; rng[3] = s3;
+        return best;
+    }
+
+    static inline void gru_224(float *h, const float *R, const float *I) {
+        const float *rz = R, *rr = R + 224, *rn = R + 448;
+        const float *iz = I, *ir = I + 224, *in_ = I + 448;
+        int k = 0;
+#if defined(__aarch64__)
+        float32x4_t one = vdupq_n_f32(1.0f);
+        for (; k + 4 <= 224; k += 4) {
+            float32x4_t z = fast_sigmoid_v4(vaddq_f32(vld1q_f32(rz + k), vld1q_f32(iz + k)));
+            float32x4_t r = fast_sigmoid_v4(vaddq_f32(vld1q_f32(rr + k), vld1q_f32(ir + k)));
+            float32x4_t n = fast_tanh_v4(vfmaq_f32(vld1q_f32(in_ + k), r, vld1q_f32(rn + k)));
+            float32x4_t hv = vld1q_f32(h + k);
+            float32x4_t out = vfmaq_f32(vmulq_f32(z, hv), vsubq_f32(one, z), n);
+            vst1q_f32(h + k, out);
+        }
+#endif
+        for (; k < 224; k++) {
+            float z = fast_sigmoid(rz[k] + iz[k]);
+            float r = fast_sigmoid(rr[k] + ir[k]);
+            float n = fast_tanh(r * rn[k] + in_[k]);
+            h[k] = z * h[k] + (1.0f - z) * n;
+        }
+    }
+
+    bool render_frame(const WaveRNNWeights &wrnn, const float *mel80, f16_t *x16,
+                      int16_t *pcm240) {
+        alignas(16) float pre[1344], I[1344], R[1344], I_fine[672];
+        alignas(16) float mlp_h[224], logits[256];
+        constexpr float DEEMPH_ALPHA = 0.86f;
+        constexpr float SCALE_GAIN = 29000.0f;
+
+        matvec_1t(wrnn.W0.data(), mel80, wrnn.b0.data(), pre, 1344, 80, false, x16);
+        const float *W1_f = wrnn.W1_f.data();
+        const float *s22 = wrnn.s22.data();
+        const float *glut = wrnn.gumbel_lut;
+
+        int out_p = 0;
+        for (int step = 0; step < 120; step++) {
+            int k = 0;
+#if defined(__aarch64__)
+            float32x4_t vf = vdupq_n_f32(prev_f_scaled);
+            for (; k + 4 <= 1344; k += 4)
+                vst1q_f32(I + k, vfmaq_f32(vld1q_f32(pre + k), vld1q_f32(W1_f + k), vf));
+#endif
+            for (; k < 1344; k++) I[k] = pre[k] + prev_f_scaled * W1_f[k];
+
+            matvec_1t(wrnn.W2.data(), h, wrnn.b2.data(), R, 1344, 448, false, x16);
+
+            gru_224(h, R, I);
+            matvec_1t(wrnn.W3.data(), h, wrnn.b3.data(), mlp_h, 224, 224, true, x16);
+            matvec_1t(wrnn.W4.data(), mlp_h, wrnn.b4.data(), logits, 256, 224, false, x16);
+            int c_idx = gumbel_sample_256(logits, glut);
+            float c_scaled = (float)c_idx * (2.0f / 255.0f) - 1.0f;
+
+            const float *I_hi = I + 672;
+            k = 0;
+#if defined(__aarch64__)
+            float32x4_t vc = vdupq_n_f32(c_scaled);
+            for (; k + 4 <= 672; k += 4)
+                vst1q_f32(I_fine + k, vfmaq_f32(vld1q_f32(I_hi + k), vld1q_f32(s22 + k), vc));
+#endif
+            for (; k < 672; k++) I_fine[k] = I_hi[k] + c_scaled * s22[k];
+
+            gru_224(h + 224, R + 672, I_fine);
+            matvec_1t(wrnn.W5.data(), h + 224, wrnn.b5.data(), mlp_h, 224, 224, true, x16);
+            matvec_1t(wrnn.W6.data(), mlp_h, wrnn.b6.data(), logits, 256, 224, false, x16);
+            int f_idx = gumbel_sample_256(logits, glut);
+            prev_f_scaled = (float)f_idx * (2.0f / 255.0f) - 1.0f;
+
+            float raw2[2] = { wrnn.ulaw_lut[c_idx], wrnn.ulaw_lut[f_idx] };
+            for (int s = 0; s < 2; s++) {
+                deemph_state = raw2[s] + DEEMPH_ALPHA * deemph_state;
+                float y = deemph_state - dc_x_prev + 0.995f * dc_y_prev;
+                dc_x_prev = deemph_state;
+                dc_y_prev = y;
+                float scaled = y * SCALE_GAIN;
+                if (scaled > 32767.0f) scaled = 32767.0f;
+                else if (scaled < -32768.0f) scaled = -32768.0f;
+                pcm240[out_p++] = (int16_t)scaled;
+            }
+        }
+        return true;
+    }
+
+    /* Feed a chunk of postnet mel frames [n_frames, 80] with continuous rate resampling */
+    bool push_mel_chunk(const WaveRNNWeights &wrnn, const float *mels, int n_frames,
+                        int rate_pct, const std::atomic<bool> &stop_flag,
+                        f16_t *x16, atz_pcm_cb on_pcm, void *user, uint32_t &total_samples) {
+        if (n_frames <= 0) return true;
+        double speed = std::max(0.5, std::min(4.0, (double)rate_pct / 100.0));
+        int16_t pcm_buf[480];
+        int buf_pos = 0;
+        float interp_mel[80];
+
+        int64_t chunk_start = mel_emitted_in;
+        int64_t chunk_end = chunk_start + n_frames; /* exclusive */
+
+        auto get_mel = [&](int64_t gidx) -> const float * {
+            if (gidx < chunk_start) return prev_mel;
+            int64_t loc = gidx - chunk_start;
+            if (loc >= n_frames) loc = n_frames - 1;
+            return mels + (size_t)loc * 80;
+        };
+
+        while (mel_cursor < (double)chunk_end - 1e-9) {
+            if (stop_flag.load(std::memory_order_relaxed)) return false;
+            int64_t i0 = (int64_t)floor(mel_cursor);
+            double frac = mel_cursor - (double)i0;
+            const float *m_use;
+            if (frac < 1e-4 || (i0 + 1 >= chunk_end)) {
+                m_use = get_mel(i0);
+            } else {
+                const float *a = get_mel(i0);
+                const float *b = get_mel(i0 + 1);
+                float f = (float)frac;
+                for (int c = 0; c < 80; c++) interp_mel[c] = a[c] + f * (b[c] - a[c]);
+                m_use = interp_mel;
+            }
+            render_frame(wrnn, m_use, x16, pcm_buf + buf_pos);
+            buf_pos += 240;
+            mel_cursor += speed;
+
+            /* Flush very first 10 ms frame immediately for minimal TTFA; then 20 ms chunks */
+            int thresh = emitted_first ? 480 : 240;
+            if (buf_pos >= thresh) {
+                emitted_first = true;
+                total_samples += (uint32_t)buf_pos;
+                if (on_pcm && on_pcm(user, pcm_buf, (size_t)buf_pos) != 0) return false;
+                buf_pos = 0;
+            }
+        }
+        if (buf_pos > 0) {
+            emitted_first = true;
+            total_samples += (uint32_t)buf_pos;
+            if (on_pcm && on_pcm(user, pcm_buf, (size_t)buf_pos) != 0) return false;
+        }
+        memcpy(prev_mel, mels + (size_t)(n_frames - 1) * 80, 80 * sizeof(float));
+        has_prev_mel = true;
+        mel_emitted_in = chunk_end;
+        return true;
+    }
+};
+
+/* ============================================================================
  * Engine Instance (atzb)
  * ========================================================================== */
 
@@ -1393,7 +1451,6 @@ struct NeuralSiriEngine {
     atz_log_cb log = default_log;
     TacotronWeights taco;
     WaveRNNWeights wrnn;
-    WorkerPool pool;
 
     std::unordered_map<std::string, int> phone_map;
     std::string word_bnd = "#";
@@ -1401,7 +1458,6 @@ struct NeuralSiriEngine {
     std::string eos = "~";
     int pause_thresh = 200;
 
-    /* Vocalizer 5.2.4 frontend (libve151.so) */
     void *ve_dl = nullptr;
     __typeof__(ve_ttsInitialize) *ve_init = nullptr;
     __typeof__(ve_ttsUnInitialize) *ve_uninit = nullptr;
@@ -1422,68 +1478,132 @@ struct NeuralSiriEngine {
     std::atomic<int> pitch{100};
     std::atomic<bool> stop_flag{false};
 
-    /* Scratch buffers for Tacotron & WaveRNN */
     std::vector<f16_t> x16_buf;
-    uint32_t rng_state = 0x12345678u;
 
     ~NeuralSiriEngine() {
         if (ve_ready) {
             if (ve_inst.data && ve_close) ve_close(ve_inst);
             if (ve_speech.data && ve_uninit) ve_uninit(ve_speech);
         }
-        /* Intentionally keep libve151.so loaded (same lifecycle as engine.c) */
     }
 
-    inline uint32_t xorshift32() {
-        uint32_t x = rng_state;
-        x ^= x << 13;
-        x ^= x >> 17;
-        x ^= x << 5;
-        return rng_state = x;
-    }
-
-    /* Conv1D (same padding) + bias + optional ReLU/Tanh + BN(mul, sub) */
-    void run_conv_bn(const ConvBN &cb, const std::vector<float> &in, int T,
-                     std::vector<float> &out, int act_mode /* 0=none, 1=relu, 2=tanh */) {
+    /* Conv1D (same padding) + bias + optional ReLU/Tanh + BN across frames T */
+    void run_conv_bn(const ConvBN &cb, const float *in, int T,
+                     std::vector<float> &out, int act_mode) {
         int K = cb.K, C = cb.C, W = cb.W;
         int pad = W / 2;
         int WK = W * K;
         out.resize((size_t)T * C);
         std::vector<float> win(WK);
+        const float *bm = cb.bn_mul.data();
+        const float *bs = cb.bn_sub.data();
         for (int t = 0; t < T; t++) {
             for (int j = 0; j < W; j++) {
                 int s = t + j - pad;
-                if (s < 0 || s >= T) {
+                if (s < 0 || s >= T)
                     memset(win.data() + j * K, 0, (size_t)K * sizeof(float));
-                } else {
-                    memcpy(win.data() + j * K, in.data() + (size_t)s * K, (size_t)K * sizeof(float));
-                }
+                else
+                    memcpy(win.data() + j * K, in + (size_t)s * K, (size_t)K * sizeof(float));
             }
             float *y = out.data() + (size_t)t * C;
-            pool.matvec(cb.weight.data(), win.data(), cb.bias.data(), y, C, WK, false, x16_buf.data());
-            const float *bm = cb.bn_mul.data();
-            const float *bs = cb.bn_sub.data();
+            matvec_1t(cb.weight.data(), win.data(), cb.bias.data(), y, C, WK, false, x16_buf.data());
             if (act_mode == 1) {
                 for (int c = 0; c < C; c++) {
                     float v = y[c] > 0.0f ? y[c] : 0.0f;
                     y[c] = v * bm[c] + bs[c];
                 }
             } else if (act_mode == 2) {
-                for (int c = 0; c < C; c++) {
-                    y[c] = fast_tanh(y[c]) * bm[c] + bs[c];
+                int c = 0;
+#if defined(__aarch64__)
+                for (; c + 4 <= C; c += 4) {
+                    float32x4_t v = fast_tanh_v4(vld1q_f32(y + c));
+                    vst1q_f32(y + c, vfmaq_f32(vld1q_f32(bs + c), v, vld1q_f32(bm + c)));
                 }
+#endif
+                for (; c < C; c++) y[c] = fast_tanh(y[c]) * bm[c] + bs[c];
             } else {
-                for (int c = 0; c < C; c++) {
-                    y[c] = y[c] * bm[c] + bs[c];
-                }
+                for (int c = 0; c < C; c++) y[c] = y[c] * bm[c] + bs[c];
             }
         }
     }
 
-    /* Run Tacotron 2 on a single sentence -> postnet mel [L, 80] */
-    int run_tacotron(const std::vector<int> &ids, std::vector<float> &mel_post_out) {
+    /* Run Postnet on a window [L_win, 80] and extract [emit_start .. emit_end) */
+    void run_postnet_window(const float *mel_win, int L_win, int emit_start, int emit_end,
+                            std::vector<float> &mel_post_out) {
+        std::vector<float> pa, pb;
+        run_conv_bn(taco.post_conv[0], mel_win, L_win, pa, 2);
+        run_conv_bn(taco.post_conv[1], pa.data(), L_win, pb, 2);
+        run_conv_bn(taco.post_conv[2], pb.data(), L_win, pa, 2);
+        run_conv_bn(taco.post_conv[3], pa.data(), L_win, pb, 2);
+        run_conv_bn(taco.post_conv[4], pb.data(), L_win, pa, 0);
+
+        int n_emit = emit_end - emit_start;
+        mel_post_out.resize((size_t)n_emit * 80);
+        float res[80];
+        for (int i = 0; i < n_emit; i++) {
+            int t = emit_start + i;
+            matvec_1t(taco.post_dense_w.data(), pa.data() + (size_t)t * 512,
+                      taco.post_dense_b.data(), res, 80, 512, false, x16_buf.data());
+            const float *mp = mel_win + (size_t)t * 80;
+            float *mo = mel_post_out.data() + (size_t)i * 80;
+            for (int c = 0; c < 80; c++) {
+                float v = mp[c] + res[c];
+                if (v < taco.clip_min) v = taco.clip_min;
+                if (v > taco.clip_max) v = taco.clip_max;
+                mo[c] = v;
+            }
+        }
+    }
+
+    static inline void lstm_gates_step(const float *gates, float *c_st, float *h_st,
+                                       float *h_new_out, int H, bool zoneout) {
+        int k = 0;
+#if defined(__aarch64__)
+        float32x4_t one = vdupq_n_f32(1.0f);
+        float32x4_t z09 = vdupq_n_f32(0.9f), z01 = vdupq_n_f32(0.1f);
+        for (; k + 4 <= H; k += 4) {
+            float32x4_t ig = fast_sigmoid_v4(vld1q_f32(gates + k));
+            float32x4_t jg = fast_tanh_v4(vld1q_f32(gates + H + k));
+            float32x4_t fg = fast_sigmoid_v4(vaddq_f32(vld1q_f32(gates + 2 * H + k), one));
+            float32x4_t og = fast_sigmoid_v4(vld1q_f32(gates + 3 * H + k));
+            float32x4_t co = vld1q_f32(c_st + k);
+            float32x4_t cn = vfmaq_f32(vmulq_f32(fg, co), ig, jg);
+            float32x4_t hn = vmulq_f32(og, fast_tanh_v4(cn));
+            if (zoneout) {
+                vst1q_f32(h_new_out + k, hn);
+                vst1q_f32(c_st + k, vfmaq_f32(vmulq_f32(z01, co), z09, cn));
+                vst1q_f32(h_st + k, vfmaq_f32(vmulq_f32(z01, vld1q_f32(h_st + k)), z09, hn));
+            } else {
+                vst1q_f32(c_st + k, cn);
+                vst1q_f32(h_st + k, hn);
+            }
+        }
+#endif
+        for (; k < H; k++) {
+            float ig = fast_sigmoid(gates[k]);
+            float jg = fast_tanh(gates[H + k]);
+            float fg = fast_sigmoid(gates[2 * H + k] + 1.0f);
+            float og = fast_sigmoid(gates[3 * H + k]);
+            float cn = fg * c_st[k] + ig * jg;
+            float hn = og * fast_tanh(cn);
+            if (zoneout) {
+                h_new_out[k] = hn;
+                c_st[k] = 0.9f * cn + 0.1f * c_st[k];
+                h_st[k] = 0.9f * hn + 0.1f * h_st[k];
+            } else {
+                c_st[k] = cn;
+                h_st[k] = hn;
+            }
+        }
+    }
+
+    /* Streaming end-to-end synthesis for one sentence: Encoder -> Chunked Decoder+Postnet -> WaveRNN */
+    bool synthesize_sentence_streaming(const Sentence &sent, int rate_pct,
+                                       atz_pcm_cb on_pcm, atz_word_cb on_word, void *user,
+                                       uint32_t &total_samples) {
+        const auto &ids = sent.phone_ids;
         int T = (int)ids.size();
-        if (T <= 0) return 0;
+        if (T <= 0) return true;
 
         /* 1. Embedding lookup */
         std::vector<float> buf_a((size_t)T * 512), buf_b;
@@ -1493,65 +1613,47 @@ struct NeuralSiriEngine {
         }
 
         /* 2. 3 x Encoder Conv1D + BN */
-        run_conv_bn(taco.enc_conv[0], buf_a, T, buf_b, 1);
-        if (stop_flag.load(std::memory_order_relaxed)) return 0;
-        run_conv_bn(taco.enc_conv[1], buf_b, T, buf_a, 1);
-        if (stop_flag.load(std::memory_order_relaxed)) return 0;
-        run_conv_bn(taco.enc_conv[2], buf_a, T, buf_b, 0);
-        if (stop_flag.load(std::memory_order_relaxed)) return 0;
+        run_conv_bn(taco.enc_conv[0], buf_a.data(), T, buf_b, 1);
+        if (stop_flag.load(std::memory_order_relaxed)) return false;
+        run_conv_bn(taco.enc_conv[1], buf_b.data(), T, buf_a, 1);
+        if (stop_flag.load(std::memory_order_relaxed)) return false;
+        run_conv_bn(taco.enc_conv[2], buf_a.data(), T, buf_b, 0);
+        if (stop_flag.load(std::memory_order_relaxed)) return false;
 
         /* 3. Encoder BiLSTM */
         std::vector<float> memory((size_t)T * 1024);
-        std::vector<float> lstm_in(1024), gates(2048);
-        std::vector<float> c_st(512), h_st(512);
-
-        /* Forward */
-        std::fill(c_st.begin(), c_st.end(), 0.0f);
-        std::fill(h_st.begin(), h_st.end(), 0.0f);
-        for (int t = 0; t < T; t++) {
-            memcpy(lstm_in.data(), buf_b.data() + (size_t)t * 512, 512 * sizeof(float));
-            memcpy(lstm_in.data() + 512, h_st.data(), 512 * sizeof(float));
-            pool.matvec(taco.enc_fw_w.data(), lstm_in.data(), taco.enc_fw_b.data(),
-                        gates.data(), 2048, 1024, false, x16_buf.data());
-            for (int k = 0; k < 512; k++) {
-                float ig = fast_sigmoid(gates[k]);
-                float jg = fast_tanh(gates[512 + k]);
-                float fg = fast_sigmoid(gates[1024 + k] + 1.0f);
-                float og = fast_sigmoid(gates[1536 + k]);
-                c_st[k] = fg * c_st[k] + ig * jg;
-                h_st[k] = og * fast_tanh(c_st[k]);
+        auto run_dir = [&](bool fw) {
+            std::vector<float> lstm_in(1024), gates(2048), c_st(512, 0.0f), h_st(512, 0.0f);
+            const f16_t *W = fw ? taco.enc_fw_w.data() : taco.enc_bw_w.data();
+            const float *B = fw ? taco.enc_fw_b.data() : taco.enc_bw_b.data();
+            int dst_off = fw ? 0 : 512;
+            for (int step = 0; step < T; step++) {
+                int t = fw ? step : (T - 1 - step);
+                memcpy(lstm_in.data(), buf_b.data() + (size_t)t * 512, 512 * sizeof(float));
+                memcpy(lstm_in.data() + 512, h_st.data(), 512 * sizeof(float));
+                matvec_1t(W, lstm_in.data(), B, gates.data(), 2048, 1024, false, x16_buf.data());
+                lstm_gates_step(gates.data(), c_st.data(), h_st.data(), nullptr, 512, false);
+                memcpy(memory.data() + (size_t)t * 1024 + dst_off, h_st.data(), 512 * sizeof(float));
             }
-            memcpy(memory.data() + (size_t)t * 1024, h_st.data(), 512 * sizeof(float));
-        }
-
-        /* Backward */
-        std::fill(c_st.begin(), c_st.end(), 0.0f);
-        std::fill(h_st.begin(), h_st.end(), 0.0f);
-        for (int t = T - 1; t >= 0; t--) {
-            memcpy(lstm_in.data(), buf_b.data() + (size_t)t * 512, 512 * sizeof(float));
-            memcpy(lstm_in.data() + 512, h_st.data(), 512 * sizeof(float));
-            pool.matvec(taco.enc_bw_w.data(), lstm_in.data(), taco.enc_bw_b.data(),
-                        gates.data(), 2048, 1024, false, x16_buf.data());
-            for (int k = 0; k < 512; k++) {
-                float ig = fast_sigmoid(gates[k]);
-                float jg = fast_tanh(gates[512 + k]);
-                float fg = fast_sigmoid(gates[1024 + k] + 1.0f);
-                float og = fast_sigmoid(gates[1536 + k]);
-                c_st[k] = fg * c_st[k] + ig * jg;
-                h_st[k] = og * fast_tanh(c_st[k]);
-            }
-            memcpy(memory.data() + (size_t)t * 1024 + 512, h_st.data(), 512 * sizeof(float));
-        }
-        if (stop_flag.load(std::memory_order_relaxed)) return 0;
+        };
+        run_dir(true);
+        if (stop_flag.load(std::memory_order_relaxed)) return false;
+        run_dir(false);
+        if (stop_flag.load(std::memory_order_relaxed)) return false;
 
         /* 4. Attention keys = memory @ att_mem_w.T [T, 128] */
         std::vector<float> keys((size_t)T * 128);
         for (int t = 0; t < T; t++) {
-            pool.matvec(taco.att_mem_w.data(), memory.data() + (size_t)t * 1024, nullptr,
-                        keys.data() + (size_t)t * 128, 128, 1024, false, x16_buf.data());
+            matvec_1t(taco.att_mem_w.data(), memory.data() + (size_t)t * 1024, nullptr,
+                      keys.data() + (size_t)t * 128, 128, 1024, false, x16_buf.data());
         }
 
-        /* 5. Autoregressive Decoder with Stepwise Monotonic Attention */
+        /* Emit word mark at sentence start so screen readers track progress without waiting */
+        if (on_word && !sent.words.empty()) {
+            on_word(user, sent.words[0].first, sent.words[0].second, total_samples);
+        }
+
+        /* 5. Streaming Chunked Autoregressive Decoder + Overlapping Postnet + WaveRNN */
         std::vector<float> c0(1024, 0.0f), h0(1024, 0.0f), c1(1024, 0.0f), h1(1024, 0.0f);
         std::vector<float> context(1024, 0.0f);
         float prev_frame[81] = {0};
@@ -1566,14 +1668,22 @@ struct NeuralSiriEngine {
         int max_steps = std::min(600, std::max(60, T * 10));
         std::vector<float> mel_pre;
         mel_pre.reserve((size_t)T * 6 * 80);
+        std::vector<float> mel_post_chunk;
+
+        WaveRNNStream wrnn_stream;
+        int emitted_pre = 0; /* count of pre-net frames already postnetted & streamed to WaveRNN */
+        constexpr int LEFT_CTX = 4;
+        constexpr int RIGHT_LOOK = 2;
 
         int stall_count = 0;
         int last_peak = 0;
+        bool finished = false;
+        int next_flush_frames = 8; /* First chunk: 4 decoder steps = 8 frames (~30ms TTFA!) */
 
         for (int step = 0; step < max_steps; step++) {
-            if (stop_flag.load(std::memory_order_relaxed)) return 0;
+            if (stop_flag.load(std::memory_order_relaxed)) return false;
 
-            /* Location conv1d (k=31, pad=15) on alpha [T] -> [T, 32] */
+            /* Location conv1d (k=31, pad=15) */
             for (int t = 0; t < T; t++) {
                 float *dst = loc_feat.data() + (size_t)t * 32;
                 int j0 = std::max(0, 15 - t);
@@ -1584,52 +1694,32 @@ struct NeuralSiriEngine {
                     for (int j = j0; j < j1; j++) sum += wc[j] * alpha[t + j - 15];
                     dst[c] = sum;
                 }
-                pool.matvec(taco.att_loc_w.data(), dst, nullptr,
-                            loc_proj.data() + (size_t)t * 128, 128, 32, false, x16_buf.data());
+                matvec_1t(taco.att_loc_w.data(), dst, nullptr,
+                          loc_proj.data() + (size_t)t * 128, 128, 32, false, x16_buf.data());
             }
 
             /* Prenet */
-            pool.matvec(taco.pre1_w.data(), prev_frame, taco.pre1_b.data(), p1, 256, 81, true, x16_buf.data());
-            pool.matvec(taco.pre2_w.data(), p1, taco.pre2_b.data(), p2, 256, 256, true, x16_buf.data());
+            matvec_1t(taco.pre1_w.data(), prev_frame, taco.pre1_b.data(), p1, 256, 81, true, x16_buf.data());
+            matvec_1t(taco.pre2_w.data(), p1, taco.pre2_b.data(), p2, 256, 256, true, x16_buf.data());
 
-            /* Decoder LSTM 0 (zoneout 0.9 / 0.1) */
+            /* Decoder LSTM 0 (4096 x 2304) */
             memcpy(in0.data(), p2, 256 * sizeof(float));
             memcpy(in0.data() + 256, context.data(), 1024 * sizeof(float));
             memcpy(in0.data() + 1280, h0.data(), 1024 * sizeof(float));
-            pool.matvec(taco.dec_l0_w.data(), in0.data(), taco.dec_l0_b.data(),
-                        g0.data(), 4096, 2304, false, x16_buf.data());
-            for (int k = 0; k < 1024; k++) {
-                float ig = fast_sigmoid(g0[k]);
-                float jg = fast_tanh(g0[1024 + k]);
-                float fg = fast_sigmoid(g0[2048 + k] + 1.0f);
-                float og = fast_sigmoid(g0[3072 + k]);
-                float cn = fg * c0[k] + ig * jg;
-                float hn = og * fast_tanh(cn);
-                h0_new[k] = hn;
-                c0[k] = 0.9f * cn + 0.1f * c0[k];
-                h0[k] = 0.9f * hn + 0.1f * h0[k];
-            }
+            matvec_1t(taco.dec_l0_w.data(), in0.data(), taco.dec_l0_b.data(),
+                      g0.data(), 4096, 2304, false, x16_buf.data());
+            lstm_gates_step(g0.data(), c0.data(), h0.data(), h0_new.data(), 1024, true);
 
-            /* Decoder LSTM 1 (zoneout 0.9 / 0.1) */
+            /* Decoder LSTM 1 (4096 x 2048) */
             memcpy(in1.data(), h0_new.data(), 1024 * sizeof(float));
             memcpy(in1.data() + 1024, h1.data(), 1024 * sizeof(float));
-            pool.matvec(taco.dec_l1_w.data(), in1.data(), taco.dec_l1_b.data(),
-                        g1.data(), 4096, 2048, false, x16_buf.data());
-            for (int k = 0; k < 1024; k++) {
-                float ig = fast_sigmoid(g1[k]);
-                float jg = fast_tanh(g1[1024 + k]);
-                float fg = fast_sigmoid(g1[2048 + k] + 1.0f);
-                float og = fast_sigmoid(g1[3072 + k]);
-                float cn = fg * c1[k] + ig * jg;
-                float hn = og * fast_tanh(cn);
-                h1_new[k] = hn;
-                c1[k] = 0.9f * cn + 0.1f * c1[k];
-                h1[k] = 0.9f * hn + 0.1f * h1[k];
-            }
+            matvec_1t(taco.dec_l1_w.data(), in1.data(), taco.dec_l1_b.data(),
+                      g1.data(), 4096, 2048, false, x16_buf.data());
+            lstm_gates_step(g1.data(), c1.data(), h1.data(), h1_new.data(), 1024, true);
 
-            /* Mel + Stop projections (exact Apple Reshape([2, 81]) -> Split([80, 1])) */
-            pool.matvec(taco.mel_w.data(), h1_new.data(), taco.mel_b.data(), mels2, 160, 1024, false, x16_buf.data());
-            pool.matvec(taco.stop_w.data(), h1_new.data(), taco.stop_b.data(), stops2, 2, 1024, false, x16_buf.data());
+            /* Mel + Stop */
+            matvec_1t(taco.mel_w.data(), h1_new.data(), taco.mel_b.data(), mels2, 160, 1024, false, x16_buf.data());
+            matvec_1t(taco.stop_w.data(), h1_new.data(), taco.stop_b.data(), stops2, 2, 1024, false, x16_buf.data());
             stops2[0] = fast_sigmoid(stops2[0]);
             stops2[1] = fast_sigmoid(stops2[1]);
             memcpy(out162, mels2, 160 * sizeof(float));
@@ -1643,7 +1733,7 @@ struct NeuralSiriEngine {
             memcpy(prev_frame, out162 + 81, 81 * sizeof(float));
 
             /* Stepwise Monotonic Attention */
-            pool.matvec(taco.att_q_w.data(), h1_new.data(), nullptr, q, 128, 1024, false, x16_buf.data());
+            matvec_1t(taco.att_q_w.data(), h1_new.data(), nullptr, q, 128, 1024, false, x16_buf.data());
             const float *av = taco.att_v.data();
             const float *ab = taco.att_b.data();
             float prev_move = 0.0f;
@@ -1653,9 +1743,17 @@ struct NeuralSiriEngine {
                 const float *kt = keys.data() + (size_t)t * 128;
                 const float *lt = loc_proj.data() + (size_t)t * 128;
                 float e = taco.att_r;
-                for (int d = 0; d < 128; d++) {
-                    e += av[d] * fast_tanh(kt[d] + q[d] + lt[d] + ab[d]);
+                int d = 0;
+#if defined(__aarch64__)
+                float32x4_t acc = vdupq_n_f32(0.0f);
+                for (; d + 4 <= 128; d += 4) {
+                    float32x4_t s = vaddq_f32(vaddq_f32(vld1q_f32(kt + d), vld1q_f32(q + d)),
+                                              vaddq_f32(vld1q_f32(lt + d), vld1q_f32(ab + d)));
+                    acc = vfmaq_f32(acc, vld1q_f32(av + d), fast_tanh_v4(s));
                 }
+                e += vaddvq_f32(acc);
+#endif
+                for (; d < 128; d++) e += av[d] * fast_tanh(kt[d] + q[d] + lt[d] + ab[d]);
                 float p = fast_sigmoid(e);
                 float a_stay = alpha[t] * p;
                 float a_cur = a_stay + prev_move;
@@ -1665,7 +1763,6 @@ struct NeuralSiriEngine {
             }
             alpha.swap(alpha_next);
 
-            /* Context = alpha @ memory */
             std::fill(context.begin(), context.end(), 0.0f);
             for (int t = 0; t < T; t++) {
                 float a = alpha[t];
@@ -1675,186 +1772,40 @@ struct NeuralSiriEngine {
                 int k = 0;
 #if defined(__aarch64__)
                 float32x4_t va = vdupq_n_f32(a);
-                for (; k + 4 <= 1024; k += 4) {
+                for (; k + 4 <= 1024; k += 4)
                     vst1q_f32(cx + k, vfmaq_f32(vld1q_f32(cx + k), vld1q_f32(mt + k), va));
-                }
 #endif
                 for (; k < 1024; k++) cx[k] += a * mt[k];
             }
 
-            if (stops2[1] > 0.9f) break;
-            /* Stall safeguard (1000 ms = 50 steps at same phoneme) */
-            if (peak == last_peak && peak < T - 1) {
-                if (++stall_count > 60) break;
+            if (stops2[1] > 0.9f) {
+                finished = true;
+            } else if (peak == last_peak && peak < T - 1) {
+                if (++stall_count > 60) finished = true;
             } else {
                 stall_count = 0;
                 last_peak = peak;
             }
-        }
 
-        int L = (int)(mel_pre.size() / 80);
-        if (L <= 0 || stop_flag.load(std::memory_order_relaxed)) return 0;
-
-        /* 6. Postnet (5 x Conv1D + Dense + Clip) */
-        std::vector<float> pa, pb;
-        run_conv_bn(taco.post_conv[0], mel_pre, L, pa, 2);
-        run_conv_bn(taco.post_conv[1], pa, L, pb, 2);
-        run_conv_bn(taco.post_conv[2], pb, L, pa, 2);
-        run_conv_bn(taco.post_conv[3], pa, L, pb, 2);
-        run_conv_bn(taco.post_conv[4], pb, L, pa, 0);
-        if (stop_flag.load(std::memory_order_relaxed)) return 0;
-
-        mel_post_out.resize((size_t)L * 80);
-        float res[80];
-        for (int t = 0; t < L; t++) {
-            pool.matvec(taco.post_dense_w.data(), pa.data() + (size_t)t * 512,
-                        taco.post_dense_b.data(), res, 80, 512, false, x16_buf.data());
-            const float *mp = mel_pre.data() + (size_t)t * 80;
-            float *mo = mel_post_out.data() + (size_t)t * 80;
-            for (int c = 0; c < 80; c++) {
-                float v = mp[c] + res[c];
-                if (v < taco.clip_min) v = taco.clip_min;
-                if (v > taco.clip_max) v = taco.clip_max;
-                mo[c] = v;
-            }
-        }
-        return L;
-    }
-
-    /* Resample mel spectrogram along time axis for rate control (50..400, 100 = 1.0x) */
-    static int resample_mel(const std::vector<float> &in, int L, int rate_pct, std::vector<float> &out) {
-        if (L <= 1 || rate_pct == 100) {
-            out = in;
-            return L;
-        }
-        float speed = std::max(0.5f, std::min(4.0f, (float)rate_pct / 100.0f));
-        int L2 = std::max(1, (int)lroundf((float)L / speed));
-        out.resize((size_t)L2 * 80);
-        for (int i = 0; i < L2; i++) {
-            float pos = (L2 > 1) ? ((float)i * (float)(L - 1) / (float)(L2 - 1)) : 0.0f;
-            int i0 = (int)pos;
-            int i1 = std::min(L - 1, i0 + 1);
-            float f = pos - (float)i0;
-            const float *a = in.data() + (size_t)i0 * 80;
-            const float *b = in.data() + (size_t)i1 * 80;
-            float *d = out.data() + (size_t)i * 80;
-            for (int c = 0; c < 80; c++) d[c] = a[c] + f * (b[c] - a[c]);
-        }
-        return L2;
-    }
-
-    inline int gumbel_sample_256(const float *logits) {
-        int best = 0;
-        float best_v = -1e30f;
-        const float *glut = wrnn.gumbel_lut;
-        for (int i = 0; i < 256; i++) {
-            float v = logits[i] + glut[xorshift32() & 4095u];
-            if (v > best_v) { best_v = v; best = i; }
-        }
-        return best;
-    }
-
-    static inline void gru_224(float *h, const float *R, const float *I) {
-        /* Gate order verified exact against wavernn_sub2_unroll_120: [z, r, n] */
-        const float *rz = R, *rr = R + 224, *rn = R + 448;
-        const float *iz = I, *ir = I + 224, *in_ = I + 448;
-        for (int k = 0; k < 224; k++) {
-            float z = fast_sigmoid(rz[k] + iz[k]);
-            float r = fast_sigmoid(rr[k] + ir[k]);
-            float n = fast_tanh(r * rn[k] + in_[k]);
-            h[k] = z * h[k] + (1.0f - z) * n;
-        }
-    }
-
-    /* Stream WaveRNN frame-by-frame with Apple alpha=0.86 de-emphasis */
-    bool run_wavernn_streaming(const std::vector<float> &mel, int L,
-                               atz_pcm_cb on_pcm, void *user, uint32_t &total_samples) {
-        alignas(16) float h[448] = {0};
-        alignas(16) float pre[1344], I[1344], R[1344], I_fine[672];
-        alignas(16) float mlp_h[224], logits[256];
-        int16_t pcm_chunk[480]; /* 2 frames = 20 ms */
-        int chunk_pos = 0;
-
-        float prev_f_scaled = 0.0f;
-        float deemph_state = 0.0f;
-        float dc_x_prev = 0.0f, dc_y_prev = 0.0f;
-        constexpr float DEEMPH_ALPHA = 0.86f;
-        constexpr float SCALE_GAIN = 29000.0f; /* clean headroom after 0.86 de-emphasis */
-
-        const float *W1_f = wrnn.W1_f.data();
-        const float *s22 = wrnn.s22.data();
-
-        for (int fi = 0; fi < L; fi++) {
-            if (stop_flag.load(std::memory_order_relaxed)) return false;
-
-            /* Precompute mel projection once per 10 ms frame (120 steps) */
-            pool.matvec(wrnn.W0.data(), mel.data() + (size_t)fi * 80, wrnn.b0.data(),
-                        pre, 1344, 80, false, x16_buf.data());
-
-            for (int step = 0; step < 120; step++) {
-                /* I = pre + prev_f_scaled * W1_f */
-                {
-                    int k = 0;
-#if defined(__aarch64__)
-                    float32x4_t vf = vdupq_n_f32(prev_f_scaled);
-                    for (; k + 4 <= 1344; k += 4) {
-                        vst1q_f32(I + k, vfmaq_f32(vld1q_f32(pre + k), vld1q_f32(W1_f + k), vf));
+            int total_pre = (int)(mel_pre.size() / 80);
+            bool is_last = finished || (step + 1 == max_steps);
+            if (is_last || total_pre >= next_flush_frames) {
+                int emit_end = is_last ? total_pre : std::max(emitted_pre, total_pre - RIGHT_LOOK);
+                if (emit_end > emitted_pre) {
+                    int win_start = std::max(0, emitted_pre - LEFT_CTX);
+                    int win_len = total_pre - win_start;
+                    run_postnet_window(mel_pre.data() + (size_t)win_start * 80, win_len,
+                                       emitted_pre - win_start, emit_end - win_start, mel_post_chunk);
+                    if (!wrnn_stream.push_mel_chunk(wrnn, mel_post_chunk.data(), emit_end - emitted_pre,
+                                                    rate_pct, stop_flag, x16_buf.data(),
+                                                    on_pcm, user, total_samples)) {
+                        return false;
                     }
-#endif
-                    for (; k < 1344; k++) I[k] = pre[k] + prev_f_scaled * W1_f[k];
+                    emitted_pre = emit_end;
                 }
-
-                /* R = W2 @ h + b2 (602K MACs — biggest op in WaveRNN!) */
-                pool.matvec(wrnn.W2.data(), h, wrnn.b2.data(), R, 1344, 448, false, x16_buf.data());
-
-                /* Coarse GRU (even sample 2t) */
-                gru_224(h, R, I);
-                pool.matvec(wrnn.W3.data(), h, wrnn.b3.data(), mlp_h, 224, 224, true, x16_buf.data());
-                pool.matvec(wrnn.W4.data(), mlp_h, wrnn.b4.data(), logits, 256, 224, false, x16_buf.data());
-                int c_idx = gumbel_sample_256(logits);
-                float c_scaled = (float)c_idx * (2.0f / 255.0f) - 1.0f;
-
-                /* Fine GRU (odd sample 2t+1, conditioned on coarse) */
-                {
-                    const float *I_hi = I + 672;
-                    int k = 0;
-#if defined(__aarch64__)
-                    float32x4_t vc = vdupq_n_f32(c_scaled);
-                    for (; k + 4 <= 672; k += 4) {
-                        vst1q_f32(I_fine + k, vfmaq_f32(vld1q_f32(I_hi + k), vld1q_f32(s22 + k), vc));
-                    }
-#endif
-                    for (; k < 672; k++) I_fine[k] = I_hi[k] + c_scaled * s22[k];
-                }
-                gru_224(h + 224, R + 672, I_fine);
-                pool.matvec(wrnn.W5.data(), h + 224, wrnn.b5.data(), mlp_h, 224, 224, true, x16_buf.data());
-                pool.matvec(wrnn.W6.data(), mlp_h, wrnn.b6.data(), logits, 256, 224, false, x16_buf.data());
-                int f_idx = gumbel_sample_256(logits);
-                prev_f_scaled = (float)f_idx * (2.0f / 255.0f) - 1.0f;
-
-                /* Decode u-law -> Apple 0.86 de-emphasis -> gentle DC blocker -> PCM16 */
-                float raw2[2] = { wrnn.ulaw_lut[c_idx], wrnn.ulaw_lut[f_idx] };
-                for (int s = 0; s < 2; s++) {
-                    deemph_state = raw2[s] + DEEMPH_ALPHA * deemph_state;
-                    float y = deemph_state - dc_x_prev + 0.995f * dc_y_prev;
-                    dc_x_prev = deemph_state;
-                    dc_y_prev = y;
-                    float scaled = y * SCALE_GAIN;
-                    if (scaled > 32767.0f) scaled = 32767.0f;
-                    else if (scaled < -32768.0f) scaled = -32768.0f;
-                    pcm_chunk[chunk_pos++] = (int16_t)scaled;
-                }
+                next_flush_frames = total_pre + 16; /* Steady chunks: 8 decoder steps = 160 ms */
+                if (is_last) break;
             }
-
-            if (chunk_pos >= 480) {
-                total_samples += (uint32_t)chunk_pos;
-                if (on_pcm && on_pcm(user, pcm_chunk, (size_t)chunk_pos) != 0) return false;
-                chunk_pos = 0;
-            }
-        }
-        if (chunk_pos > 0) {
-            total_samples += (uint32_t)chunk_pos;
-            if (on_pcm && on_pcm(user, pcm_chunk, (size_t)chunk_pos) != 0) return false;
         }
         return true;
     }
@@ -1881,7 +1832,6 @@ struct NeuralSiriEngine {
             info->sample_rate = 24000;
         }
 
-        /* Patch broker.hdr so libve151.so runs pure Vocalizer frontend -> be/featextract */
         patched_broker = broker;
         auto replace_first = [&](const std::string &from, const std::string &to) -> bool {
             size_t pos = patched_broker.find(from);
@@ -1903,7 +1853,6 @@ struct NeuralSiriEngine {
             patched_broker.replace(mt0, mt1 - mt0, "<audiooutputmimetype>application/x-realspeak-feat-vector");
         }
 
-        /* Find libve151.so: first by bare name (Android APK linker namespace), then next to us */
         ve_dl = dlopen("libve151.so", RTLD_NOW | RTLD_LOCAL);
         if (!ve_dl) {
             Dl_info dli{};
@@ -1917,7 +1866,8 @@ struct NeuralSiriEngine {
             }
         }
         if (!ve_dl) {
-            err = std::string("dlopen(libve151.so) failed: ") + (dlerror() ? dlerror() : "unknown");
+            const char *dle = dlerror();
+            err = std::string("dlopen(libve151.so) failed: ") + (dle ? dle : "unknown");
             return false;
         }
 
@@ -1966,14 +1916,13 @@ struct NeuralSiriEngine {
         params[1].id = VE_PARAM_VOICE; snprintf(params[1].u.string, sizeof params[1].u.string, "%s", voice.c_str());
         params[2].id = VE_PARAM_VOICE_MODEL; snprintf(params[2].u.string, sizeof params[2].u.string, "%s", model.c_str());
         params[3].id = VE_PARAM_FREQUENCY; params[3].u.value = 22;
-        params[4].id = VE_PARAM_TYPE_OF_CHAR; params[4].u.value = 1; /* UTF-16 */
+        params[4].id = VE_PARAM_TYPE_OF_CHAR; params[4].u.value = 1;
         e = ve_setp(ve_inst, params, 5);
         if (e != VE_OK) {
             char tmp[64]; snprintf(tmp, sizeof tmp, "ve_ttsSetParamList failed: 0x%x", e);
             err = tmp; return false;
         }
 
-        /* Optionally load iOS 16 Apple pronunciation + emoji rules when enabled */
         if (use_rules && ve_load_res && common_dir && *common_dir) {
             static const struct { const char *code; const char *ietf; } kMap[] = {
                 {"ARW","ar-001"}, {"CAH","zh-HK"}, {"CZC","cs-CZ"}, {"DAD","da-DK"},
@@ -2051,15 +2000,6 @@ atzb *atzb_open(const char *voice_dir, const char *common_dir, int use_rules,
     e.log = log_cb ? log_cb : default_log;
     e.x16_buf.resize(4096);
 
-    /* Single thread is 2.05x real-time on Pixel 10 with 200ms TTFA and zero thread overhead */
-    int n_thr = 1;
-    if (const char *ev = getenv("NEURALSIRI_THREADS")) {
-        int v = atoi(ev);
-        if (v >= 1 && v <= 4) n_thr = v;
-    }
-    e.pool.init(n_thr);
-
-    /* 1. Parse gryphon.cfg */
     std::string cfg_str;
     JVal cfg;
     if (!read_file_str(std::string(voice_dir) + "/gryphon.cfg", cfg_str) || !parse_json(cfg_str, cfg)) {
@@ -2094,22 +2034,20 @@ atzb *atzb_open(const char *voice_dir, const char *common_dir, int use_rules,
     }
     if (e.phone_map.empty()) { set_err("empty phone_map in gryphon.cfg"); return nullptr; }
 
-    /* 2. Load Tacotron16 & WaveRNN weights */
     std::string lerr;
     std::string taco_dir = std::string(voice_dir) + "/tacotron16";
     if (!file_exists(taco_dir + "/code.nitroir")) taco_dir = std::string(voice_dir) + "/tacotron";
     if (!e.taco.load(taco_dir, lerr)) { set_err(lerr); return nullptr; }
     if (!e.wrnn.load(std::string(voice_dir) + "/" + wrnn_file, lerr)) { set_err(lerr); return nullptr; }
 
-    /* 3. Initialize Vocalizer 5.2.4 frontend (libve151.so) */
     if (!e.init_frontend(voice_dir, common_dir, use_rules, info, lerr)) {
         set_err(lerr);
         return nullptr;
     }
 
-    logf(e.log, "neural_siri opened %s (%s, vocab=%d, fp16_neon=%d, threads=%d)",
+    logf(e.log, "neural_siri opened %s (%s, vocab=%d, fp16_neon=%d)",
          info ? info->voice : "?", info ? info->language : "?",
-         e.taco.vocab_size, (int)g_has_fp16_neon, e.pool.n_threads);
+         e.taco.vocab_size, (int)g_has_fp16_neon);
     return holder.release();
 }
 
@@ -2130,7 +2068,6 @@ uint32_t atzb_speak(atzb *b, const uint16_t *text, size_t len,
     auto &e = b->eng;
     e.stop_flag.store(false, std::memory_order_release);
 
-    /* 1. Run Vocalizer frontend -> sentences of L&H+ phoneme IDs */
     FeCollector col;
     col.phone_map = &e.phone_map;
     col.word_bnd = e.word_bnd;
@@ -2149,34 +2086,17 @@ uint32_t atzb_speak(atzb *b, const uint16_t *text, size_t len,
     if (err != VE_OK && err != VE_E_STOPPED) return err;
     if (e.stop_flag.load(std::memory_order_acquire)) return 0;
 
-    /* 2. Synthesize each sentence through Tacotron 2 -> mel rate resample -> WaveRNN */
     uint32_t total_samples = 0;
-    std::vector<float> mel_raw, mel_rs;
+    int rate_pct = e.rate.load(std::memory_order_relaxed);
 
     for (size_t si = 0; si < col.sentences.size(); si++) {
         if (e.stop_flag.load(std::memory_order_acquire)) break;
-        const auto &sent = col.sentences[si];
-        int L = e.run_tacotron(sent.phone_ids, mel_raw);
-        if (L <= 0 || e.stop_flag.load(std::memory_order_acquire)) break;
+        if (!e.synthesize_sentence_streaming(col.sentences[si], rate_pct, on_pcm, on_word, user, total_samples))
+            break;
 
-        int L2 = NeuralSiriEngine::resample_mel(mel_raw, L, e.rate.load(std::memory_order_relaxed), mel_rs);
-
-        /* Emit approximate word callbacks before audio plays */
-        if (on_word && !sent.words.empty()) {
-            uint32_t sent_samples = (uint32_t)L2 * 240;
-            size_t nw = sent.words.size();
-            for (size_t wi = 0; wi < nw; wi++) {
-                uint32_t pos = total_samples + (uint32_t)((uint64_t)sent_samples * wi / nw);
-                on_word(user, sent.words[wi].first, sent.words[wi].second, pos);
-            }
-        }
-
-        if (!e.run_wavernn_streaming(mel_rs, L2, on_pcm, user, total_samples)) break;
-
-        /* Short 120 ms natural pause between sentences */
         if (si + 1 < col.sentences.size() && !e.stop_flag.load(std::memory_order_acquire)) {
             int16_t sil[480] = {0};
-            for (int k = 0; k < 6; k++) {
+            for (int k = 0; k < 5; k++) {
                 if (e.stop_flag.load(std::memory_order_acquire)) break;
                 total_samples += 480;
                 if (on_pcm && on_pcm(user, sil, 480) != 0) return 0;

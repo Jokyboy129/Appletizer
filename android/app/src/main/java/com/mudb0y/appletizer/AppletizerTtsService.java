@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AppletizerTtsService extends TextToSpeechService {
     private static final String TAG = "Appletizer";
@@ -41,6 +42,10 @@ public class AppletizerTtsService extends TextToSpeechService {
     private final LinkedHashMap<String, SpeechEngine> engines = new LinkedHashMap<>(4, 0.75f, true);
     private volatile SpeechEngine speaking;
     private String[] currentLanguage = {"eng", "USA", ""};
+    /** Voice IDs returned by onGetDefaultVoiceNameFor (for apps using system default). */
+    private final Set<String> handedOutDefaults = ConcurrentHashMap.newKeySet();
+    /** Voice IDs explicitly chosen by a client via TextToSpeech.setVoice() -> onLoadVoice(). */
+    private final Set<String> explicitlyLoadedVoices = ConcurrentHashMap.newKeySet();
 
     private final BroadcastReceiver controlReceiver = new BroadcastReceiver() {
         @Override
@@ -204,14 +209,20 @@ public class AppletizerTtsService extends TextToSpeechService {
 
     @Override
     public int onLoadVoice(String name) {
-        return store.find(name) != null ? TextToSpeech.SUCCESS : TextToSpeech.ERROR;
+        VoiceStore.Voice v = store.find(name);
+        if (v == null) return TextToSpeech.ERROR;
+        explicitlyLoadedVoices.add(v.id());
+        currentLanguage = iso3Triple(v.language);
+        return TextToSpeech.SUCCESS;
     }
 
     @Override
     public String onGetDefaultVoiceNameFor(String lang, String country, String variant) {
         Object[] m = store.match(lang, country);
         VoiceStore.Voice v = m == null ? null : store.best((String) m[0]);
-        return v == null ? null : v.id();
+        if (v == null) return null;
+        handedOutDefaults.add(v.id());
+        return v.id();
     }
 
     @Override
@@ -229,19 +240,22 @@ public class AppletizerTtsService extends TextToSpeechService {
             v = store.find(explicit);
         }
         if (v == null) {
-            // Always resolve the user's currently selected voice for this language so
-            // switching voices in Appletizer takes effect immediately even when the
-            // screen reader keeps passing the old cached default voice name.
-            String lang = null;
-            Object[] m = store.match(request.getLanguage(), request.getCountry());
-            if (m != null && (Integer) m[1] == TextToSpeech.LANG_COUNTRY_AVAILABLE) {
-                lang = (String) m[0];
+            VoiceStore.Voice reqVoice = store.find(request.getVoiceName());
+            if (reqVoice != null) {
+                // Honor voices explicitly selected by external apps (e.g. SReader via setVoice).
+                // Only redirect if the voice name was handed out by onGetDefaultVoiceNameFor
+                // (not explicitly loaded via onLoadVoice) and the user has since changed
+                // Appletizer's default voice for that language.
+                VoiceStore.Voice curBest = store.best(reqVoice.language);
+                boolean isStaleDefault = curBest != null
+                        && !reqVoice.id().equals(curBest.id())
+                        && handedOutDefaults.contains(reqVoice.id())
+                        && !explicitlyLoadedVoices.contains(reqVoice.id());
+                v = isStaleDefault ? curBest : reqVoice;
             } else {
-                VoiceStore.Voice reqVoice = store.find(request.getVoiceName());
-                if (reqVoice != null) lang = reqVoice.language;
-                else if (m != null) lang = (String) m[0];
+                Object[] m = store.match(request.getLanguage(), request.getCountry());
+                if (m != null) v = store.best((String) m[0]);
             }
-            if (lang != null) v = store.best(lang);
         }
         if (v == null) {
             cb.error(TextToSpeech.ERROR_INVALID_REQUEST);
@@ -331,7 +345,8 @@ public class AppletizerTtsService extends TextToSpeechService {
 
     private static Voice toAndroid(VoiceStore.Voice v) {
         Set<String> features = new HashSet<>();
-        int quality = ("premium".equals(v.footprint) || "siri".equals(v.footprint)) ? Voice.QUALITY_VERY_HIGH
+        int quality = ("premium".equals(v.footprint) || "siri".equals(v.footprint) || "neural".equals(v.footprint))
+                ? Voice.QUALITY_VERY_HIGH
                 : "enhanced".equals(v.footprint) ? Voice.QUALITY_HIGH
                 : Voice.QUALITY_NORMAL;
         int latency = "compact".equals(v.footprint) ? Voice.LATENCY_LOW : Voice.LATENCY_NORMAL;
