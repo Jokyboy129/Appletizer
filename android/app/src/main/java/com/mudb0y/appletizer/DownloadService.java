@@ -28,6 +28,8 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,6 +41,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.CRC32;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
@@ -145,6 +148,14 @@ public class DownloadService extends Service {
         State s = states.get(key);
         File archive = new File(getCacheDir(), key + (p.url.endsWith(".pkg") ? ".pkg" : ".zip"));
         try {
+            if (p.gen == VoiceStore.NEURAL_SIRI) {
+                s.phase = Phase.DOWNLOADING;
+                changed();
+                downloadAndInstallNeuralSiri(key, p, s);
+                states.remove(key);
+                finished(getString(R.string.notif_installed, label(p)));
+                return;
+            }
             s.phase = Phase.DOWNLOADING;
             changed();
             download(key, p, archive, s);
@@ -320,6 +331,346 @@ public class DownloadService extends Service {
         for (int i = 0; i < p.names.length; i++) {
             GryphonEngine.forgetSafety(this, VoiceStore.Voice.voiceId(
                     p.language, p.names[i], p.footprints[i], p.gen));
+        }
+    }
+
+    private static final class RemoteZipEntry {
+        final String rel;
+        final int method;
+        final long crc32, compSize, uncompSize, localOff;
+        final int nameLen, extraLen;
+
+        RemoteZipEntry(String rel, int method, long crc32, long compSize, long uncompSize,
+                       long localOff, int nameLen, int extraLen) {
+            this.rel = rel;
+            this.method = method;
+            this.crc32 = crc32;
+            this.compSize = compSize;
+            this.uncompSize = uncompSize;
+            this.localOff = localOff;
+            this.nameLen = nameLen;
+            this.extraLen = extraLen;
+        }
+    }
+
+    private static boolean wantNeuralMember(String name) {
+        if (name.endsWith("/") || !name.startsWith("AssetData/")) return false;
+        String rel = name.substring("AssetData/".length());
+        if (rel.isEmpty() || rel.contains("..")) return false;
+        if (rel.equals("gryphon.cfg") || rel.equals("broker.hdr") || rel.equals("broker.hdr.asset"))
+            return true;
+        if (rel.startsWith("tacotron16/")) return true;
+        if (rel.startsWith("wavernn_h448")
+                && (rel.endsWith(".weights") || rel.endsWith(".net") || rel.endsWith(".shape")))
+            return true;
+        return rel.startsWith("clc_") || rel.startsWith("udct_")
+                || rel.startsWith("rlst_") || rel.startsWith("uselect_");
+    }
+
+    private static int u16le(byte[] b, int off) {
+        return (b[off] & 0xFF) | ((b[off + 1] & 0xFF) << 8);
+    }
+
+    private static long u32le(byte[] b, int off) {
+        return (b[off] & 0xFFL) | ((b[off + 1] & 0xFFL) << 8)
+                | ((b[off + 2] & 0xFFL) << 16) | ((b[off + 3] & 0xFFL) << 24);
+    }
+
+    private byte[] fetchRangeBytes(String urlStr, long start, long end, String key) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection();
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("Range", "bytes=" + start + "-" + end);
+        try {
+            int code = c.getResponseCode();
+            if (code != HttpURLConnection.HTTP_PARTIAL && code != HttpURLConnection.HTTP_OK) {
+                throw new IOException("Apple's server answered " + code);
+            }
+            ByteArrayOutputStream baos = new ByteArrayOutputStream((int) Math.min(1 << 20, end - start + 1));
+            byte[] buf = new byte[1 << 15];
+            try (InputStream in = c.getInputStream()) {
+                for (int n; (n = in.read(buf)) > 0; ) {
+                    if (cancelled.contains(key)) throw new IOException("cancelled");
+                    baos.write(buf, 0, n);
+                }
+            }
+            return baos.toByteArray();
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static void readExact(InputStream in, byte[] dst, int len, String key) throws IOException {
+        int off = 0;
+        while (off < len) {
+            if (cancelled.contains(key)) throw new IOException("cancelled");
+            int n = in.read(dst, off, len - off);
+            if (n < 0) throw new EOFException("unexpected EOF in range stream");
+            off += n;
+        }
+    }
+
+    private static void skipExact(InputStream in, long n, String key) throws IOException {
+        byte[] tmp = new byte[4096];
+        long rem = n;
+        while (rem > 0) {
+            if (cancelled.contains(key)) throw new IOException("cancelled");
+            int got = in.read(tmp, 0, (int) Math.min(tmp.length, rem));
+            if (got < 0) throw new EOFException("unexpected EOF skipping local header");
+            rem -= got;
+        }
+    }
+
+    private static void extractEntryStream(InputStream compStream, RemoteZipEntry e, File outFile,
+                                           String key, byte[] buf) throws IOException {
+        File parent = outFile.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
+            throw new IOException("cannot create " + parent);
+        }
+        CRC32 crc = new CRC32();
+        long written = 0;
+        if (e.method == 0) {
+            try (OutputStream out = new FileOutputStream(outFile)) {
+                long rem = e.compSize;
+                while (rem > 0) {
+                    if (cancelled.contains(key)) throw new IOException("cancelled");
+                    int n = compStream.read(buf, 0, (int) Math.min(buf.length, rem));
+                    if (n < 0) throw new EOFException("truncated stored entry " + e.rel);
+                    out.write(buf, 0, n);
+                    crc.update(buf, 0, n);
+                    rem -= n;
+                    written += n;
+                }
+            }
+        } else if (e.method == 8) {
+            InputStream bounded = new InputStream() {
+                long rem = e.compSize;
+                @Override public int read() throws IOException {
+                    if (rem <= 0) return -1;
+                    int b = compStream.read();
+                    if (b >= 0) rem--;
+                    return b;
+                }
+                @Override public int read(byte[] b, int off, int len) throws IOException {
+                    if (rem <= 0) return -1;
+                    int n = compStream.read(b, off, (int) Math.min(len, rem));
+                    if (n > 0) rem -= n;
+                    return n;
+                }
+            };
+            Inflater inf = new Inflater(true);
+            try (InflaterInputStream iis = new InflaterInputStream(bounded, inf, 1 << 15);
+                 OutputStream out = new FileOutputStream(outFile)) {
+                for (int n; (n = iis.read(buf)) > 0; ) {
+                    if (cancelled.contains(key)) throw new IOException("cancelled");
+                    out.write(buf, 0, n);
+                    crc.update(buf, 0, n);
+                    written += n;
+                }
+            } finally {
+                inf.end();
+            }
+        } else {
+            throw new IOException("unsupported zip method " + e.method + " for " + e.rel);
+        }
+        if (written != e.uncompSize || crc.getValue() != e.crc32) {
+            throw new IOException("corrupted entry " + e.rel);
+        }
+    }
+
+    /**
+     * Selectively downloads only the Neural Siri components (~65 MB instead of ~417 MB)
+     * from Apple's MobileAsset ZIP via HTTP Range requests on the ZIP Central Directory.
+     */
+    private void downloadAndInstallNeuralSiri(String key, VoiceStore.Pack p, State s) throws IOException {
+        long zipSize = p.zipBytes;
+        if (zipSize <= 0) {
+            HttpURLConnection hc = (HttpURLConnection) new URL(p.url).openConnection();
+            hc.setRequestMethod("HEAD");
+            hc.setConnectTimeout(20000);
+            hc.setReadTimeout(20000);
+            try {
+                zipSize = hc.getContentLengthLong();
+            } finally {
+                hc.disconnect();
+            }
+        }
+        if (zipSize <= 22) throw new IOException("invalid remote zip size");
+
+        long tailStart = Math.max(0, zipSize - 65558);
+        byte[] tail = fetchRangeBytes(p.url, tailStart, zipSize - 1, key);
+        int eocd = -1;
+        for (int i = tail.length - 22; i >= 0; i--) {
+            if (tail[i] == 0x50 && tail[i + 1] == 0x4B && tail[i + 2] == 0x05 && tail[i + 3] == 0x06) {
+                eocd = i;
+                break;
+            }
+        }
+        if (eocd < 0) throw new IOException("remote zip missing EOCD");
+        long cdSize = u32le(tail, eocd + 12);
+        long cdOff = u32le(tail, eocd + 16);
+        byte[] cd = fetchRangeBytes(p.url, cdOff, cdOff + cdSize - 1, key);
+
+        List<RemoteZipEntry> entries = new ArrayList<>();
+        long totalComp = 0;
+        int pos = 0;
+        while (pos + 46 <= cd.length && cd[pos] == 0x50 && cd[pos + 1] == 0x4B
+                && cd[pos + 2] == 0x01 && cd[pos + 3] == 0x02) {
+            int method = u16le(cd, pos + 10);
+            long crc32 = u32le(cd, pos + 16);
+            long comp = u32le(cd, pos + 20);
+            long uncomp = u32le(cd, pos + 24);
+            int nl = u16le(cd, pos + 28);
+            int el = u16le(cd, pos + 30);
+            int cl = u16le(cd, pos + 32);
+            long loff = u32le(cd, pos + 42);
+            String name = new String(cd, pos + 46, nl, StandardCharsets.UTF_8);
+            pos += 46 + nl + el + cl;
+            if (wantNeuralMember(name)) {
+                String rel = name.substring("AssetData/".length());
+                if (rel.equals("broker.hdr.asset")) rel = "broker.hdr";
+                entries.add(new RemoteZipEntry(rel, method, crc32, comp, uncomp, loff, nl, el));
+                totalComp += comp;
+            }
+        }
+        if (entries.isEmpty() || totalComp <= 0) {
+            throw new IOException("no neural voice data found in Apple package");
+        }
+        entries.sort(Comparator.comparingLong(e -> e.localOff));
+
+        File dest = store.packDir(p);
+        File tmp = new File(dest.getPath() + ".tmp");
+        VoiceStore.deleteTree(tmp);
+        if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
+        String tmpCanonical = tmp.getCanonicalPath();
+
+        long[] doneComp = {0};
+        int[] lastShown = {-1};
+        byte[] buf = new byte[1 << 16];
+        byte[] lh = new byte[30];
+
+        Runnable updateProgress = () -> {
+            int pct = (int) Math.min(99, doneComp[0] * 100 / totalComp);
+            if (pct != s.percent) {
+                s.percent = pct;
+                changed();
+            }
+            if (pct / 5 != lastShown[0]) {
+                lastShown[0] = pct / 5;
+                nm.notify(ONGOING_ID, progress(label(p), getString(R.string.notif_downloading, label(p)), pct));
+            }
+        };
+
+        try {
+            int idx = 0;
+            while (idx < entries.size()) {
+                if (cancelled.contains(key)) throw new IOException("cancelled");
+                RemoteZipEntry first = entries.get(idx);
+                if (first.compSize >= (1 << 20)) {
+                    /* Stream large entries (>= 1 MB) directly from HTTP to disk */
+                    File outFile = new File(tmp, first.rel);
+                    if (!outFile.getCanonicalPath().startsWith(tmpCanonical + File.separator)) {
+                        throw new IOException("bad path in pack");
+                    }
+                    long reqEnd = Math.min(zipSize - 1,
+                            first.localOff + 30 + first.nameLen + Math.max(first.extraLen, 1024) + first.compSize);
+                    HttpURLConnection c = (HttpURLConnection) new URL(p.url).openConnection();
+                    c.setConnectTimeout(20000);
+                    c.setReadTimeout(30000);
+                    c.setRequestProperty("Range", "bytes=" + first.localOff + "-" + reqEnd);
+                    try {
+                        int code = c.getResponseCode();
+                        if (code != HttpURLConnection.HTTP_PARTIAL && code != HttpURLConnection.HTTP_OK) {
+                            throw new IOException("Apple's server answered " + code);
+                        }
+                        try (InputStream rawIn = c.getInputStream()) {
+                            readExact(rawIn, lh, 30, key);
+                            if (lh[0] != 0x50 || lh[1] != 0x4B || lh[2] != 0x03 || lh[3] != 0x04) {
+                                throw new IOException("bad local header for " + first.rel);
+                            }
+                            int lnl = u16le(lh, 26);
+                            int lel = u16le(lh, 28);
+                            skipExact(rawIn, lnl + lel, key);
+                            InputStream tracked = new InputStream() {
+                                @Override public int read() throws IOException {
+                                    int b = rawIn.read();
+                                    if (b >= 0) { doneComp[0]++; updateProgress.run(); }
+                                    return b;
+                                }
+                                @Override public int read(byte[] b, int off, int len) throws IOException {
+                                    int n = rawIn.read(b, off, len);
+                                    if (n > 0) { doneComp[0] += n; updateProgress.run(); }
+                                    return n;
+                                }
+                            };
+                            extractEntryStream(tracked, first, outFile, key, buf);
+                        }
+                    } finally {
+                        c.disconnect();
+                    }
+                    idx++;
+                } else {
+                    /* Coalesce nearby small entries (< 1 MB) into one Range request */
+                    int j = idx;
+                    long batchStart = first.localOff;
+                    long batchEnd = Math.min(zipSize - 1,
+                            first.localOff + 30 + first.nameLen + Math.max(first.extraLen, 512) + first.compSize);
+                    while (j + 1 < entries.size()) {
+                        RemoteZipEntry nxt = entries.get(j + 1);
+                        if (nxt.compSize >= (1 << 20)) break;
+                        long nxtEnd = Math.min(zipSize - 1,
+                                nxt.localOff + 30 + nxt.nameLen + Math.max(nxt.extraLen, 512) + nxt.compSize);
+                        if (nxt.localOff - batchEnd > (128 << 10)) break;
+                        if (nxtEnd - batchStart > (4 << 20)) break;
+                        batchEnd = Math.max(batchEnd, nxtEnd);
+                        j++;
+                    }
+                    byte[] batch = fetchRangeBytes(p.url, batchStart, batchEnd, key);
+                    for (int k = idx; k <= j; k++) {
+                        RemoteZipEntry e = entries.get(k);
+                        File outFile = new File(tmp, e.rel);
+                        if (!outFile.getCanonicalPath().startsWith(tmpCanonical + File.separator)) {
+                            throw new IOException("bad path in pack");
+                        }
+                        int off = (int) (e.localOff - batchStart);
+                        if (off < 0 || off + 30 > batch.length
+                                || batch[off] != 0x50 || batch[off + 1] != 0x4B
+                                || batch[off + 2] != 0x03 || batch[off + 3] != 0x04) {
+                            throw new IOException("bad local header for " + e.rel);
+                        }
+                        int lnl = u16le(batch, off + 26);
+                        int lel = u16le(batch, off + 28);
+                        int dataOff = off + 30 + lnl + lel;
+                        if (dataOff + e.compSize > batch.length) {
+                            throw new IOException("truncated batch entry " + e.rel);
+                        }
+                        extractEntryStream(new ByteArrayInputStream(batch, dataOff, (int) e.compSize),
+                                e, outFile, key, buf);
+                        doneComp[0] += e.compSize;
+                        updateProgress.run();
+                    }
+                    idx = j + 1;
+                }
+            }
+
+            s.phase = Phase.INSTALLING;
+            changed();
+            nm.notify(ONGOING_ID, progress(label(p), getString(R.string.notif_installing, label(p)), -1));
+
+            File broker = new File(tmp, "broker.hdr");
+            File cfg = new File(tmp, "gryphon.cfg");
+            File nitro = new File(tmp, "tacotron16/code.nitroir");
+            File wrnn = new File(tmp, "wavernn_h448_s0.0_fp32.sub2.gumbel.16.espresso.weights");
+            if (!broker.isFile() || !cfg.isFile() || !nitro.isFile() || nitro.length() == 0
+                    || !wrnn.isFile() || wrnn.length() == 0) {
+                throw new IOException("downloaded neural voice is incomplete");
+            }
+            AppletizerTtsService.evict(this, p);
+            VoiceStore.deleteTree(dest);
+            if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp);
+        } catch (IOException ex) {
+            VoiceStore.deleteTree(tmp);
+            throw ex;
         }
     }
 

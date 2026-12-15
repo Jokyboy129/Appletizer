@@ -45,6 +45,7 @@ final class VoiceStore {
         }
     }
 
+    static final Generation NEURAL_SIRI = new Generation("neuralsiri", "libneuralsiri.so", "siri-neural", R.string.era_neuralsiri);
     static final Generation GRYPHON = new Generation("gryphon", "libsiritts.so", "gryphon", R.string.era_gryphon);
     static final Generation VE2 = new Generation("ve2", "libve2.so", "ios16", R.string.era_ve2);
     static final Generation KONA = new Generation("kona", "libeci.so", "eloquence", R.string.era_kona);
@@ -63,7 +64,7 @@ final class VoiceStore {
     static final Generation VMOBILE = new Generation("vmobile", "libvmobile.so", "ios4", R.string.era_vmobile);
     /** Newest first, which is also the order voices are listed in. */
     static final List<Generation> GENERATIONS = Arrays.asList(
-            GRYPHON, VE2, KONA, MACINTALK, MACINTALK_PRO_ES, MACINTALK2, MACINTALK1,
+            NEURAL_SIRI, GRYPHON, VE2, KONA, MACINTALK, MACINTALK_PRO_ES, MACINTALK2, MACINTALK1,
             VE151, MAC1011, VE131, MAC109, VAUTO, MAC108, MAC107, VMOBILE);
 
     static boolean isStandaloneEngine(Generation g) {
@@ -71,7 +72,7 @@ final class VoiceStore {
     }
 
     static boolean hideFootprint(Generation g) {
-        return g == GRYPHON || isStandaloneEngine(g);
+        return g == NEURAL_SIRI || g == GRYPHON || isStandaloneEngine(g);
     }
 
     static Generation generation(String id) {
@@ -140,6 +141,13 @@ final class VoiceStore {
                 File adat = new File(dir, "adat");
                 return adat.isFile() && adat.length() > 0;
             }
+            if (gen == NEURAL_SIRI) {
+                File cfg = new File(dir, "gryphon.cfg");
+                File nitro = new File(dir, "tacotron16/code.nitroir");
+                File wrnn = new File(dir, "wavernn_h448_s0.0_fp32.sub2.gumbel.16.espresso.weights");
+                return cfg.isFile() && nitro.isFile() && nitro.length() > 0
+                        && wrnn.isFile() && wrnn.length() > 0;
+            }
             return true;
         }
 
@@ -154,7 +162,7 @@ final class VoiceStore {
     static final class Pack {
         final Generation gen;
         final String language, name, url, sha1;
-        final long bytes, unpacked;
+        final long bytes, unpacked, zipBytes;
         final String[] folders, names, footprints;
         final String gryphonId, routeLang, routeVoice;
         final boolean promptSafe, deletePhrs;
@@ -167,6 +175,7 @@ final class VoiceStore {
             sha1 = o.getString("sha1");
             bytes = o.getLong("bytes");
             unpacked = o.getLong("unpacked");
+            zipBytes = o.optLong("zipBytes", bytes);
             gryphonId = o.optString("gryphonId", null);
             routeLang = o.optString("routeLang", null);
             routeVoice = o.optString("routeVoice", null);
@@ -356,7 +365,7 @@ final class VoiceStore {
     }
 
     File commonDir(Generation g) {
-        return new File(root, (g == MAC1011 ? VE151 : g).id + "/common");
+        return new File(root, (g == MAC1011 || g == NEURAL_SIRI ? VE151 : g).id + "/common");
     }
 
     File packDir(Pack p) {
@@ -370,6 +379,12 @@ final class VoiceStore {
             if (p.gen == GRYPHON) {
                 File adat = new File(d, "adat");
                 if (!adat.isFile() || adat.length() == 0) return false;
+            } else if (p.gen == NEURAL_SIRI) {
+                File cfg = new File(d, "gryphon.cfg");
+                File nitro = new File(d, "tacotron16/code.nitroir");
+                File wrnn = new File(d, "wavernn_h448_s0.0_fp32.sub2.gumbel.16.espresso.weights");
+                if (!cfg.isFile() || !nitro.isFile() || nitro.length() == 0
+                        || !wrnn.isFile() || wrnn.length() == 0) return false;
             }
         }
         return true;
@@ -568,7 +583,7 @@ final class VoiceStore {
             prepareGryphon(v);
             return;
         }
-        Generation cg = v.gen == MAC1011 ? VE151 : v.gen;
+        Generation cg = (v.gen == MAC1011 || v.gen == NEURAL_SIRI) ? VE151 : v.gen;
         String commonAsset = "voices/" + cg.id + "/common";
         String[] commonFiles = app.getAssets().list(commonAsset);
         if (commonFiles != null && commonFiles.length > 0)

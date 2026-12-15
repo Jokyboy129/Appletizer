@@ -243,7 +243,122 @@ def mac_packs():
         return [pack for _, pack in latest.values()]
 
 
+GRYPHON_CATALOG = (
+    "https://mesu.apple.com/assets/com_apple_MobileAsset_VoiceServices_GryphonVoice/"
+    "com_apple_MobileAsset_VoiceServices_GryphonVoice.xml"
+)
+NEURAL_DISPLAY = {
+    "chenghan": "Cheng-Han", "hoyin": "Ho-Yin", "jinsoo": "Jin-Soo",
+    "kayan": "Ka-Yan", "limu": "Li-Mu", "linfei": "Lin-Fei",
+    "minji": "Min-Ji", "oren": "O-Ren", "shufen": "Shu-Fen",
+}
+
+
+def neural_want_member(name):
+    if name.endswith("/") or not name.startswith("AssetData/"):
+        return False
+    rel = name[len("AssetData/"):]
+    if rel in ("gryphon.cfg", "broker.hdr", "broker.hdr.asset"):
+        return True
+    if rel.startswith("tacotron16/"):
+        return True
+    if rel.startswith("wavernn_h448") and (
+        rel.endswith(".weights") or rel.endswith(".net") or rel.endswith(".shape")
+    ):
+        return True
+    if rel.startswith(("clc_", "udct_", "rlst_", "uselect_")):
+        return True
+    return False
+
+
+def neuralsiri_packs():
+    import concurrent.futures
+
+    with urllib.request.urlopen(GRYPHON_CATALOG, timeout=60) as r:
+        assets = plistlib.loads(r.read()).get("Assets", [])
+    best = {}
+    for a in assets:
+        if a.get("Type") != "neural":
+            continue
+        langs = a.get("LanguagesCompatibility") or []
+        name = a.get("Name")
+        if not langs or not name:
+            continue
+        lang = langs[0].replace("_", "-")
+        key = (lang, name.lower())
+        cv = a.get("_CompatibilityVersion", 0)
+        if key not in best or cv > best[key].get("_CompatibilityVersion", 0):
+            best[key] = a
+
+    def inspect(item):
+        (lang, raw_name), a = item
+        zurl = a["__BaseURL"] + a["__RelativePath"]
+        zsize = a["_DownloadSize"]
+        tail = get(zurl, max(0, zsize - 65558), zsize - 1)
+        eocd = tail.rfind(b"PK\x05\x06")
+        if eocd < 0:
+            return None
+        cd_size, cd_off = struct.unpack_from("<II", tail, eocd + 12)
+        cd = get(zurl, cd_off, cd_off + cd_size - 1)
+        pos = 0
+        sel_comp = 0
+        sel_uncomp = 0
+        has_t16 = has_wrnn = has_cfg = has_broker = has_clc = has_uselect = False
+        while pos < len(cd) and cd[pos:pos + 4] == b"PK\x01\x02":
+            comp, uncomp, nl, el, cl = struct.unpack_from("<IIHHH", cd, pos + 20)
+            mname = cd[pos + 46:pos + 46 + nl].decode("utf-8", "replace")
+            pos += 46 + nl + el + cl
+            if neural_want_member(mname):
+                sel_comp += comp
+                sel_uncomp += uncomp
+                if mname == "AssetData/tacotron16/code.nitroir":
+                    has_t16 = True
+                elif mname.endswith("wavernn_h448_s0.0_fp32.sub2.gumbel.16.espresso.weights"):
+                    has_wrnn = True
+                elif mname == "AssetData/gryphon.cfg":
+                    has_cfg = True
+                elif mname in ("AssetData/broker.hdr", "AssetData/broker.hdr.asset"):
+                    has_broker = True
+                elif mname.startswith("AssetData/clc_"):
+                    has_clc = True
+                elif mname.startswith("AssetData/uselect_"):
+                    has_uselect = True
+        if not (has_t16 and has_wrnn and has_cfg and has_broker and has_clc and has_uselect):
+            return None
+        display = NEURAL_DISPLAY.get(raw_name, raw_name.capitalize())
+        return {
+            "engine": "neuralsiri",
+            "language": lang,
+            "name": display,
+            "voices": [{
+                "folder": "",
+                "name": display,
+                "model": "neuralsiri",
+                "footprint": "siri",
+            }],
+            "url": zurl,
+            "bytes": sel_comp,
+            "unpacked": sel_uncomp,
+            "zipBytes": zsize,
+            "sha1": "",
+        }
+
+    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        out = [p for p in ex.map(inspect, sorted(best.items())) if p]
+    return out
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--merge-neuralsiri":
+        out_path = sys.argv[2]
+        packs = [p for p in json.load(open(out_path, encoding="utf-8"))["packs"] if p.get("engine") != "neuralsiri"]
+        ns = neuralsiri_packs()
+        packs.extend(ns)
+        packs.sort(key=lambda p: (p["language"], p["engine"], p["name"],
+                                  FOOTPRINT_ORDER.get(p["voices"][0]["footprint"], 9)))
+        json.dump({"packs": packs}, open(out_path, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        print(f"make-catalog: merged {len(ns)} Neural Siri packs ({len(packs)} total)")
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--merge-mac":
         out_path = sys.argv[2]
         packs = [p for p in json.load(open(out_path))["packs"] if p.get("engine") not in MAC_ERAS.values()]

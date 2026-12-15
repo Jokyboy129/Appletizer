@@ -144,6 +144,23 @@ android-arm64)
         -lm -o "$libs/liboutspoken.so" ;;
 esac
 
+# Apple iOS 13-15 Neural Siri (Tacotron 2 + Subscale-2 WaveRNN + libve151.so frontend).
+echo "build-engine: building libneuralsiri.so for $target"
+ns_cxxflags=(-std=c++17 -O3 -fPIC -shared -Wall -Wextra -I"$root/native")
+case $target in
+linux-arm64)
+    aarch64-unknown-linux-gnu-g++ "${ns_cxxflags[@]}" "$root/native/neural_siri.cpp" \
+        -Wl,--version-script="$root/native/vauto/exports.map" -Wl,--gc-sections \
+        -Wl,-soname,libneuralsiri.so -Wl,-z,max-page-size=16384 \
+        -lm -ldl -lpthread -o "$libs/libneuralsiri.so" ;;
+android-arm64)
+    "$ndk_bin/aarch64-linux-android26-clang++" "${ns_cxxflags[@]}" "$root/native/neural_siri.cpp" \
+        -static-libstdc++ \
+        -Wl,--version-script="$root/native/vauto/exports.map" -Wl,--gc-sections \
+        -Wl,-soname,libneuralsiri.so -Wl,-z,max-page-size=16384 -Wl,-s \
+        -lm -ldl -o "$libs/libneuralsiri.so" ;;
+esac
+
 if [ "$target" = linux-arm64 ]; then
     $cc -O2 -Wall -Wextra -o "$out/vesay" "$root/native/vesay.c" "$root/native/engine.c" \
         -Wl,-rpath,'$ORIGIN' -ldl -lpthread

@@ -293,10 +293,10 @@ public class AppletizerTtsService extends TextToSpeechService {
         synchronized (engines) {
             SpeechEngine e = engines.get(key);
             if (e != null) return e;
-            // libeci.so keeps process-global thread state and libsiritts.so keeps a
-            // process-global gryphon path, so close any idle engine of the same family
-            // before opening another.
-            if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON) {
+            // libeci.so keeps process-global thread state, libsiritts.so keeps a
+            // process-global gryphon path, and libneuralsiri.so holds ~70 MB of weights,
+            // so close any idle engine of the same family before opening another.
+            if (v.gen == VoiceStore.KONA || v.gen == VoiceStore.GRYPHON || v.gen == VoiceStore.NEURAL_SIRI) {
                 String tagNeedle = "-" + v.gen.tag;
                 Iterator<Map.Entry<String, SpeechEngine>> kit = engines.entrySet().iterator();
                 while (kit.hasNext()) {
