@@ -44,8 +44,6 @@ public class AppletizerTtsService extends TextToSpeechService {
     private String[] currentLanguage = {"eng", "USA", ""};
     /** Voice IDs returned by onGetDefaultVoiceNameFor (for apps using system default). */
     private final Set<String> handedOutDefaults = ConcurrentHashMap.newKeySet();
-    /** Voice IDs explicitly chosen by a client via TextToSpeech.setVoice() -> onLoadVoice(). */
-    private final Set<String> explicitlyLoadedVoices = ConcurrentHashMap.newKeySet();
 
     private final BroadcastReceiver controlReceiver = new BroadcastReceiver() {
         @Override
@@ -211,7 +209,6 @@ public class AppletizerTtsService extends TextToSpeechService {
     public int onLoadVoice(String name) {
         VoiceStore.Voice v = store.find(name);
         if (v == null) return TextToSpeech.ERROR;
-        explicitlyLoadedVoices.add(v.id());
         currentLanguage = iso3Triple(v.language);
         return TextToSpeech.SUCCESS;
     }
@@ -243,14 +240,14 @@ public class AppletizerTtsService extends TextToSpeechService {
             VoiceStore.Voice reqVoice = store.find(request.getVoiceName());
             if (reqVoice != null) {
                 // Honor voices explicitly selected by external apps (e.g. SReader via setVoice).
-                // Only redirect if the voice name was handed out by onGetDefaultVoiceNameFor
-                // (not explicitly loaded via onLoadVoice) and the user has since changed
-                // Appletizer's default voice for that language.
+                // Redirect if the voice name was handed out by onGetDefaultVoiceNameFor and the
+                // user has since changed Appletizer's default voice for that language. Do not
+                // treat onLoadVoice() as an override because Android/screen readers also call it
+                // with the default voice returned by onGetDefaultVoiceNameFor().
                 VoiceStore.Voice curBest = store.best(reqVoice.language);
                 boolean isStaleDefault = curBest != null
                         && !reqVoice.id().equals(curBest.id())
-                        && handedOutDefaults.contains(reqVoice.id())
-                        && !explicitlyLoadedVoices.contains(reqVoice.id());
+                        && handedOutDefaults.contains(reqVoice.id());
                 v = isStaleDefault ? curBest : reqVoice;
             } else {
                 Object[] m = store.match(request.getLanguage(), request.getCountry());

@@ -259,7 +259,7 @@ final class VoiceStore {
     private final List<Pack> packs = new ArrayList<>();
     private final SharedPreferences defaults;
     private final File prefsFile;
-    private long prefsMtime = -1L;
+    private String prefsRaw;
     private final Map<String, String> defaultVoices = new HashMap<>();
     private boolean appleRulesEnabled = true;
     private final String build;
@@ -520,14 +520,14 @@ final class VoiceStore {
     }
 
     synchronized void forceReloadPrefs() {
-        prefsMtime = -1L;
+        prefsRaw = null;
         syncPrefsLocked();
     }
 
     /** Reloads cross-process preferences whenever prefs.json changes on disk. */
     private void syncPrefsLocked() {
         if (!prefsFile.isFile()) {
-            if (prefsMtime >= 0) return;
+            if (prefsRaw != null) return;
             defaultVoices.clear();
             appleRulesEnabled = defaults.getBoolean(PREF_APPLE_RULES, true);
             for (Map.Entry<String, ?> e : defaults.getAll().entrySet()) {
@@ -538,10 +538,10 @@ final class VoiceStore {
             savePrefsLocked();
             return;
         }
-        long mt = prefsFile.lastModified();
-        if (mt == prefsMtime) return;
         try {
-            JSONObject obj = new JSONObject(readFile(prefsFile));
+            String raw = readFile(prefsFile);
+            if (raw.equals(prefsRaw)) return;
+            JSONObject obj = new JSONObject(raw);
             appleRulesEnabled = obj.optBoolean(PREF_APPLE_RULES, true);
             defaultVoices.clear();
             JSONObject defs = obj.optJSONObject("defaults");
@@ -553,7 +553,7 @@ final class VoiceStore {
                     if (val != null) defaultVoices.put(k, val);
                 }
             }
-            prefsMtime = mt;
+            prefsRaw = raw;
         } catch (IOException | JSONException ignored) {
         }
     }
@@ -571,8 +571,9 @@ final class VoiceStore {
                 defs.put(e.getKey(), e.getValue());
             }
             obj.put("defaults", defs);
-            writeStringAtomic(prefsFile, obj.toString());
-            prefsMtime = prefsFile.lastModified();
+            String raw = obj.toString();
+            writeStringAtomic(prefsFile, raw);
+            prefsRaw = raw;
         } catch (IOException | JSONException ignored) {
         }
     }
